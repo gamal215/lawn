@@ -342,7 +342,7 @@ var T={
   },
   en:{
     brand:'Lawn',
-    tabs:{match:'Match',wardrobe:'My wardrobe',style:'Style',buy:'Buying',stores:'Stores'},
+    tabs:{match:'Match',wardrobe:'Wardrobe',style:'Style',buy:'Buying',stores:'Stores'},
     h1w:'How do I put together an outfit from what I own?',
     leadw:'Photograph the clothes you actually own and the app builds an outfit from them, on the same 60/30/10 rule and with the same reasons. Everything is saved on your device: no account, nothing uploaded.',
     addPiece:'Add a piece',
