@@ -95,6 +95,30 @@ var state = { lang: 'ar', tab: pageTab, base: '#1F2A44', photo: null, msg: '', n
       '<div class="block"><h2>' + esc(t.tipTitle) + '</h2><p class="tip">' + esc(t[tipKey]) + '</p></div>';
   }
 
+  function stylesHtml() {
+    var t = T_(), en = state.lang === 'en';
+    if (typeof STYLES === 'undefined') return '';
+    var cards = STYLES.map(function (s, i) {
+      var v = en ? s.en : s.ar;
+      var sw = '<span class="stl-sw">' + s.hex.map(function (h) { return '<i style="background:' + h + '"></i>'; }).join('') + '</span>';
+      return '<details class="stl"' + (i === 0 ? ' open' : '') + '><summary>' + sw +
+        '<span class="stl-txt"><b>' + esc(v.name) + '<span class="stl-tag">' + esc(v.tag) + '</span></b><span class="stl-sub">' + esc(v.sub) + '</span></span></summary>' +
+        '<div class="stl-body"><p class="stl-h">' + esc(t.stlWhat) + '</p><ul class="list">' +
+        v.is.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+        '<p class="stl-line"><b>' + esc(t.stlWins) + '</b> ' + esc(v.wins) + '</p>' +
+        '<p class="stl-line"><b>' + esc(t.stlEffort) + '</b> ' + esc(v.effort) + '</p></div></details>';
+    }).join('');
+    var rows = VERDICT.map(function (x, i) {
+      var v = en ? x.en : x.ar;
+      return '<div class="row"><span>' + num(i + 1) + '</span><div><b>' + esc(v[0]) + '</b><p>' + esc(v[1]) + '</p></div></div>';
+    }).join('');
+    return '<div class="block"><h2>' + esc(t.stlTitle) + '</h2><p class="lead">' + esc(t.stlLead) + '</p>' +
+      '<div class="styles">' + cards + '</div></div>' +
+      '<div class="block"><h2>' + esc(t.stlVerdict) + '</h2><p class="lead">' + esc(t.stlVerdictLead) + '</p><div class="rows">' + rows + '</div>' +
+      '<div class="note gap"><b>' + esc(t.stlBest) + '</b>' + esc(t.stlBestBody) + '</div></div>' +
+      '<div class="block"><div class="note"><b>' + esc(t.stlNoteTitle) + '</b>' + esc(t.stlNote) + '</div></div>';
+  }
+
   function styleHtml() {
     var t = T_(), en = state.lang === 'en';
     var rules = CONTENT.rules.map(function (x) { return '<li>' + (en ? x.en : x.ar) + '</li>'; }).join('');
@@ -106,6 +130,7 @@ var state = { lang: 'ar', tab: pageTab, base: '#1F2A44', photo: null, msg: '', n
       return '<ul class="list">' + list.map(function (x) { return '<li>' + esc(en ? x.en : x.ar) + '</li>'; }).join('') + '</ul>';
     }
     return '<h1 class="page">' + esc(t.h1style) + '</h1><p class="lead">' + esc(t.leadstyle) + '</p>' +
+      stylesHtml() +
       '<div class="block"><h2>' + esc(t.rules) + '</h2><p class="lead">' + esc(t.rulesLead) + '</p><ol class="rules">' + rules + '</ol></div>' +
       '<div class="block"><h2>' + esc(t.capsule) + '</h2><p class="lead">' + esc(t.capsuleLead) + '</p><div class="rows">' + capsule + '</div></div>' +
       '<div class="block"><h2>' + esc(t.size) + '</h2><p class="lead">' + esc(t.sizeLead) + '</p>' + bullets(CONTENT.fit) + '</div>' +
