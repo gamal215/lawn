@@ -148,7 +148,11 @@ var GARMENTS = (function () {
 
   /* ---------- الغلاف: تدرّجات + ظل تحت القطعة ---------- */
   function wrap(box, c, kind, build) {
-    var t = T(c), k = { body: uid(), sd: uid(), lt: uid(), sh: uid(), tex: uid() };
+    var t = T(c), k = { body: uid(), sd: uid(), lt: uid(), sh: uid(), tex: uid(), gd: uid() };
+    var bb = box.split(' ').map(Number), bx = bb[0], by = bb[1], bw = bb[2], bh = bb[3];
+    var gy = by + bh - 2 - ((bh > 90 && bw > 150) ? 8 : 0);
+    var ground = '<ellipse cx="' + n1(bx + bw / 2) + '" cy="' + n1(gy) + '" rx="' + n1(bw * .38) + '" ry="' + n1(bh * .05) + '" fill="url(#' + k.gd + ')"/>' +
+      '<ellipse cx="' + n1(bx + bw / 2) + '" cy="' + n1(gy - 2) + '" rx="' + n1(bw * .26) + '" ry="' + n1(bh * .028) + '" fill="url(#' + k.gd + ')" opacity=".7"/>';
     var defs = '<defs>' +
       '<linearGradient id="' + k.body + '" x1=".22" y1="0" x2=".78" y2="1">' +
         '<stop offset="0" stop-color="' + t.hi + '"/>' +
@@ -168,6 +172,11 @@ var GARMENTS = (function () {
         '<stop offset=".4" stop-color="#fff" stop-opacity="' + (lum(c) < .36 ? '.03' : '.05') + '"/>' +
         '<stop offset="1" stop-color="#fff" stop-opacity="0"/>' +
       '</linearGradient>' +
+      '<radialGradient id="' + k.gd + '">' +
+        '<stop offset="0" stop-color="#2a2230" stop-opacity=".46"/>' +
+        '<stop offset=".45" stop-color="#2a2230" stop-opacity=".26"/>' +
+        '<stop offset="1" stop-color="#2a2230" stop-opacity="0"/>' +
+      '</radialGradient>' +
       '<radialGradient id="' + k.sh + '">' +
         '<stop offset="0" stop-color="#141018" stop-opacity=".34"/>' +
         '<stop offset=".45" stop-color="#141018" stop-opacity=".16"/>' +
@@ -176,7 +185,7 @@ var GARMENTS = (function () {
       (kind ? texDefs(k.tex, kind, t) : '') +
       '</defs>';
     return '<svg viewBox="' + box + '" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">' +
-      defs + build(t, k) + '</svg>';
+      defs + ground + build(t, k) + '</svg>';
   }
 
   /* القماش: تعبئة + نور + ظل الحواف + نسيج + خط الحدود، وكله مقصوص جوّه الشكل
@@ -372,7 +381,7 @@ var GARMENTS = (function () {
   K.blazer = function (c, under) {
     under = under || '#F2EFE9';
     return wrap('0 14 200 214', c, 'wool', function (t, k) {
-      var u = T(under);
+      var u = T(under), lap = lum(c) > .58 ? t.sh : t.lit;
       var body = 'M62 44 C72 42 86 41 100 41 C114 41 128 42 138 44 L147 104 C148 140 147.4 176 146.6 202 C146.5 206 144 208 140 208 L60 208 C56 208 53.5 206 53.4 202 C52.6 176 52 140 53 104 Z';
       var sleeve = 'M62 44 C49 49 40 60 36 74 C32 88 30.4 112 31 132 C31.4 146 32.4 158 33.2 164 C33.6 168 35.4 170 39.4 169.6 L51 168.6 C55 168.2 57 165.6 57 161.6 L59 138 C60.6 114 61.6 92 62 70 Z';
       var sl = cloth(sleeve, t, k) +
@@ -385,16 +394,21 @@ var GARMENTS = (function () {
       return ell(k.sh, 100, 209, 46, 5.2, 0, .5) +
         pair(sl) +
         cloth(body, t, k) +
-        p('M100 44 L86 56 L100 152 Z', u.c, 'opacity=".92"') +
-        p('M100 44 L114 56 L100 152 Z', u.lit, 'opacity=".92"') +
+        p('M100 44 L90 58 L100 152 Z', u.c, 'opacity=".92"') +
+        p('M100 44 L110 58 L100 152 Z', u.lit, 'opacity=".92"') +
         p('M100 44 L96 52 L100 152 Z', u.sh, 'opacity=".5"') +
         p('M114 56 L132 70 L138 106 L114 108 L110 74 Z', t.mid, 'stroke="' + t.ln + '" stroke-width=".9" stroke-opacity=".4" stroke-linejoin="round"') +
         s('M132 70 L138 106', t.sh, 3.4, 'opacity=".16"') +
-        p('M86 56 L68 70 L62 106 L86 108 L90 74 Z', t.lit, 'stroke="' + t.ln + '" stroke-width=".95" stroke-opacity=".45" stroke-linejoin="round"') +
-        s('M68 70 L62 106', t.sh, 3.6, 'opacity=".18"') +
-        s('M86 56 C82 60 78 64 74 67', t.seam, .85, 'opacity=".5"') +
-        s('M114 56 C118 60 122 64 126 67', t.seam, .85, 'opacity=".45"') +
-        s('M86 56 L90 74', t.sh, 2.8, 'opacity=".14"') +
+        /* ورقة الياقة فوق، وورقة الريب تحت، وبينهم نوتش مفتوح */
+        p('M100 43 L84 48 L70 58 L66 70 L78 74 L84 60 L94 50 Z', lap, 'stroke="' + t.ln + '" stroke-width=".9" stroke-opacity=".45" stroke-linejoin="round"') +
+        p('M100 43 L116 48 L130 58 L134 70 L122 74 L116 60 L106 50 Z', lap, 'stroke="' + t.ln + '" stroke-width=".9" stroke-opacity=".4" stroke-linejoin="round"') +
+        p('M84 60 L78 74 L74 86 L86 88 L88 66 Z', t.amb, 'opacity=".45"') +
+        p('M86 66 L70 96 L64 108 L86 110 L90 78 Z', lap, 'stroke="' + t.ln + '" stroke-width=".95" stroke-opacity=".45" stroke-linejoin="round"') +
+        p('M114 60 L122 74 L126 86 L114 88 L112 66 Z', t.mid, 'opacity=".9"') +
+        p('M114 66 L130 96 L136 108 L114 110 L110 78 Z', lap, 'stroke="' + t.ln + '" stroke-width=".95" stroke-opacity=".4" stroke-linejoin="round"') +
+        s('M70 96 L64 108', t.sh, 3.6, 'opacity=".18"') +
+        s('M130 96 L136 108', t.sh, 3.4, 'opacity=".14"') +
+        s('M84 60 L86 66', t.sh, 2.6, 'opacity=".16"') +
         s('M86 108 C85 142 84 176 85 206', t.seam, .85, 'opacity=".35"') +
         s('M84 108 C83 142 82 176 83 206', t.sh, 3.4, 'opacity=".13"') +
         s('M64 44 C74 41.6 86 40.6 100 40.6', t.seam, .7, 'opacity=".26"') +
@@ -492,6 +506,7 @@ var GARMENTS = (function () {
   /* معطف صوف: طويل، ياقة كبيرة، وجيبين جوه الجنب */
   K.coat = function (c) {
     return wrap('0 8 200 224', c, 'wool', function (t, k) {
+      var lap = lum(c) > .58 ? t.sh : t.lit;
       var body = 'M64 42 C74 39.6 87 38.6 100 38.6 C113 38.6 126 39.6 136 42 L147 104 C149 146 148.4 190 147.6 218 C147.5 222 145 224 141 224 L59 224 C55 224 52.5 222 52.4 218 C51.6 190 51 146 53 104 Z';
       var sleeve = 'M64 42 C50 47 40 58 35.6 72 C32 86 30.4 110 31 132 C31.4 148 32.6 164 33.4 172 C33.8 176 35.6 178 39.6 177.6 L51 176.6 C55 176.2 57 173.6 57 169.6 L59 140 C60.6 114 61.6 90 62 66 Z';
       var sl = cloth(sleeve, t, k) +
@@ -503,18 +518,27 @@ var GARMENTS = (function () {
       return ell(k.sh, 100, 225, 46, 5, 0, .5) +
         pair(sl) +
         cloth(body, t, k) +
-        p('M86 40 C92 32 108 32 114 40 L112 54 C106 46 94 46 88 54 Z', t.lit, 'stroke="' + t.ln + '" stroke-width=".9" stroke-opacity=".4" stroke-linejoin="round"') +
-        p('M100 44 L94 52 L100 160 Z', t.sh, 'opacity=".28"') +
-        p('M92 54 L68 72 L60 112 L88 116 L92 76 Z', t.lit, 'stroke="' + t.ln + '" stroke-width=".95" stroke-opacity=".45" stroke-linejoin="round"') +
-        p('M108 54 L132 72 L140 112 L112 116 L108 76 Z', t.mid, 'stroke="' + t.ln + '" stroke-width=".95" stroke-opacity=".4" stroke-linejoin="round"') +
-        s('M68 72 L60 112', t.sh, 3.8, 'opacity=".18"') +
-        s('M92 54 C88 58 84 63 80 68', t.seam, .9, 'opacity=".5"') +
-        s('M108 54 C112 58 116 63 120 68', t.seam, .9, 'opacity=".45"') +
-        s('M92 54 L92 76', t.sh, 3, 'opacity=".14"') +
-        s('M88 116 C86 154 85 190 85 220', t.seam, .85, 'opacity=".35"') +
-        s('M86 116 C84 154 83 190 83 220', t.sh, 3.6, 'opacity=".13"') +
-        s('M64 42 C74 39.6 86 38.8 100 38.8', t.seam, .7, 'opacity=".26"') +
-        s('M136 42 C126 39.6 114 38.8 100 38.8', t.seam, .7, 'opacity=".26"') +
+        /* ياقة الترنش العريضة: ورقتين كبار بيتلّوا على الجنبين */
+        p('M100 40 C94 34 86 35 81 42 L74 58 L86 64 L92 50 Z', lap, 'stroke="' + t.ln + '" stroke-width=".95" stroke-opacity=".45" stroke-linejoin="round"') +
+        p('M100 40 C106 34 114 35 119 42 L126 58 L114 64 L108 50 Z', lap, 'stroke="' + t.ln + '" stroke-width=".95" stroke-opacity=".4" stroke-linejoin="round"') +
+        p('M96 44 L92 50 L86 64 L74 58 L81 42 Z', t.lit, 'stroke="' + t.ln + '" stroke-width=".85" stroke-opacity=".35" stroke-linejoin="round"') +
+        s('M74 58 L86 64', t.sh, 3.4, 'opacity=".18"') +
+        p('M84 40 C90 34 110 34 116 40 L112 50 C106 44 94 44 88 50 Z', t.lit, 'stroke="' + t.ln + '" stroke-width=".85" stroke-opacity=".4"') +
+        /* لفة الريب */
+        p('M88 56 L72 92 L64 112 L86 116 L90 74 Z', lap, 'stroke="' + t.ln + '" stroke-width=".95" stroke-opacity=".45" stroke-linejoin="round"') +
+        p('M112 56 L128 92 L136 112 L114 116 L110 74 Z', lap, 'stroke="' + t.ln + '" stroke-width=".95" stroke-opacity=".4" stroke-linejoin="round"') +
+        s('M72 92 L64 112', t.sh, 3.6, 'opacity=".18"') +
+        s('M88 56 L90 74', t.sh, 3, 'opacity=".14"') +
+        /* الحزام */
+        p('M54 122 L146 122 L146 138 L54 138 Z', t.lit, 'stroke="' + t.ln + '" stroke-width=".9" stroke-opacity=".4"') +
+        p('M54 122 L146 122 L146 126 L54 126 Z', t.hi, 'opacity=".25"') +
+        s('M54 137 C74 140 126 140 146 137', t.sh, 3.2, 'opacity=".18"') +
+        p('M93 118 L107 118 L107 142 L93 142 Z', t.mid, 'stroke="' + t.ln + '" stroke-width="1" stroke-opacity=".55"') +
+        s('M96 122 L104 122 L104 138 L96 138 Z', t.amb, 'opacity=".35"') +
+        /* زراير مزدوجة */
+        dot(92, 100, 2.4, t.deep, t.ln, .8) + dot(108, 100, 2.4, t.deep, t.ln, .8) +
+        dot(92, 152, 2.4, t.deep, t.ln, .8) + dot(108, 152, 2.4, t.deep, t.ln, .8) +
+        dot(92, 178, 2.4, t.deep, t.ln, .8) + dot(108, 178, 2.4, t.deep, t.ln, .8) +
         s('M62 150 L84 146', t.seam, .8, 'opacity=".4"') + s('M62 150 L84 146', t.sh, 3, 'opacity=".13"') +
         s('M138 150 L116 146', t.seam, .8, 'opacity=".4"') + s('M138 150 L116 146', t.sh, 3, 'opacity=".13"') +
         dot(88, 132, 2.6, t.deep, t.ln, .8) + dot(88, 156, 2.6, t.deep, t.ln, .8) +
@@ -522,7 +546,7 @@ var GARMENTS = (function () {
         s('M138 42 C126 39.6 114 38.8 100 38.8', t.seam, .7, 'opacity=".26"') +
         fold('M60 104 C57 144 56 186 57 218', t, .8) +
         fold('M140 104 C143 144 144 186 143 218', t, .8) +
-        fold('M92 120 C90 156 90 190 91 220', t, .35) +
+        fold('M88 140 C86 168 85 194 86 220', t, .4) +
         fold('M112 126 C116 160 117 194 116 220', t, .4) +
         fold('M100 180 C102 196 102 210 101 222', t, .3) +
         s('M56 218 C74 222 126 222 144 218', t.sh, 2.6, 'opacity=".12"');
@@ -674,17 +698,25 @@ var GARMENTS = (function () {
     return wrap(SHOE, c, 'leather', function (t, k) {
       var up = 'M18 90 C18 82 24 75 34 71 C50 65 68 64 84 62 C96 60 102 56 106 50 C110 44 116 41 122 42 C132 43 140 46 150 48 C164 51 174 60 176 70 C177 78 177 86 176 90 L26 90 Z';
       return ell(k.sh, 100, 110, 84, 4, 0, .40) +
-        soleOut('chunky', t, k, '#F5F4F2') +
+        soleOut('chunky', t, k, '#F2F1EF') +
+        s('M13 92 C70 96 140 96 185 92', t.deep, 1.2, 'opacity=".30"') +
+        s('M14 100 C70 104 140 104 184 99', t.deep, 1.1, 'opacity=".22"') +
         cloth(up, t, k) +
+        /* لوحة الرباط */
+        p('M86 62 C92 54 100 48 106 44 L114 56 C106 59 96 64 91 70 Z', t.sh, 'opacity=".42"') +
+        /* بامبر التو */
+        p('M18 90 C18 82 24 75 34 71 C42 68 50 66 58 65 L60 78 C48 81 40 86 36 90 Z', t.sh, 'opacity=".30"') +
+        s('M58 65 C54 74 48 83 42 90', t.seam, .8, 'opacity=".35"') +
         /* كاب التو */
         p('M18 90 C18 82 24 75 34 71 C44 67 56 65 68 64 L72 78 C58 81 46 86 40 90 Z', t.lit, 'opacity=".8"') +
         s('M68 64 C64 74 56 84 46 90', t.seam, .85, 'opacity=".45"') +
         stitch('M65 67 C60 76 52 84 44 89', t, .9) +
         /* فتحة الكاحل */
         collar(t, 'M104 52 C112 46 128 43 142 46 C148 47 150 51 146 53 C132 58 116 57 104 52 Z', 'M106 51 C114 45 129 42 141 45') +
+        s('M104 52 C112 46 128 43 142 46', t.ln, 1, 'opacity=".45"') +
         /* اللسان */
         p('M92 60 C96 54 102 49 108 46 L112 56 C106 58 100 62 96 66 Z', t.lit, 'stroke="' + t.ln + '" stroke-width=".7" stroke-opacity=".3"') +
-        laceRow(t, [[92, 64], [97, 58], [102, 52], [107, 47]]) +
+        laceRow(t, [[93, 63], [98, 57], [103, 51], [108, 46]]) +
         /* كعب مبطن */
         p('M146 48 C154 52 164 58 170 66 C174 72 176 80 176 90 L150 90 C148 76 147 60 146 48 Z', t.sh, 'opacity=".38"') +
         stitch('M20 86 C70 83 140 83 178 86', t, .9) +
@@ -717,23 +749,27 @@ var GARMENTS = (function () {
   /* لوفر جلد: وش قصير، فتحة ضيقة، شريط بيني، ونعل رفيع بكعب */
   K.loafer = function (c) {
     return wrap(SHOE, c, 'leather', function (t, k) {
-      var up = 'M18 90 C18 84 22 78 32 75 C50 71 72 70 90 68 C98 67 104 64 108 58 C112 50 118 46 128 45 C140 44 152 48 160 56 C168 63 173 72 174 80 C175 85 175 88 174 90 L26 90 Z';
+      var up = 'M30 90 C30 84 34 79 43 76 C60 72 80 71 96 68 C104 66 108 62 112 56 C116 48 122 44 132 44 C144 44 155 49 162 57 C169 64 173 73 174 80 C175 85 175 88 174 90 L38 90 Z';
       return ell(k.sh, 100, 108, 82, 3.6, 0, .40) +
         soleOut('heel', t, k, t.deep) +
         p('M140 92 C148 92 180 92 180 92 L181 96 C181 101 178 104 172 104 L148 104 C143 104 140 101 140 98 Z', t.deep, 'opacity=".9"') +
         s('M140 96 L181 96', t.hi, 1.1, 'opacity=".18"') +
         cloth(up, t, k) +
-        /* الفتحة الضيقة + الشريط البيني */
-        collar(t, 'M100 62 C110 56 124 51 136 50 C144 50 148 54 144 57 C132 62 116 64 100 62 Z', 'M102 61 C112 55 125 51 135 50') +
-        p('M104 64 C114 60 128 58 140 61 C136 66 124 68 112 67 C107 66 104 65 104 64 Z', t.lit, 'stroke="' + t.ln + '" stroke-width=".7" stroke-opacity=".3"') +
-        s('M108 63 C118 60 130 60 140 63', t.seam, .8, 'opacity=".4"') +
-        /* كعب + كعب النعل */
-        p('M18 90 C18 82 24 76 34 72 L44 69 L46 90 Z', t.sh, 'opacity=".34"') +
-        s('M44 69 C52 75 54 84 52 90', t.seam, .8, 'opacity=".35"') +
-        s('M146 90 L146 84', t.seam, .8, 'opacity=".3"') +
-        /* لمعة الجلد */
-        s('M30 78 C52 74 74 72 92 70', t.hi, 3, 'opacity=".18"') +
-        stitch('M22 87 C70 84 140 84 176 87', t, .85);
+        /* الحرف: شريط فاتح على حرف النعل */
+        s('M32 90 C70 86 140 86 176 90', t.hi, 2.4, 'opacity=".40"') +
+        stitch('M34 88.4 C72 84.6 140 84.6 175 88.4', t, .8) +
+        /* الفتحة الضيقة */
+        collar(t, 'M104 62 C114 56 128 51 140 50 C148 50 152 54 148 57 C136 62 120 64 104 62 Z', 'M106 61 C116 55 129 51 139 50') +
+        s('M104 62 C114 56 128 51 140 50', t.ln, .9, 'opacity=".40"') +
+        /* الشريط البيني */
+        p('M108 64 C118 60 132 58 144 61 C140 66 128 68 116 67 C111 66 108 65 108 64 Z', t.lit, 'stroke="' + t.ln + '" stroke-width=".7" stroke-opacity=".3"') +
+        s('M112 63 C122 60 134 60 144 63', t.seam, .8, 'opacity=".4"') +
+        /* كعب */
+        p('M30 90 C30 84 34 79 43 76 L52 73 L54 90 Z', t.sh, 'opacity=".32"') +
+        s('M52 73 C60 78 62 85 60 90', t.seam, .8, 'opacity=".35"') +
+        /* كرمة الوش */
+        crease('M62 82 C78 76 96 71 112 68', t, .5) +
+        s('M42 80 C64 75 88 72 108 70', t.hi, 3, 'opacity=".18"');
     });
   };
 
