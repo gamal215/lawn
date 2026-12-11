@@ -257,7 +257,7 @@ var state = { lang: 'ar', tab: 'match', base: '#1F2A44', photo: null, msg: '', n
           '<div class="piece"><i style="background:' + o.bottom.hex + ';color:' + readableOn(o.bottom.hex) + '">' + ICON.bottom + '</i><p>' + esc(o.bottom.name) + '<b>' + esc(t.pieceSecond) + '</b></p></div>' +
           (o.touch ? '<div class="piece"><i style="background:' + o.touch.hex + ';color:' + readableOn(o.touch.hex) + '">' + ICON.bag + '</i><p>' + esc(o.touch.name) + '<b>' + esc(t.pieceAccent) + '</b></p></div>' : '') +
           '</div>' +
-          '<p class="w-why">' + esc(t.rules[o.rule]) + '. ' + esc(t.contrastNote[o.ratio < 1.6 ? 'low' : o.ratio < 4 ? 'mid' : 'high']) + '</p>' +
+          '<p class="w-why">' + esc(t.pairRules[o.rule]) + '. ' + esc(t.contrastNote[o.ratio < 1.6 ? 'low' : o.ratio < 4 ? 'mid' : 'high']) + '</p>' +
           (outfits.length > 1 ? '<button type="button" class="btn ghost" id="wnext">' + esc(t.another) + '</button>' : '') +
           '</div>';
       }
