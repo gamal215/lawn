@@ -1,6 +1,6 @@
 /* قسم الأطفال: قطع وأطقم وستايلات. الصور بتغطي تقريبًا من ٢ لـ ١٢ سنة. */
 var K_TYPES = [
-  {id:'all', ar:'الكل'}, {id:'top', ar:'تيشيرت وهودي'}, {id:'shirt', ar:'قميص'},
+  {id:'all', ar:'الكل'}, {id:'top', ar:'تيشيرت وهودي'}, {id:'shirt', ar:'قميص'}, {id:'shoes', ar:'جزمة'},
   {id:'dress', ar:'فستان'}, {id:'trousers', ar:'بنطلون'}, {id:'jacket', ar:'جاكيت'},
   {id:'sneakers', ar:'سنيكرز'}, {id:'uniform', ar:'زي مدرسي'}
 ];
@@ -41,3 +41,44 @@ var K_STYLES = [
  {id:'k-eid', ar:'مناسبات', tag:'سهل', hex:['#B9D3B4','#2E6FA8','#EFEDE7'], sub:'فستان أو طقم نضيف بلون فاتح، وسنيكرز مرتاح.'},
  {id:'k-visit', ar:'زيارات', tag:'سهل', hex:['#6E8CA8','#C8B79B','#EFEDE7'], sub:'جاكيت خفيف وبنطلون قطن، ألوان هادية.'}
 ];
+
+/* الجولة التانية: قطع وأطقم أكتر للأطفال */
+K_PIECES = K_PIECES.concat([
+ {id:'k-shoes-white', ar:'جزمة بيبي بيضاء', type:'shoes', hex:'#E6E2DA', cname:'أبيض', note:'نعل طري، ١–٣ سنين', styles:['k-eid','k-visit'], age:'١–٣'},
+ {id:'k-shoes-canvas', ar:'سنيكرز كانفس', type:'shoes', hex:'#EFE7DA', cname:'أوف وايت', note:'قماش، خفيف، ٢–٥', styles:['k-play','k-visit'], age:'٢–٥'},
+ {id:'k-boots-rain', ar:'بوت مطر', type:'shoes', hex:'#D8B12A', cname:'أصفر', note:'مطاط، للشتا والمطر، ٣–٧', styles:['k-winter','k-play'], age:'٣–٧'},
+ {id:'k-sweater-knit', ar:'بلوفر تريكو', type:'top', hex:'#C7A98C', cname:'بيج', note:'تريكو ناعم، ١–٣', styles:['k-winter','k-visit'], age:'١–٣'},
+ {id:'k-shorts', ar:'شورت قطن', type:'trousers', hex:'#B08968', cname:'بني فاتح', note:'قطن، للصيف، ٢–٥', styles:['k-play'], age:'٢–٥'},
+ {id:'k-shirt-formal', ar:'بدلة ببيبيونة', type:'uniform', hex:'#23242A', cname:'أسود', note:'للمناسبات، ٤–٧', styles:['k-eid'], age:'٤–٧'},
+ {id:'k-jacket-black', ar:'جاكيت أسود', type:'jacket', hex:'#1F2024', cname:'أسود', note:'مبطن، ٧–١٢', styles:['k-winter','k-eid'], age:'٧–١٢'},
+ {id:'k-coat-winter', ar:'معطف شتوي', type:'jacket', hex:'#7B2D33', cname:'نبيتي', note:'جوخ، ٤–٨', styles:['k-winter'], age:'٤–٨'},
+ {id:'k-dress-white', ar:'فستان أبيض', type:'dress', hex:'#E9E4D6', cname:'أبيض', note:'مناسبة، ٤–٧', styles:['k-eid'], age:'٤–٧'},
+ {id:'k-dress-tulle', ar:'فستان تول', type:'dress', hex:'#E6B7C4', cname:'وردي', note:'مناسبة، ٥–٩', styles:['k-eid'], age:'٥–٩'},
+ {id:'k-backpack', ar:'شنطة مدرسة', type:'uniform', hex:'#2F5D8A', cname:'أزرق', note:'ظبط الكتفين، ٦–١٢', styles:['k-school'], age:'٦–١٢'},
+ {id:'k-pyjama', ar:'بيجامة', type:'top', hex:'#8FA8C4', cname:'أزرق مقلّم', note:'قطن، ٤–١٠', styles:['k-home'], age:'٤–١٠'},
+ {id:'k-tracksuit', ar:'تراك سوت', type:'top', hex:'#9AA6AE', cname:'رمادي وأبيض', note:'قطن بوليستر، ١٠–١٤', styles:['k-sport'], age:'١٠–١٤'},
+ {id:'k-tee-white', ar:'تيشيرت أبيض', type:'top', hex:'#F4F2EC', cname:'أبيض', note:'قطن، ٦–١٢', styles:['k-visit','k-play'], age:'٦–١٢'},
+ {id:'k-tee-print', ar:'تيشيرت بطبعة', type:'top', hex:'#E8E6E1', cname:'أبيض', note:'طبعة صغيرة، ١٠–١٤', styles:['k-play','k-sport'], age:'١٠–١٤'}
+]);
+
+K_OUTFITS = K_OUTFITS.concat([
+ {id:'k-rain-1', ar:'يوم مطر', occ:'شتا ومطر', styles:['k-winter','k-play'], pieces:['k-boots-rain','k-coat-winter','k-hoodie-grey'],
+  why:'بوت مطاط وجاكيت جوخ: الحاجة الوحيدة اللي بتفرق في المطر إن الرجلين ناشفة. اللون الأصفر في البوت هو اللي بيبان.'},
+ {id:'k-sport-1', ar:'رياضة', occ:'جيم ومشي', styles:['k-sport'], pieces:['k-tracksuit','k-sneakers-blue'],
+  why:'تراك سوت وسنيكرز: قطعتين بس، والمقاس الواسع شوية هو اللي بيخليه يتحرك.'},
+ {id:'k-formal-1', ar:'مناسبة ببدلة', occ:'فرح وعزومة', styles:['k-eid'], pieces:['k-shirt-formal','k-shoes-white'],
+  why:'البدلة السودة هي البطل، والجزمة الفاتحة بتكسر السواد عشان الشكل ميبقاش تقيل على طفل صغير.'},
+ {id:'k-summer-1', ar:'صيف ولعب', occ:'صيف ونزول', styles:['k-play'], pieces:['k-tee-white','k-shorts','k-shoes-canvas'],
+  why:'تيشيرت وشورت قطن وسنيكرز قماش: كل حاجة بتتنفس، والأبيض بيرجع ينضف بسهولة.'},
+ {id:'k-party-1', ar:'حفلة بنت', occ:'عيد وحفلة', styles:['k-eid'], pieces:['k-dress-tulle','k-shoes-white'],
+  why:'فستان تول وجزمة بيبي فاتحة: لون واحد قوي، والباقي فاتح عشان الصور تطلع حلوة.'},
+ {id:'k-school-2', ar:'مدرسة بشنطة', occ:'مدرسة', styles:['k-school'], pieces:['k-tee-white','k-trousers-beige','k-backpack','k-sneakers-white'],
+  why:'قميص أبيض وبنطلون بيج: نضيف وسهل يتغسل، والشنطة الزرقاء هي اللون الوحيد في الطقم.'},
+ {id:'k-winter-2', ar:'شتا بجاكيت', occ:'شتا', styles:['k-winter'], pieces:['k-jacket-black','k-sweater-knit','k-trousers-beige','k-sneakers-blue'],
+  why:'جاكيت أسود فوق بلوفر بيج وبنطلون فاتح: الطبقة الغامقة برة والفاتحة جوه، فالشكل مرتب.'}
+]);
+
+K_STYLES = K_STYLES.concat([
+ {id:'k-home', ar:'قعدة البيت', tag:'سهل', hex:['#8FA8C4','#F4F2EC','#C7A98C'], sub:'بيجامة قطن ومقاس مريح. مفيش لون قوي ولا حاجة بتزنق.'},
+ {id:'k-sport', ar:'رياضة', tag:'سهل', hex:['#9AA6AE','#2C7BB8','#EFEDE7'], sub:'تراك سوت وسنيكرز، ومقاس بيسمح بالحركة.'}
+]);
