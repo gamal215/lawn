@@ -201,3 +201,9 @@
     .lang{margin-inline-start:auto}
     main{padding-top:24px}
   }
+
+  /* Phone: fit all five tabs instead of clipping the last one */
+  @media (max-width:700px){
+    nav.tabs{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:2px; overflow:visible; width:100%}
+    .tab{padding:8px 2px; font-size:12.5px; text-align:center; overflow:hidden; text-overflow:ellipsis}
+  }
