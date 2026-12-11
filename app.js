@@ -98,15 +98,24 @@ var state = { lang: 'ar', tab: pageTab, base: '#1F2A44', photo: null, msg: '', n
   function stylesHtml() {
     var t = T_(), en = state.lang === 'en';
     if (typeof STYLES === 'undefined') return '';
+    var canDraw = typeof GARMENTS !== 'undefined' && typeof STYLE_LOOKS !== 'undefined';
     var cards = STYLES.map(function (s, i) {
       var v = en ? s.en : s.ar;
-      var sw = '<span class="stl-sw">' + s.hex.map(function (h) { return '<i style="background:' + h + '"></i>'; }).join('') + '</span>';
-      return '<details class="stl"' + (i === 0 ? ' open' : '') + '><summary>' + sw +
-        '<span class="stl-txt"><b>' + esc(v.name) + '<span class="stl-tag">' + esc(v.tag) + '</span></b><span class="stl-sub">' + esc(v.sub) + '</span></span></summary>' +
-        '<div class="stl-body"><p class="stl-h">' + esc(t.stlWhat) + '</p><ul class="list">' +
+      var looks = canDraw ? (STYLE_LOOKS[s.id] || []) : [];
+      var fig = looks.length ? '<span class="stl-fig"><span class="stl-pieces">' + looks.map(function (p) {
+        return '<span class="stl-pc"><span class="fig">' + GARMENTS.draw(p) + '</span><span class="stl-cap">' + esc(en ? p.en : p.ar) + '</span></span>';
+      }).join('') + '</span></span>' : '';
+      var pal = '<p class="stl-h">' + esc(t.stlColours) + '</p><ul class="stl-pal">' + s.hex.map(function (h) {
+        return '<li><i style="background:' + h + '"></i>' + esc(nameOf(h, state.lang)) + '</li>';
+      }).join('') + '</ul>';
+      var words = '<p class="stl-h">' + esc(t.stlWhat) + '</p><ul class="list">' +
         v.is.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
         '<p class="stl-line"><b>' + esc(t.stlWins) + '</b> ' + esc(v.wins) + '</p>' +
-        '<p class="stl-line"><b>' + esc(t.stlEffort) + '</b> ' + esc(v.effort) + '</p></div></details>';
+        '<p class="stl-line"><b>' + esc(t.stlEffort) + '</b> ' + esc(v.effort) + '</p>';
+      return '<details class="stl"' + (i === 0 ? ' open' : '') + '><summary>' +
+        '<span class="stl-txt"><b>' + esc(v.name) + '<span class="stl-tag">' + esc(v.tag) + '</span></b><span class="stl-sub">' + esc(v.sub) + '</span></span>' +
+        fig + '</summary>' +
+        '<div class="stl-body"><div class="stl-side">' + pal + words + '</div></div></details>';
     }).join('');
     var rows = VERDICT.map(function (x, i) {
       var v = en ? x.en : x.ar;
