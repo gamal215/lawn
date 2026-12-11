@@ -4,7 +4,9 @@
 function loadWardrobe() { try { return JSON.parse(localStorage.getItem(WKEY) || '[]') || []; } catch (e) { return []; } }
 function saveWardrobe(list) { try { localStorage.setItem(WKEY, JSON.stringify(list)); return true; } catch (e) { return false; } }
 
-var state = { lang: 'ar', tab: 'match', base: '#1F2A44', photo: null, msg: '', need: 'basics', wardrobe: loadWardrobe(), pending: null, outfit: 0, wmsg: '' };
+var path = location.pathname.replace(/\/index\.html$/, '/');
+var pageTab = path.indexOf('/style/') >= 0 ? 'style' : path.indexOf('/stores/') >= 0 ? 'stores' : path.indexOf('/wardrobe/') >= 0 ? 'wardrobe' : 'match';
+var state = { lang: 'ar', tab: pageTab, base: '#1F2A44', photo: null, msg: '', need: 'basics', wardrobe: loadWardrobe(), pending: null, outfit: 0, wmsg: '' };
 
   function T_() { return T[state.lang]; }
   function num(n) {
@@ -277,8 +279,10 @@ var state = { lang: 'ar', tab: 'match', base: '#1F2A44', photo: null, msg: '', n
 
   function renderTabs() {
     var t = T_(), keys = ['match', 'wardrobe', 'style', 'buy', 'stores'];
+    var suffix = state.lang === 'en' ? '?lang=en' : '';
+    var paths = { match: '/lawn/' + suffix, wardrobe: '/lawn/wardrobe/' + suffix, style: '/lawn/style/' + suffix, buy: '/lawn/style/' + suffix + '#buy', stores: '/lawn/stores/' + suffix };
     document.getElementById('tabs').innerHTML = keys.map(function (k) {
-      return '<button type="button" class="tab" role="tab" data-tab="' + k + '" aria-selected="' + (state.tab === k) + '">' + esc(t.tabs[k]) + '</button>';
+      return '<a class="tab" role="tab" href="' + paths[k] + '" data-tab="' + k + '" aria-selected="' + (state.tab === k) + '">' + esc(t.tabs[k]) + '</a>';
     }).join('');
   }
 
@@ -287,7 +291,8 @@ var state = { lang: 'ar', tab: 'match', base: '#1F2A44', photo: null, msg: '', n
     document.documentElement.lang = state.lang;
     document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
     document.body.setAttribute('data-lang', state.lang);
-    document.title = state.lang === 'ar' ? 'لون — نسّق ألوانك واشتري أذكى' : 'Lawn — match your colors, buy better';
+    var pageTitles = { match: ['لون | إزاي أنسّق ألوان لبسي؟', 'Lawn | How do I match clothes by color?'], style: ['الاستايل | إزاي ألبس شيك من غير ما أتبع الموضة؟', 'Style | How to dress well without chasing trends'], stores: ['متاجر الملابس | أشتري هدوم حلوة منين وبسعر أقل؟', 'Clothing stores | Where to buy good clothes for less'], wardrobe: ['خزانة ملابسي | إزاي أعمل طقم من الهدوم اللي عندي؟', 'My wardrobe | Build an outfit from clothes I own'] };
+    document.title = pageTitles[state.tab === 'buy' ? 'style' : state.tab][state.lang === 'ar' ? 0 : 1];
     document.querySelector('.brand').innerHTML = state.lang === 'ar' ? 'لون<span>Lawn</span>' : 'Lawn<span>لون</span>';
     document.getElementById('lang').textContent = state.lang === 'ar' ? 'EN' : 'عربي';
     renderTabs();
@@ -355,6 +360,7 @@ var state = { lang: 'ar', tab: 'match', base: '#1F2A44', photo: null, msg: '', n
     if (!el) return;
     if (el.id === 'lang') {
       state.lang = state.lang === 'ar' ? 'en' : 'ar';
+      try { localStorage.setItem('lawn.lang', state.lang); } catch (e) {}
       state.msg = '';
       render();
       return;
@@ -365,9 +371,11 @@ var state = { lang: 'ar', tab: 'match', base: '#1F2A44', photo: null, msg: '', n
       return;
     }
     if (el.hasAttribute('data-tab')) {
-      state.tab = el.getAttribute('data-tab');
-      if (history.replaceState) history.replaceState(null, '', '#' + state.tab);
-      render();
+      var target = el.getAttribute('data-tab');
+      var targetPath = target === 'match' ? '/lawn/' : target === 'wardrobe' ? '/lawn/wardrobe/' : target === 'stores' ? '/lawn/stores/' : '/lawn/style/';
+      if (location.pathname.replace(/\/index\.html$/, '/') === targetPath.replace(/#.*$/, '')) {
+        e.preventDefault(); state.tab = target; if (history.replaceState) history.replaceState(null, '', (state.lang === 'en' ? '?lang=en' : '') + (target === 'buy' ? '#buy' : '')); render();
+      }
       return;
     }
     if (el.id === 'wadd') {
@@ -459,7 +467,10 @@ var state = { lang: 'ar', tab: 'match', base: '#1F2A44', photo: null, msg: '', n
   });
 
   var start = (location.hash || '').replace('#', '');
-  if (/(^|[?&])lang=en/.test(location.search)) state.lang = 'en';
-  if (start === 'style' || start === 'buy' || start === 'stores' || start === 'wardrobe') state.tab = start;
+  var legacy = { wardrobe: '/lawn/wardrobe/', stores: '/lawn/stores/', style: '/lawn/style/', buy: '/lawn/style/#buy' };
+  if (pageTab === 'match' && legacy[start]) { location.replace(legacy[start]); return; }
+  try { if (localStorage.getItem('lawn.lang') === 'en' || /(^|[?&])lang=en/.test(location.search)) state.lang = 'en'; } catch (e) { if (/(^|[?&])lang=en/.test(location.search)) state.lang = 'en'; }
+  if (start === 'buy' && pageTab === 'style') state.tab = 'buy';
+  else state.tab = pageTab;
   render();
 })();
