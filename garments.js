@@ -21,6 +21,7 @@ var GARMENTS = (function () {
   function det(c) { return lum(c) > 0.42 ? shade(c, -34) : shade(c, 38); }
   function hi(c) { return lum(c) > 0.42 ? shade(c, 45) : shade(c, 22); }
   function sole(c) { return lum(c) < 0.3 ? shade(c, 16) : shade(c, -58); }
+  function openTone(c) { return lum(c) < 0.3 ? shade(c, 34) : shade(c, -46); }
 
   function svg(inner, box) {
     return '<svg viewBox="' + (box || '0 0 120 140') + '" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">' + inner + '</svg>';
@@ -279,6 +280,7 @@ var GARMENTS = (function () {
     out += shape('M10 50 L30 50 L30 62 L13 62 C10 62 8 60 8 57 Z', so, e, 1.4);
     out += line('M30 50 L30 61', e, 1.2);
     out += line('M21 31 C28 26 36 24 44 25', d, 3);
+    out += shape('M23 33 C29 28 37 26 45 27 L44 31 C38 28 31 30 25 36 Z', openTone(c), 'none');
     out += shape('M48 20 C54 18 60 19 65 23 L62 29 C58 25 53 24 49 25 Z', shade(c, 24), e, 1.3);
     out += line('M51 23 L61 27', d, 1.4);
     out += shape('M18 38 C22 40 26 40 30 38 L30 52 L18 52 Z', shade(c, -20), e, 1.2);
@@ -294,6 +296,7 @@ var GARMENTS = (function () {
     out += line('M30 50 L30 62', e, 1.2);
     out += line('M30 52 L112 52', d, 1.1);
     out += line('M21 28 C28 22 36 20 44 21', d, 2.8);
+    out += shape('M23 30 C29 25 37 23 45 24 L44 28 C38 25 31 27 25 33 Z', openTone(c), 'none');
     out += shape('M46 17 L66 24 L68 31 L50 24 Z', shade(c, -14), e, 1.2);
     out += line('M48 23 L66 30', d, 1.5) + line('M50 27 L67 33', d, 1.5);
     out += dot(50, 23, 1.2, d, null) + dot(55, 25, 1.2, d, null) + dot(60, 27, 1.2, d, null);
