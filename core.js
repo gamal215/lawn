@@ -149,7 +149,8 @@ function describe(hex,lang){
   if(s<55)return tone?(tone+' '+hue.n):(lang==='en'?('soft '+hue.n):(hue.n+' هادي'));
   return tone?(tone+' '+hue.n):hue.n;
 }
-function nearestNamed(hex){
+function nearestNamed(hex,limit){
+  var max=limit||16;
   var t=hslOf(hex),best=null,bestScore=1e9;
   for(var i=0;i<PALETTE.length;i++){
     var p=PALETTE[i],c=hslOf(p.hex);
@@ -157,11 +158,14 @@ function nearestNamed(hex){
     var score=Math.abs(t.l-c.l)*1.1+Math.abs(t.s-c.s)*0.9+hueDistance(t.h,c.h)*hueWeight*1.4;
     if(score<bestScore){bestScore=score;best=p;}
   }
-  return bestScore<16?best:null;
+  return bestScore<max?best:null;
 }
 function nameOf(hex,lang){
   var n=nearestNamed(hex);
-  return n?(lang==='en'?n.en:n.ar):describe(hex,lang);
+  if(n)return lang==='en'?n.en:n.ar;
+  var loose=nearestNamed(hex,26);
+  if(loose)return lang==='en'?loose.en:loose.ar;
+  return describe(hex,lang);
 }
 
 /* ---------- harmony ---------- */
@@ -207,7 +211,16 @@ function analyze(hex,lang){
   var seen={};
   partners=partners.map(function(p){
     var label=nameOf(p.hex,lang);
-    if(seen[label]){ var alt=describe(p.hex,lang); if(!seen[alt])label=alt; }
+    if(seen[label]){
+      var alt=describe(p.hex,lang);
+      if(!seen[alt]){ label=alt; }
+      else {
+        var lp=hslOf(p.hex), word=(lp.l>50?'فاتح':'غامق');
+        if(lang==='en')word=(lp.l>50?'lighter':'deeper');
+        var cand=label+' '+word;
+        label=seen[cand]?cand+' '+p.hex:cand;
+      }
+    }
     seen[label]=true;
     return {hex:p.hex,name:label,kind:p.kind};
   });
@@ -513,4 +526,4 @@ function shopGaps(items) {
   }
   out.sort(function (a, b) { return b.unlocks - a.unlocks; });
   return out.slice(0, 3);
-}
+  }
