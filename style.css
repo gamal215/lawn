@@ -66,7 +66,6 @@
   .hero{display:grid; grid-template-columns:1.25fr 1fr; gap:18px; align-items:stretch}
   .hero-swatch{border-radius:var(--radius); padding:22px; min-height:170px; display:flex; flex-direction:column; justify-content:space-between}
   .hero-swatch strong{font-size:26px; font-weight:800}
-  .hero-swatch code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; opacity:.85; letter-spacing:.03em}
   .facts{display:grid; gap:2px; align-content:start}
   .fact{display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid var(--line); font-size:14px}
   .fact span{color:var(--ink2)}
