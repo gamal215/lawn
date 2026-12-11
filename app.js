@@ -6,7 +6,7 @@ function saveWardrobe(list) { try { localStorage.setItem(WKEY, JSON.stringify(li
 
 var path = location.pathname.replace(/\/index\.html$/, '/');
 var pageTab = path.indexOf('/style/') >= 0 ? 'style' : path.indexOf('/stores/') >= 0 ? 'stores' : path.indexOf('/wardrobe/') >= 0 ? 'wardrobe' : 'match';
-var state = { lang: 'ar', tab: pageTab, base: '#1F2A44', photo: null, msg: '', need: 'basics', wardrobe: loadWardrobe(), pending: null, outfit: 0, wmsg: '' };
+var state = { lang: 'ar', tab: pageTab, base: '#1F2A44', photo: null, msg: '', need: 'basics', wardrobe: loadWardrobe(), pending: null, outfit: 0, wmsg: '', sit: 'school' };
 
   function T_() { return T[state.lang]; }
   function num(n) {
@@ -19,7 +19,9 @@ var state = { lang: 'ar', tab: pageTab, base: '#1F2A44', photo: null, msg: '', n
   var ICON = {
     top: '<svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><path d="M17 7 21 5q3 5 6 0l4 2 8 6-4 7-4-3v24H17V17l-4 3-4-7z" fill="currentColor"/></svg>',
     bottom: '<svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><path d="M13 6h22l-2 36h-8l-1-22-1 22h-8z" fill="currentColor"/></svg>',
-    bag: '<svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><path d="M11 18h26l-3 24H14z" fill="currentColor"/><path d="M19 18v-4a5 5 0 0 1 10 0v4" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>'
+    bag: '<svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><path d="M11 18h26l-3 24H14z" fill="currentColor"/><path d="M19 18v-4a5 5 0 0 1 10 0v4" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>',
+    shoes: '<svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><path d="M6 30h20l10 4c4 1.6 6 3 6 6H6z" fill="currentColor"/><path d="M6 36h36" stroke="currentColor" stroke-width="0" /></svg>',
+    outer: '<svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><path d="M18 6h12l10 8-4 8-3-2v22H15V20l-3 2-4-8z" fill="currentColor"/><path d="M24 6v36" stroke="rgba(0,0,0,.25)" stroke-width="2"/></svg>'
   };
 
   function chip(hex, label, on, extra) {
@@ -39,11 +41,11 @@ var state = { lang: 'ar', tab: pageTab, base: '#1F2A44', photo: null, msg: '', n
       '</div>' +
       '<p class="hint">' + esc(state.msg || (state.photo ? t.found : t.uploadhint)) + '</p>';
 
-    var groups = [['n', t.gneutral], ['w', t.gwarm], ['c', t.gcool]];
+    var groups = FAMILIES.map(function (f) { return [f.id, state.lang === 'en' ? f.en : f.ar]; });
     var picker = '<details class="picker"><summary>' + esc(t.picker) + '</summary>' +
       groups.map(function (g) {
         return '<div class="group-label">' + esc(g[1]) + '</div><div class="grid">' +
-          PALETTE.filter(function (c) { return c.g === g[0]; }).map(function (c) {
+          paletteIn(g[0]).map(function (c) {
             return chip(c.hex, state.lang === 'en' ? c.en : c.ar, c.hex === state.base);
           }).join('') + '</div>';
       }).join('') + '</details>';
@@ -88,7 +90,9 @@ var state = { lang: 'ar', tab: pageTab, base: '#1F2A44', photo: null, msg: '', n
       '<div class="block"><h2>' + esc(t.step2) + '</h2>' + hero + '</div>' +
       '<div class="block"><h2>' + esc(t.step3) + '</h2><p class="lead">' + esc(t.step3lead) + '</p>' + partners + '</div>' +
       '<div class="block"><h2>' + esc(t.step4) + '</h2><p class="lead">' + esc(t.step4lead) + '</p>' + outfit + '</div>' +
-      '<div class="block"><h2>' + esc(t.step5) + '</h2><p class="tip">' + esc(t[tipKey]) + '</p></div>';
+      combosHtml() +
+      sitHtml() +
+      '<div class="block"><h2>' + esc(t.tipTitle) + '</h2><p class="tip">' + esc(t[tipKey]) + '</p></div>';
   }
 
   function styleHtml() {
@@ -274,7 +278,61 @@ var state = { lang: 'ar', tab: pageTab, base: '#1F2A44', photo: null, msg: '', n
     }
 
     return '<h1 class="page">' + esc(t.h1w) + '</h1><p class="lead">' + esc(t.leadw) + '</p>' +
-      '<div class="block">' + add + pending + '</div>' + body;
+      '<div class="block">' + add + pending + '</div>' + body + shopHtml();
+  }
+
+  function combosHtml() {
+    var t = T_(), en = state.lang === 'en';
+    var cards = COMBOS.map(function (c) {
+      return '<button type="button" class="combo" data-combo="' + c.hex[0] + '">' +
+        '<span class="combo-sw">' + c.hex.map(function (h) { return '<i style="background:' + h + '"></i>'; }).join('') + '</span>' +
+        '<span class="combo-txt"><b>' + esc(en ? c.name.en : c.name.ar) + '</b>' +
+        '<span class="combo-names">' + c.hex.map(function (h) { return esc(nameOf(h, state.lang)); }).join(' \u00b7 ') + '</span>' +
+        '<span class="combo-why">' + esc(en ? c.why.en : c.why.ar) + '</span></span></button>';
+    }).join('');
+    return '<div class="block"><h2>' + esc(t.combos) + '</h2><p class="lead">' + esc(t.combosLead) + '</p><div class="combos">' + cards + '</div></div>';
+  }
+
+  function sitHtml() {
+    var t = T_(), en = state.lang === 'en', sit = null;
+    for (var i = 0; i < SITUATIONS.length; i++) { if (SITUATIONS[i].id === state.sit) sit = SITUATIONS[i]; }
+    if (!sit) sit = SITUATIONS[0];
+    var c = hslOf(state.base);
+    var rec = c.s >= 48 ? sit.accent : sit.main;
+    var pieces = rec.pieces.map(function (p) {
+      var isBase = p.hex === 'BASE' || p.hex === 'BASE_LIGHT';
+      var hex = p.hex === 'BASE' ? state.base : (p.hex === 'BASE_LIGHT' ? lighten(state.base, 72) : p.hex);
+      return '<div class="piece' + (isBase ? ' mine' : '') + '"><i style="background:' + hex + ';color:' + readableOn(hex) + '">' + (ICON[p.cat] || ICON.top) + '</i>' +
+        '<p>' + esc(t.cat[p.cat]) + (isBase ? ' \u00b7 ' + esc(t.yourPiece) : '') + '<b>' + esc(nameOf(hex, state.lang)) + '</b></p></div>';
+    }).join('');
+    var chips = '<div class="needs">' + SITUATIONS.map(function (s) {
+      return '<button type="button" class="need" data-sit="' + s.id + '" aria-pressed="' + (s.id === sit.id) + '">' + esc(en ? s.en : s.ar) + '</button>';
+    }).join('') + '</div>';
+    return '<div class="block"><h2>' + esc(t.sitTitle) + '</h2><p class="lead">' + esc(t.sitLead) + '</p>' + chips +
+      '<div class="sit-card"><p class="eyebrow">' + esc(en ? sit.en : sit.ar) + ' \u2014 ' + esc(en ? sit.lead.en : sit.lead.ar) + '</p>' +
+      '<div class="outfit">' + pieces + '</div>' +
+      '<p class="sit-why">' + esc(en ? rec.why.en : rec.why.ar) + '</p></div></div>';
+  }
+
+  function shopHtml() {
+    var t = T_(), en = state.lang === 'en';
+    var gaps = shopGaps(state.wardrobe);
+    var list = gaps.map(function (g, i) {
+      var unlocks = g.unlocks ? (g.unlocks === 1 ? t.shopUnlocksOne : t.shopUnlocks.replace('{n}', num(g.unlocks))) : '';
+      return '<div class="shop-item' + (i === 0 ? ' first' : '') + '">' +
+        '<i style="background:' + g.hex + '"></i><div>' +
+        '<p class="shop-cat">' + esc(t.cat[g.cat]) + ' \u00b7 ' + esc(nameOf(g.hex, state.lang)) + '</p>' +
+        '<b>' + esc(en ? SHOP_TEXT[g.cat].en : SHOP_TEXT[g.cat].ar) + '</b>' +
+        '<p class="shop-why">' + esc(en ? g.why.en : g.why.ar) + '</p>' +
+        (unlocks ? '<p class="shop-unlocks">' + esc(unlocks) + '</p>' : '') +
+        '</div></div>';
+    }).join('');
+    return '<div class="block"><h2>' + esc(t.shopTitle) + '</h2><p class="lead">' + esc(t.shopLead) + '</p>' +
+      (state.wardrobe.length ? '' : '<p class="hint">' + esc(t.shopEmpty) + '</p>') +
+      (gaps.length > 1 ? '<p class="shop-first">' + esc(t.shopFirst) + '</p>' : '') +
+      (gaps.length ? '<div class="shop">' + list + '</div>' : '<div class="note">' + esc(t.shopEnough) + '</div>') +
+      '<div class="note"><b>' + esc(t.buyNoteTitle) + '</b>' + esc(t.buyNote) + '</div>' +
+      '<p class="shop-links"><a class="btn ghost" href="/lawn/stores/#need=basics">' + esc(t.storesBtn) + '</a></p></div>';
   }
 
   function renderTabs() {
@@ -357,7 +415,7 @@ var state = { lang: 'ar', tab: pageTab, base: '#1F2A44', photo: null, msg: '', n
   }
 
   document.addEventListener('click', function (e) {
-    var el = e.target.closest ? e.target.closest('[data-hex],[data-tab],[data-need],[data-cat],[data-del],#upload,#lang,#wadd,#wnext,#wclear') : null;
+    var el = e.target.closest ? e.target.closest('[data-hex],[data-tab],[data-need],[data-cat],[data-del],[data-sit],[data-combo],#upload,#lang,#wadd,#wnext,#wclear') : null;
     if (!el) return;
     if (el.id === 'lang') {
       state.lang = state.lang === 'ar' ? 'en' : 'ar';
@@ -423,6 +481,16 @@ var state = { lang: 'ar', tab: pageTab, base: '#1F2A44', photo: null, msg: '', n
       render();
       return;
     }
+    if (el.hasAttribute('data-sit')) {
+      state.sit = el.getAttribute('data-sit');
+      render();
+      return;
+    }
+    if (el.hasAttribute('data-combo')) {
+      state.base = el.getAttribute('data-combo');
+      render();
+      return;
+    }
     if (el.hasAttribute('data-need')) {
       state.need = el.getAttribute('data-need');
       render();
@@ -471,6 +539,10 @@ var state = { lang: 'ar', tab: pageTab, base: '#1F2A44', photo: null, msg: '', n
   var legacy = { wardrobe: '/lawn/wardrobe/', stores: '/lawn/stores/', style: '/lawn/style/', buy: '/lawn/style/#buy' };
   if (pageTab === 'match' && legacy[start]) { location.replace(legacy[start]); return; }
   try { if (localStorage.getItem('lawn.lang') === 'en' || /(^|[?&])lang=en/.test(location.search)) state.lang = 'en'; } catch (e) { if (/(^|[?&])lang=en/.test(location.search)) state.lang = 'en'; }
+  if (/^need=/.test(start)) {
+    state.need = start.slice(5);
+    if (pageTab !== 'stores') { location.replace('/lawn/stores/#' + start); return; }
+  }
   if (start === 'buy' && pageTab === 'style') state.tab = 'buy';
   else state.tab = pageTab;
   render();
