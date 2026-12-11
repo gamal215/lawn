@@ -1,6 +1,10 @@
 /* Lawn — colour matching, style rules and buying guide. */
 (function () {
-  var state = { lang: 'ar', tab: 'match', base: '#1F2A44', photo: null, msg: '', need: 'basics' };
+  var WKEY = 'lawn.wardrobe.v1';
+function loadWardrobe() { try { return JSON.parse(localStorage.getItem(WKEY) || '[]') || []; } catch (e) { return []; } }
+function saveWardrobe(list) { try { localStorage.setItem(WKEY, JSON.stringify(list)); return true; } catch (e) { return false; } }
+
+var state = { lang: 'ar', tab: 'match', base: '#1F2A44', photo: null, msg: '', need: 'basics', wardrobe: loadWardrobe(), pending: null, outfit: 0, wmsg: '' };
 
   function T_() { return T[state.lang]; }
   function num(n) {
@@ -171,8 +175,108 @@
       '<div class="block"><div class="note"><b>' + esc(t.warnTitle) + '</b>' + esc(t.warn) + '</div></div>';
   }
 
+
+  function pairRule(a, b) {
+    var ca = hslOf(a), cb = hslOf(b);
+    if (ca.s < 12 || cb.s < 12) return { rule: 'neutral', score: 3 };
+    var d = hueDistance(ca.h, cb.h);
+    if (d < 15) return { rule: 'same', score: 2 };
+    if (d <= 45) return { rule: 'near', score: 3 };
+    if (d >= 150) return { rule: 'comp', score: 2.5 };
+    return { rule: 'safe', score: 1.2 };
+  }
+
+  function buildOutfits(items) {
+    var tops = items.filter(function (i) { return i.cat === 'top'; });
+    var bottoms = items.filter(function (i) { return i.cat === 'bottom'; });
+    var shoes = items.filter(function (i) { return i.cat === 'shoes'; });
+    var accs = items.filter(function (i) { return i.cat === 'acc'; });
+    var out = [];
+    tops.forEach(function (top) {
+      bottoms.forEach(function (bottom) {
+        var r = pairRule(top.hex, bottom.hex);
+        var ratio = contrastRatio(top.hex, bottom.hex);
+        var score = r.score + (ratio > 1.5 && ratio < 7 ? 0.6 : 0);
+        var extras = shoes.concat(accs);
+        var touch = null;
+        extras.forEach(function (e) {
+          var re = pairRule(top.hex, e.hex);
+          var s2 = re.score + (contrastRatio(e.hex, bottom.hex) > 1.4 ? 0.4 : 0);
+          if (!touch || s2 > touch.s2) touch = { item: e, s2: s2 };
+        });
+        out.push({ top: top, bottom: bottom, touch: touch ? touch.item : null, rule: r.rule, ratio: ratio, score: score + (touch ? touch.s2 * 0.3 : 0) });
+      });
+    });
+    out.sort(function (x, y) { return y.score - x.score; });
+    return out;
+  }
+
+  function pieceCard(item, removable) {
+    var en = state.lang === 'en';
+    return '<div class="w-item">' +
+      (item.thumb ? '<img src="' + item.thumb + '" alt="">' : '<i style="background:' + item.hex + '"></i>') +
+      '<div class="w-meta"><b>' + esc(item.name) + '</b><span>' + esc(T_().cat[item.cat]) + '</span></div>' +
+      (removable ? '<button type="button" class="w-del" data-del="' + item.id + '">' + esc(T_().remove) + '</button>' : '') +
+      '</div>';
+  }
+
+  function renderWardrobe() {
+    var t = T_(), en = state.lang === 'en';
+    var items = state.wardrobe;
+    var add = '<div class="photo-row"><button type="button" class="btn" id="wadd">' + esc(t.addPiece) + '</button>' +
+      '<input type="file" id="wfile" accept="image/*"></div>' +
+      '<p class="hint">' + esc(state.wmsg || t.addHint) + '</p>';
+
+    var pending = '';
+    if (state.pending) {
+      pending = '<div class="w-pending"><img src="' + state.pending.thumb + '" alt="">' +
+        '<div><p><b>' + esc(nameOf(state.pending.hex, state.lang)) + '</b></p><p class="w-ask">' + esc(t.pickCat) + '</p>' +
+        '<div class="needs">' + ['top', 'bottom', 'shoes', 'outer', 'acc'].map(function (c) {
+          return '<button type="button" class="need" data-cat="' + c + '">' + esc(t.cat[c]) + '</button>';
+        }).join('') + '</div></div></div>';
+    }
+
+    var body;
+    if (!items.length) {
+      var demo = analyze(state.base, state.lang);
+      body = '<div class="block"><h2>' + esc(t.emptyTitle) + '</h2><p class="lead">' + esc(t.emptyBody) + '</p>' +
+        '<div class="rec-grid"><div class="rec first"><span class="rec-tag">' + esc(t.example) + '</span>' +
+        '<div class="outfit">' + demo.outfit.map(function (p) {
+          return '<div class="piece"><i style="background:' + p.hex + ';color:' + readableOn(p.hex) + '">' + ICON[p.icon] + '</i><p>' + esc(p.name) + '<b>' + esc(p.share === 60 ? t.pieceBase : p.share === 30 ? t.pieceSecond : t.pieceAccent) + '</b></p></div>';
+        }).join('') + '</div>' +
+        '<p>' + esc(t[demo.neutral ? 'tipN' : demo.dark ? 'tipD' : demo.light ? 'tipL' : demo.vivid ? 'tipV' : 'tipM']) + '</p></div></div></div>';
+    } else {
+      var outfits = buildOutfits(items);
+      var idx = state.outfit % Math.max(1, outfits.length);
+      var o = outfits[idx];
+      var card = '';
+      if (o) {
+        card = '<div class="w-outfit"><p class="eyebrow">' + esc(t.outfitN) + '</p>' +
+          '<div class="outfit">' +
+          '<div class="piece"><i style="background:' + o.top.hex + ';color:' + readableOn(o.top.hex) + '">' + ICON.top + '</i><p>' + esc(o.top.name) + '<b>' + esc(t.pieceBase) + '</b></p></div>' +
+          '<div class="piece"><i style="background:' + o.bottom.hex + ';color:' + readableOn(o.bottom.hex) + '">' + ICON.bottom + '</i><p>' + esc(o.bottom.name) + '<b>' + esc(t.pieceSecond) + '</b></p></div>' +
+          (o.touch ? '<div class="piece"><i style="background:' + o.touch.hex + ';color:' + readableOn(o.touch.hex) + '">' + ICON.bag + '</i><p>' + esc(o.touch.name) + '<b>' + esc(t.pieceAccent) + '</b></p></div>' : '') +
+          '</div>' +
+          '<p class="w-why">' + esc(t.rules[o.rule]) + '. ' + esc(t.contrastNote[o.ratio < 1.6 ? 'low' : o.ratio < 4 ? 'mid' : 'high']) + '</p>' +
+          (outfits.length > 1 ? '<button type="button" class="btn ghost" id="wnext">' + esc(t.another) + '</button>' : '') +
+          '</div>';
+      }
+      var missing = '';
+      if (!items.some(function (i) { return i.cat === 'bottom'; })) missing = '<p class="hint">' + esc(t.addBottom) + '</p>';
+      else if (!items.some(function (i) { return i.cat === 'top'; })) missing = '<p class="hint">' + esc(t.addTop) + '</p>';
+
+      body = '<div class="block"><h2>' + esc(t.count) + ' · ' + num(items.length) + '</h2>' +
+        '<div class="w-grid">' + items.map(function (i) { return pieceCard(i, true); }).join('') + '</div>' +
+        '<button type="button" class="w-clear" id="wclear">' + esc(t.clear) + '</button></div>' +
+        '<div class="block">' + card + missing + '</div>';
+    }
+
+    return '<h1 class="page">' + esc(t.h1w) + '</h1><p class="lead">' + esc(t.leadw) + '</p>' +
+      '<div class="block">' + add + pending + '</div>' + body;
+  }
+
   function renderTabs() {
-    var t = T_(), keys = ['match', 'style', 'buy', 'stores'];
+    var t = T_(), keys = ['match', 'wardrobe', 'style', 'buy', 'stores'];
     document.getElementById('tabs').innerHTML = keys.map(function (k) {
       return '<button type="button" class="tab" role="tab" data-tab="' + k + '" aria-selected="' + (state.tab === k) + '">' + esc(t.tabs[k]) + '</button>';
     }).join('');
@@ -188,7 +292,7 @@
     document.getElementById('lang').textContent = state.lang === 'ar' ? 'EN' : 'عربي';
     renderTabs();
     var main = document.getElementById('main');
-    main.innerHTML = state.tab === 'style' ? styleHtml() : state.tab === 'buy' ? buyHtml() : state.tab === 'stores' ? storesHtml() : matchHtml();
+    main.innerHTML = state.tab === 'wardrobe' ? renderWardrobe() : state.tab === 'style' ? styleHtml() : state.tab === 'buy' ? buyHtml() : state.tab === 'stores' ? storesHtml() : matchHtml();
     document.getElementById('footer').textContent = T_().foot;
     window.scrollTo(0, y);
   }
@@ -232,7 +336,13 @@
             if (!near) kept.push({ hex: item.hex, share: Math.round(item.share) });
           }
           if (!kept.length) { fail(); return; }
-          done(kept);
+          var tw = 200, tc = document.createElement('canvas');
+          tc.width = tw; tc.height = tw;
+          var tctx = tc.getContext('2d');
+          var tscale = Math.max(tw / img.width, tw / img.height);
+          tctx.drawImage(img, (tw - img.width * tscale) / 2, (tw - img.height * tscale) / 2, img.width * tscale, img.height * tscale);
+          var thumb = tc.toDataURL('image/jpeg', 0.68);
+          done(kept, thumb);
         } catch (e) { fail(); }
       };
       img.src = String(reader.result);
@@ -241,7 +351,7 @@
   }
 
   document.addEventListener('click', function (e) {
-    var el = e.target.closest ? e.target.closest('[data-hex],[data-tab],[data-need],#upload,#lang') : null;
+    var el = e.target.closest ? e.target.closest('[data-hex],[data-tab],[data-need],[data-cat],[data-del],#upload,#lang,#wadd,#wnext,#wclear') : null;
     if (!el) return;
     if (el.id === 'lang') {
       state.lang = state.lang === 'ar' ? 'en' : 'ar';
@@ -260,6 +370,50 @@
       render();
       return;
     }
+    if (el.id === 'wadd') {
+      var wf = document.getElementById('wfile');
+      if (wf) wf.click();
+      return;
+    }
+    if (el.id === 'wnext') {
+      state.outfit = state.outfit + 1;
+      render();
+      return;
+    }
+    if (el.id === 'wclear') {
+      if (window.confirm(T_().confirmClear)) {
+        state.wardrobe = [];
+        saveWardrobe([]);
+        state.outfit = 0;
+        render();
+      }
+      return;
+    }
+    if (el.hasAttribute('data-cat') && state.pending) {
+      var cat = el.getAttribute('data-cat');
+      var item = {
+        id: 'w' + Date.now(),
+        name: nameOf(state.pending.hex, state.lang),
+        hex: state.pending.hex,
+        thumb: state.pending.thumb,
+        cat: cat
+      };
+      var next = state.wardrobe.concat([item]);
+      var ok = saveWardrobe(next);
+      state.wardrobe = next;
+      state.pending = null;
+      state.wmsg = ok ? T_().saved : T_().noStore;
+      state.outfit = 0;
+      render();
+      return;
+    }
+    if (el.hasAttribute('data-del')) {
+      var id = el.getAttribute('data-del');
+      state.wardrobe = state.wardrobe.filter(function (x) { return x.id !== id; });
+      saveWardrobe(state.wardrobe);
+      render();
+      return;
+    }
     if (el.hasAttribute('data-need')) {
       state.need = el.getAttribute('data-need');
       render();
@@ -272,6 +426,19 @@
   });
 
   document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'wfile' && e.target.files && e.target.files[0]) {
+      var wfile = e.target.files[0];
+      state.wmsg = '';
+      readPhoto(wfile, function (swatches, thumb) {
+        state.pending = { hex: swatches[0].hex, thumb: thumb };
+        render();
+      }, function () {
+        state.wmsg = T_().readerr;
+        render();
+      });
+      e.target.value = '';
+      return;
+    }
     if (e.target && e.target.id === 'file' && e.target.files && e.target.files[0]) {
       var file = e.target.files[0];
       state.msg = '';
@@ -288,11 +455,11 @@
 
   window.addEventListener('hashchange', function () {
     var h = (location.hash || '').replace('#', '');
-    if (h === 'style' || h === 'buy' || h === 'stores' || h === 'match') { state.tab = h; render(); }
+    if (h === 'style' || h === 'buy' || h === 'stores' || h === 'wardrobe' || h === 'match') { state.tab = h; render(); }
   });
 
   var start = (location.hash || '').replace('#', '');
   if (/(^|[?&])lang=en/.test(location.search)) state.lang = 'en';
-  if (start === 'style' || start === 'buy' || start === 'stores') state.tab = start;
+  if (start === 'style' || start === 'buy' || start === 'stores' || start === 'wardrobe') state.tab = start;
   render();
 })();

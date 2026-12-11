@@ -157,6 +157,20 @@
   .st.nominal{background:#f3f1ee; color:var(--ink2)}
   .st.no{background:#faf0f0; color:#a13b3b}
   .st.check{background:#f3f1ee; color:var(--ink2)}
+
+  .w-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; margin:14px 0}
+  .w-item{position:relative; background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden}
+  .w-item img, .w-item i{display:block; width:100%; aspect-ratio:1/1; object-fit:cover; background:#eee}
+  .w-meta{padding:8px 10px 10px}
+  .w-meta b{display:block; font-size:13.5px}
+  .w-meta span{font-size:11.5px; color:var(--ink3)}
+  .w-del{position:absolute; top:6px; inset-inline-end:6px; background:rgba(255,255,255,.92); border:1px solid var(--line); border-radius:999px; font-size:11px; padding:3px 9px; cursor:pointer; color:var(--ink2)}
+  .w-pending{display:flex; gap:14px; align-items:flex-start; margin-top:14px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px}
+  .w-pending img{width:96px; height:96px; object-fit:cover; border-radius:12px; flex:none}
+  .w-ask{font-size:13px; color:var(--ink3); margin:2px 0 8px}
+  .w-outfit{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px}
+  .w-why{font-size:14px; color:var(--ink2); margin-top:14px}
+  .w-clear{background:none; border:0; padding:6px 0; font-size:13px; color:var(--ink3); text-decoration:underline; cursor:pointer}
   footer{margin-top:64px; padding:28px 0 48px; border-top:1px solid var(--line); font-size:13px; color:var(--ink3)}
   .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
 
@@ -382,7 +396,33 @@ function analyze(hex,lang){
 var T={
   ar:{
     brand:'لون',
-    tabs:{match:'المطابقة',style:'الاستايل',buy:'الشراء',stores:'المتاجر'},
+    tabs:{match:'المطابقة',wardrobe:'خزانتي',style:'الاستايل',buy:'الشراء',stores:'المتاجر'},
+    h1w:'خزانتك، وإحنا ننسّق',
+    leadw:'صوّر الهدوم اللي عندك فعلًا، والتطبيق يطلّع لك طقم منها بنفس قاعدة ٦٠/٣٠/١٠ وبنفس الأسباب. كل حاجة بتتخزن على جهازك، مفيش حساب ولا رفع لأي مكان.',
+    addPiece:'أضف قطعة للخزانة',
+    addHint:'صورة واحدة واضحة للقطعة. بنحفظ نسخة صغيرة عشان تاخد مساحة قليلة على الموبايل.',
+    pickCat:'القطعة دي إيه؟',
+    cat:{top:'قطعة فوق',bottom:'قطعة تحت',shoes:'جزمة',outer:'جاكيت أو طبقة',acc:'إكسسوار'},
+    saved:'اتحفظت في خزانتك',
+    full:'الخزانة امتلت. امسح قطعة قديمة عشان تضيف جديدة.',
+    noStore:'المتصفح مش بيسمح بالتخزين هنا، فالخزانة هتفضل في الصفحة دي بس.',
+    emptyTitle:'خزانتك فاضية لسه',
+    emptyBody:'أول قطعة تضيفها هنبني منها طقم كامل. لحد ساعتها، ده مثال من اللون اللي في تاب المطابقة:',
+    example:'مثال',
+    outfitN:'طقم من خزانتك',
+    another:'طقم تاني',
+    why1:'الأساس',
+    why2:'مع',
+    why3:'ولمسة',
+    addBottom:'ضيف قطعة تحت (بنطلون أو جيبة) عشان نكمّل الطقم من عندك.',
+    addTop:'ضيف قطعة فوق عشان نبدأ نبني من خزانتك.',
+    count:'قطعة في الخزانة',
+    remove:'امسح',
+    clear:'امسح الخزانة كلها',
+    confirmClear:'متأكد؟ الخزانة هتتمسح من الجهاز.',
+    lowres:'الصورة صغيرة أوي، جرّب تصوّر تاني في نور أحسن.',
+    rules:{neutral:'محايد مع أي حاجة',near:'لون جار: نفس العيلة بدرجة تانية',comp:'مكمّل: تباين واضح بس متوازن',same:'نفس العائلة اللونية',safe:'تباين هادي وآمن'},
+    storeMsg:'الخزانة محفوظة على جهازك',
     h1match:'صوّر قطعة، واعرف إيه يليق معاها',
     leadmatch:'التطبيق بيقرا لون القطعة، ويطلع لك الألوان اللي تنسّق معاها وليه، وإزاي تلبسها كاملة. الصورة بتتقري جوه متصفحك ومش بتطلع من جهازك.',
     step1:'١. القطعة', step1lead:'ارفع صورة واضحة للقطعة، أو اختار اللون بنفسك.',
@@ -451,7 +491,33 @@ var T={
   },
   en:{
     brand:'Lawn',
-    tabs:{match:'Match',style:'Style',buy:'Buying',stores:'Stores'},
+    tabs:{match:'Match',wardrobe:'My wardrobe',style:'Style',buy:'Buying',stores:'Stores'},
+    h1w:'Your wardrobe, styled',
+    leadw:'Photograph the clothes you actually own and the app builds an outfit from them, on the same 60/30/10 rule and with the same reasons. Everything is saved on your device: no account, nothing uploaded.',
+    addPiece:'Add a piece',
+    addHint:'One clear photo of the piece. We keep a small copy so it costs almost nothing on your phone.',
+    pickCat:'What is this piece?',
+    cat:{top:'Top',bottom:'Bottom',shoes:'Shoes',outer:'Jacket or layer',acc:'Accessory'},
+    saved:'Saved to your wardrobe',
+    full:'Your wardrobe is full. Remove a piece to add another.',
+    noStore:'This browser will not let the page store data, so the wardrobe will only last while this page is open.',
+    emptyTitle:'Your wardrobe is empty',
+    emptyBody:'The first piece you add, we build a full outfit from. Until then, here is an example from the colour in the Match tab:',
+    example:'Example',
+    outfitN:'From your wardrobe',
+    another:'Another outfit',
+    why1:'Base',
+    why2:'with',
+    why3:'and a touch of',
+    addBottom:'Add a bottom (trousers or a skirt) so we can finish the outfit from your own pieces.',
+    addTop:'Add a top so we can start building from your wardrobe.',
+    count:'pieces in your wardrobe',
+    remove:'Remove',
+    clear:'Clear the wardrobe',
+    confirmClear:'Sure? This clears the wardrobe from this device.',
+    lowres:'That photo is very small. Try again in better light.',
+    rules:{neutral:'Neutral goes with anything',near:'Neighbouring colour: same family, another shade',comp:'Complement: clear contrast, still balanced',same:'Same colour family',safe:'Quiet, safe contrast'},
+    storeMsg:'Wardrobe saved on your device',
     h1match:'Photograph a piece. Learn what goes with it.',
     leadmatch:'The app reads the color of the garment, shows the colors that work with it and why, then builds the whole outfit. Your photo is read in the browser and never leaves your device.',
     step1:'1. The piece', step1lead:'Upload a clear photo of the garment, or pick the color yourself.',
