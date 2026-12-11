@@ -121,5 +121,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 }
 
 /* audience tabs */
-.aud{display:flex;gap:8px;padding:12px 0 10px;position:sticky;top:56px;background:var(--bg);z-index:15;box-shadow:0 6px 12px -8px rgba(28,25,22,.18)}
-.aud .chip{font-weight:700;padding:8px 16px}
+.aud{display:flex;gap:6px;padding:12px 0 10px;position:sticky;top:56px;background:var(--bg);z-index:15;box-shadow:0 6px 12px -8px rgba(28,25,22,.18);overflow-x:auto;scrollbar-width:none}
+.aud::-webkit-scrollbar{display:none}
+.aud .chip{font-weight:700;padding:7px 11px;font-size:12.5px}
