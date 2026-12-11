@@ -294,6 +294,7 @@ var state = { lang: 'ar', tab: pageTab, base: '#1F2A44', photo: null, msg: '', n
     var pageTitles = { match: ['لون | إزاي أنسّق ألوان لبسي؟', 'Lawn | How do I match clothes by color?'], style: ['الاستايل | إزاي ألبس شيك من غير ما أتبع الموضة؟', 'Style | How to dress well without chasing trends'], stores: ['متاجر الملابس | أشتري هدوم حلوة منين وبسعر أقل؟', 'Clothing stores | Where to buy good clothes for less'], wardrobe: ['خزانة ملابسي | إزاي أعمل طقم من الهدوم اللي عندي؟', 'My wardrobe | Build an outfit from clothes I own'] };
     document.title = pageTitles[state.tab === 'buy' ? 'style' : state.tab][state.lang === 'ar' ? 0 : 1];
     document.querySelector('.brand').innerHTML = state.lang === 'ar' ? 'لون<span>Lawn</span>' : 'Lawn<span>لون</span>';
+    document.querySelector('.brand').href = '/lawn/';
     document.getElementById('lang').textContent = state.lang === 'ar' ? 'EN' : 'عربي';
     renderTabs();
     var main = document.getElementById('main');
