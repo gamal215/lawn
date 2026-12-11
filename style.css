@@ -155,6 +155,36 @@
   .w-outfit{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px}
   .w-why{font-size:14px; color:var(--ink2); margin-top:14px}
   .w-clear{background:none; border:0; padding:6px 0; font-size:13px; color:var(--ink3); text-decoration:underline; cursor:pointer}
+
+  /* --- ready combinations --- */
+  .combos{display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px}
+  .combo{display:flex; gap:12px; align-items:flex-start; text-align:start; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:14px; cursor:pointer; font:inherit; color:inherit}
+  .combo:hover{border-color:var(--ink3)}
+  .combo-sw{display:flex; flex:none; border-radius:10px; overflow:hidden; box-shadow:inset 0 0 0 1px rgba(29,24,26,.09)}
+  .combo-sw i{display:block; width:19px; height:46px}
+  .combo-txt{display:block; min-width:0}
+  .combo-txt b{display:block; font-size:14.5px; font-weight:700}
+  .combo-names{display:block; font-size:11.5px; color:var(--ink3); margin:1px 0 5px}
+  .combo-why{display:block; font-size:13px; color:var(--ink2); line-height:1.6}
+
+  /* --- occasion card --- */
+  .sit-card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px}
+  .sit-card .eyebrow{margin-bottom:14px}
+  .sit-why{font-size:14.5px; color:var(--ink2); margin-top:16px; border-inline-start:3px solid var(--teal); padding-inline-start:14px}
+  .piece.mine i{outline:2px solid var(--ink); outline-offset:2px}
+
+  /* --- what to buy --- */
+  .shop{display:grid; gap:12px}
+  .shop-item{display:flex; gap:14px; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:14px}
+  .shop-item.first{border-color:var(--ink)}
+  .shop-item > i{width:56px; height:56px; border-radius:14px; flex:none; box-shadow:inset 0 0 0 1px rgba(29,24,26,.09)}
+  .shop-cat{font-size:11.5px; color:var(--ink3); font-weight:600}
+  .shop-item b{font-size:14.5px; display:block; margin:1px 0 4px}
+  .shop-why{font-size:13.5px; color:var(--ink2)}
+  .shop-unlocks{font-size:12.5px; color:var(--teal); font-weight:600; margin-top:6px}
+  .shop-first{font-size:13.5px; font-weight:600; margin-bottom:10px}
+  .shop-links{margin-top:14px}
+
   footer{margin-top:64px; padding:28px 0 48px; border-top:1px solid var(--line); font-size:13px; color:var(--ink3)}
   .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
 
