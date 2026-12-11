@@ -119,3 +119,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   .hero h1{font-size:52px}
   .mini{grid-template-columns:repeat(4,1fr)}
 }
+
+/* audience tabs */
+.aud{display:flex;gap:8px;padding:14px 0 6px;position:sticky;top:56px;background:var(--bg);z-index:15}
+.aud .chip{font-weight:700;padding:8px 16px}
