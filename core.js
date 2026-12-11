@@ -141,13 +141,13 @@ function describe(hex,lang){
   else if(l>62)tone=lang==='en'?'light':'فاتح';
   else if(l<26)tone=lang==='en'?'very deep':'غامق جدًا';
   else if(l<40)tone=lang==='en'?'deep':'غامق';
-  if(h>=30&&h<=65&&s<45&&l<62)return lang==='en'?(tone?tone+' khaki':'khaki'):(tone?tone+' خاكي':'خاكي');
-  if(h>=300&&h<=345&&l<48)return lang==='en'?(tone?tone+' plum':'plum'):(tone?tone+' برقوقي':'برقوقي');
+  if(h>=30&&h<=65&&s<45&&l<62)return lang==='en'?(tone?tone+' khaki':'khaki'):(tone?'خاكي '+tone:'خاكي');
+  if(h>=300&&h<=345&&l<48)return lang==='en'?(tone?tone+' plum':'plum'):(tone?'برقوقي '+tone:'برقوقي');
   var words=lang==='en'?HUE_EN:HUE_AR, hue=words[words.length-1];
   for(var i=0;i<words.length;i++){ if(h<words[i].u){hue=words[i];break;} }
-  if(s<28)return tone?(tone+' '+hue.n):(lang==='en'?('muted '+hue.n):(hue.n+' مطفي'));
-  if(s<55)return tone?(tone+' '+hue.n):(lang==='en'?('soft '+hue.n):(hue.n+' هادي'));
-  return tone?(tone+' '+hue.n):hue.n;
+  if(s<28)return lang==='en'?(tone?(tone+' '+hue.n):('muted '+hue.n)):(tone?(hue.n+' '+tone):(hue.n+' مطفي'));
+  if(s<55)return lang==='en'?(tone?(tone+' '+hue.n):('soft '+hue.n)):(tone?(hue.n+' '+tone):(hue.n+' هادي'));
+  return lang==='en'?(tone?(tone+' '+hue.n):hue.n):(tone?(hue.n+' '+tone):hue.n);
 }
 function nearestNamed(hex,limit){
   var max=limit||16;
@@ -526,4 +526,4 @@ function shopGaps(items) {
   }
   out.sort(function (a, b) { return b.unlocks - a.unlocks; });
   return out.slice(0, 3);
-  }
+}
