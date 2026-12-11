@@ -17,7 +17,7 @@ var K_PIECES = [
  {id:'k-dress-teal', ar:'فستان تركواز', type:'dress', hex:'#3FA9A0', cname:'تركواز', note:'قطن، بيتحرك معاه، ٦–١٠', styles:['k-eid','k-play'], age:'٦–١٠'},
  {id:'k-dress-mint', ar:'فستان مينت', type:'dress', hex:'#B9D3B4', cname:'مينت', note:'مناسبة، ٣–٦', styles:['k-eid'], age:'٣–٦'},
  {id:'k-uniform', ar:'زي مدرسي', type:'uniform', hex:'#2A3E5C', cname:'كحلي', note:'قميص أبيض وبنطلون كحلي، ٦–١٢', styles:['k-school'], age:'٦–١٢'},
- {id:'k-sneakers-blue', ar:'سنيكرز أزرق', type:'sneakers', hex:'#2C7BB8', cname:'أزرق', note:'نعل طري، ٤–٨', styles:['k-play','k-winter'], age:'٤–٨'},
+ {id:'k-sneakers-blue', ar:'سنيكرز أزرق', type:'sneakers', hex:'#2C7BB8', cname:'أزرق', note:'نعل طري، ٤–١٢', styles:['k-play','k-winter'], age:'٤–١٢'},
  {id:'k-sneakers-white', ar:'سنيكرز أبيض', type:'sneakers', hex:'#EFEDE7', cname:'أبيض', note:'خفيف، ٢–٦', styles:['k-visit','k-school','k-eid'], age:'٢–٦'}
 ];
 
@@ -81,4 +81,24 @@ K_OUTFITS = K_OUTFITS.concat([
 K_STYLES = K_STYLES.concat([
  {id:'k-home', ar:'قعدة البيت', tag:'سهل', hex:['#8FA8C4','#F4F2EC','#C7A98C'], sub:'بيجامة قطن ومقاس مريح. مفيش لون قوي ولا حاجة بتزنق.'},
  {id:'k-sport', ar:'رياضة', tag:'سهل', hex:['#9AA6AE','#2C7BB8','#EFEDE7'], sub:'تراك سوت وسنيكرز، ومقاس بيسمح بالحركة.'}
+]);
+
+/* الجولة التالتة: سن أكبر، ٨ لـ ١٤، وجزم وقمصان ناقصة */
+K_PIECES = K_PIECES.concat([
+ {id:'k-polo-maroon', ar:'قميص بولو نبيتي', type:'shirt', hex:'#7B2D3B', cname:'نبيتي', note:'بولو قطن، ٨–١٢ سنة', styles:['k-school','k-visit'], age:'٨–١٢'},
+ {id:'k-sweater-olive', ar:'بلوفر أوليف', type:'top', hex:'#8A8B63', cname:'أوليف', note:'تريكو، ٦–١٠', styles:['k-winter','k-visit'], age:'٦–١٠'},
+ {id:'k-blazer', ar:'بليزر أسود', type:'jacket', hex:'#1C1D21', cname:'أسود', note:'للمناسبات، ١٠–١٤', styles:['k-eid','k-school'], age:'١٠–١٤'},
+ {id:'k-shirt-print', ar:'قميص بطبعات', type:'shirt', hex:'#2A2E38', cname:'كحلي', note:'قطن خفيف، ٦–٩', styles:['k-visit','k-play'], age:'٦–٩'},
+ {id:'k-jacket-grey', ar:'جاكيت رمادي', type:'jacket', hex:'#9C9EA0', cname:'رمادي', note:'بسحاب، ١٠–١٤', styles:['k-sport','k-winter'], age:'١٠–١٤'},
+ {id:'k-sneakers-red', ar:'سنيكرز أحمر', type:'sneakers', hex:'#B03A32', cname:'أحمر', note:'قماش، ٣–٧', styles:['k-play','k-visit'], age:'٣–٧'},
+ {id:'k-hoodie-mint', ar:'هودي مينت', type:'top', hex:'#6FD3C7', cname:'مينت', note:'طويل شوية، ٦–١٠', styles:['k-home','k-play'], age:'٦–١٠'}
+]);
+
+K_OUTFITS = K_OUTFITS.concat([
+ {id:'k-teen-1', ar:'مدرسة إعدادي', occ:'مدرسة ويوم دراسي', styles:['k-school'], pieces:['k-polo-maroon','k-jacket-grey','k-sneakers-blue'],
+  why:'بولو نبيتي تحت جاكيت رمادي: البولو لوحده رسمي شوية والجاكيت بيخففه، والسنيكرز الأزرق هو اللون الفاتح الوحيد.'},
+ {id:'k-big-1', ar:'بليزر على تيشيرت', occ:'مناسبة كبيرة', styles:['k-eid'], pieces:['k-blazer','k-tee-white','k-sneakers-white'],
+  why:'بليزر أسود فوق تيشيرت أبيض: شكل مناسب من غير بدلة كاملة، والسنيكرز الأبيض بيخلي الطقم مش متكلف.'},
+ {id:'k-denim-1', ar:'جينز وخروجة', occ:'خروجة', styles:['k-visit','k-play'], pieces:['k-shirt-print','k-jacket-denim','k-sneakers-red'],
+  why:'قميص بطبعات تحت جاكيت جينز: طبقتين بنفس الدرجة، والسنيكرز الأحمر هو اللون اللي بيشد العين.'}
 ]);
