@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لون — نسّق ألوانك واشتري أذكى</title>
+<meta name="description" content="صوّر أي قطعة ملابس، واعرف اللون اللي يليق معاها وإزاي تلبسها كاملة، وإزاي تشتري حلو بسعر أقل من متاجر موثوقة.">
+<meta property="og:title" content="لون — نسّق ألوانك واشتري أذكى">
+<meta property="og:description" content="صوّر أي قطعة، واعرف اللون اللي يليق معاها، وإزاي تشتري حلو بسعر أقل.">
+<meta property="og:image" content="https://gamal215.github.io/lawn/preview.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231F2A44'/%3E%3Ccircle cx='24' cy='24' r='9' fill='%23C4646A'/%3E%3Ccircle cx='42' cy='30' r='9' fill='%232F8C86'/%3E%3Ccircle cx='30' cy='43' r='9' fill='%23EFE3CE'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1d181a; --ink2:#615a5d; --ink3:#8d8689; --line:#e9e6e4;
+    --bg:#fbfaf8; --card:#ffffff; --teal:#2f7f72; --teal-soft:#e8f2ef;
+    --radius:18px; --max:860px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:'Cairo',-apple-system,'Segoe UI','Noto Sans Arabic',Tahoma,Arial,sans-serif;
+    font-size:16px; line-height:1.75; letter-spacing:0;
+  }
+  body[data-lang="en"]{line-height:1.65}
+  h1,h2,h3{margin:0; font-weight:800; line-height:1.25; letter-spacing:-.01em}
+  p{margin:0}
+  a{color:inherit}
+  button{font:inherit; color:inherit}
+  .wrap{max-width:var(--max); margin:0 auto; padding:0 20px}
+
+  header.top{position:sticky; top:0; z-index:20; background:rgba(251,250,248,.92); backdrop-filter:saturate(1.4) blur(10px); border-bottom:1px solid var(--line)}
+  .top-in{display:flex; align-items:center; gap:18px; min-height:64px}
+  .brand{display:flex; align-items:baseline; gap:8px; font-weight:800; font-size:24px; text-decoration:none; letter-spacing:-.02em}
+  .brand span{font-size:11px; letter-spacing:.18em; color:var(--ink3); font-weight:600; text-transform:uppercase}
+  nav.tabs{display:flex; gap:4px; margin-inline-start:auto; overflow-x:auto; scrollbar-width:none}
+  nav.tabs::-webkit-scrollbar{display:none}
+  .tab{background:none; border:0; padding:9px 14px; border-radius:999px; font-size:14px; font-weight:600; color:var(--ink2); cursor:pointer; white-space:nowrap}
+  .tab[aria-selected="true"]{background:var(--ink); color:#fff}
+  .lang{border:1px solid var(--line); background:var(--card); border-radius:999px; padding:6px 12px; font-size:13px; font-weight:600; cursor:pointer; color:var(--ink2)}
+  .lang:hover{border-color:var(--ink3); color:var(--ink)}
+
+  main{padding:36px 0 8px}
+  section[hidden]{display:none}
+  .lead{font-size:17px; color:var(--ink2); max-width:56ch}
+  h1.page{font-size:clamp(30px,6vw,44px); margin-bottom:10px}
+  .block{margin-top:44px}
+  .block > h2{font-size:20px; margin-bottom:6px}
+  .block > .lead{margin-bottom:20px}
+  .eyebrow{font-size:12px; font-weight:600; color:var(--ink3); letter-spacing:.06em; margin-bottom:8px}
+
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:20px}
+  .btn{display:inline-flex; align-items:center; gap:8px; background:var(--ink); color:#fff; border:0; border-radius:999px; padding:12px 22px; font-weight:600; font-size:15px; cursor:pointer}
+  .btn:hover{background:#000}
+  .btn.ghost{background:var(--card); color:var(--ink); border:1px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--ink3)}
+  .hint{font-size:13px; color:var(--ink3); margin-top:10px}
+
+  .photo-row{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+  input[type=file]{position:absolute; width:1px; height:1px; opacity:0; pointer-events:none}
+  .found{display:flex; gap:8px; flex-wrap:wrap}
+  .found .chip{width:62px}
+
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:10px}
+  .chip{display:flex; flex-direction:column; align-items:center; gap:7px; padding:6px 6px 8px; background:none; border:1px solid var(--line); border-radius:12px; cursor:pointer; min-height:44px}
+  .chip:hover{border-color:var(--ink3)}
+  .chip.on{border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink)}
+  .chip i{display:block; width:100%; height:34px; border-radius:8px; box-shadow:inset 0 0 0 1px rgba(29,24,26,.09)}
+  .chip b{font-size:11.5px; font-weight:600; color:var(--ink2); line-height:1.35; text-align:center}
+
+  details.picker{margin-top:18px; border-top:1px solid var(--line)}
+  details.picker summary{list-style:none; cursor:pointer; padding:16px 0; font-size:14px; font-weight:600; display:flex; align-items:center; gap:8px; min-height:44px}
+  details.picker summary::-webkit-details-marker{display:none}
+  details.picker summary::after{content:'+'; color:var(--ink3); font-weight:400; margin-inline-start:auto}
+  details.picker[open] summary::after{content:'−'}
+  .group-label{font-size:12px; font-weight:600; color:var(--ink3); margin:14px 0 8px}
+
+  .hero{display:grid; grid-template-columns:1.25fr 1fr; gap:18px; align-items:stretch}
+  .hero-swatch{border-radius:var(--radius); padding:22px; min-height:170px; display:flex; flex-direction:column; justify-content:space-between}
+  .hero-swatch strong{font-size:26px; font-weight:800}
+  .hero-swatch code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; opacity:.85; letter-spacing:.03em}
+  .facts{display:grid; gap:2px; align-content:start}
+  .fact{display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid var(--line); font-size:14px}
+  .fact span{color:var(--ink2)}
+  .fact b{font-weight:600}
+
+  .partners{display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px}
+  .partner{display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px}
+  .partner-head{display:flex; align-items:center; gap:12px}
+  .partner-head i{width:44px; height:44px; border-radius:50%; flex:none; box-shadow:inset 0 0 0 1px rgba(29,24,26,.09)}
+  .partner-kind{font-size:11.5px; color:var(--ink3); font-weight:600}
+  .partner-name{font-size:15px; font-weight:600}
+  .partner-name code{font-size:11px; color:var(--ink3); font-weight:400; margin-inline-start:6px}
+  .partner-why{font-size:13.5px; color:var(--ink2); margin:10px 0 12px}
+  .try{margin-top:auto; align-self:flex-start; background:none; border:0; padding:4px 0; font-size:13px; font-weight:600; color:var(--teal); cursor:pointer; text-decoration:underline; text-underline-offset:3px}
+
+  .outfit{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; max-width:560px}
+  .piece i{display:flex; align-items:center; justify-content:center; aspect-ratio:1/1; border-radius:16px; box-shadow:inset 0 0 0 1px rgba(29,24,26,.09)}
+  .piece p{margin-top:9px; font-size:11.5px; color:var(--ink3)}
+  .piece b{display:block; font-size:13.5px; font-weight:600; color:var(--ink)}
+  .bar{display:flex; gap:2px; height:10px; border-radius:999px; overflow:hidden; margin:18px 0 12px; max-width:560px}
+  .anchor{display:flex; align-items:center; gap:9px; font-size:13.5px; color:var(--ink2); margin-bottom:18px}
+  .anchor i{width:18px; height:18px; border-radius:50%; flex:none; box-shadow:inset 0 0 0 1px rgba(29,24,26,.14)}
+  .note{border-radius:14px; background:#f3f1ee; padding:16px 18px; font-size:14px; color:var(--ink2)}
+  .note b{display:block; color:var(--ink); font-size:13px; margin-bottom:4px}
+  .tip{border-inline-start:3px solid var(--teal); padding-inline-start:16px; font-size:17px; font-weight:600; line-height:1.7}
+
+  ol.rules{margin:0; padding-inline-start:22px}
+  ol.rules li{margin-bottom:14px; color:var(--ink2)}
+  ol.rules li b{color:var(--ink); display:block; font-weight:600}
+  ul.list{margin:0; padding-inline-start:20px}
+  ul.list li{margin-bottom:12px; color:var(--ink2)}
+  .rows{display:grid; gap:0}
+  .row{display:grid; grid-template-columns:28px 1fr; gap:10px; padding:16px 0; border-bottom:1px solid var(--line)}
+  .row:first-child{border-top:1px solid var(--line)}
+  .row span{font-size:13px; color:var(--ink3); font-weight:600; padding-top:2px}
+  .row b{font-weight:600}
+  .row p{font-size:14px; color:var(--ink2); margin-top:2px}
+
+  .stores{display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:0 24px}
+  .store{padding:16px 0; border-bottom:1px solid var(--line)}
+  .store b{font-weight:600; font-size:15px}
+  .store p{font-size:14px; color:var(--ink2); margin:3px 0 8px}
+  .store a{font-size:13.5px; font-weight:600; color:var(--teal); text-decoration:none}
+  .store a:hover{text-decoration:underline}
+  body[data-lang="en"] .store a::after{content:" ↗"; font-size:12px}
+
+
+  .needs{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px}
+  .need{border:1px solid var(--line); background:var(--card); border-radius:999px; padding:9px 15px; font-size:13.5px; font-weight:600; color:var(--ink2); cursor:pointer}
+  .need:hover{border-color:var(--ink3)}
+  .need[aria-pressed="true"]{background:var(--ink); color:#fff; border-color:var(--ink)}
+  .rec-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px}
+  .rec{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:18px}
+  .rec.first{border-color:var(--ink)}
+  .rec-tag{display:inline-block; font-size:11px; font-weight:700; letter-spacing:.04em; color:var(--teal); background:var(--teal-soft); border-radius:999px; padding:3px 10px; margin-bottom:10px}
+  .rec b{display:block; font-size:17px}
+  .rec p{font-size:14px; color:var(--ink2); margin-top:8px}
+  .rec a{display:inline-block; margin-top:12px; font-size:13.5px; font-weight:600; color:var(--teal); text-decoration:none}
+  .rec a:hover{text-decoration:underline}
+  body[data-lang="en"] .rec a::after{content:" ↗"; font-size:12px}
+  .store-card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; margin-bottom:12px}
+  .store-top{display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:10px}
+  .store-top b{font-size:16px}
+  .store-top a{font-size:13px; font-weight:600; color:var(--teal); text-decoration:none; white-space:nowrap}
+  .store-top a:hover{text-decoration:underline}
+  body[data-lang="en"] .store-top a::after{content:" ↗"; font-size:11px}
+  .store-line{display:grid; grid-template-columns:104px 1fr; gap:10px; padding:7px 0; border-top:1px solid var(--line); font-size:13.5px; color:var(--ink2)}
+  .store-line span{font-size:11.5px; font-weight:600; color:var(--ink3); padding-top:2px}
+  .store-foot{font-size:11.5px; color:var(--ink3); margin-top:8px}
+  footer{margin-top:64px; padding:28px 0 48px; border-top:1px solid var(--line); font-size:13px; color:var(--ink3)}
+  .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
+
+  @media (max-width:700px){
+    .hero{grid-template-columns:1fr}
+    .hero-swatch{min-height:130px}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
+    .partners{grid-template-columns:1fr}
+    .top-in{gap:10px}
+    .brand{font-size:20px}
+    .brand span{display:none}
+    nav.tabs{order:3; width:100%; margin:0 0 8px; padding-bottom:6px}
+    header.top .top-in{flex-wrap:wrap; padding-top:8px}
+    .lang{margin-inline-start:auto}
+    main{padding-top:24px}
+  }
+</style>
+</head>
+<body data-lang="ar">
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#match">لون<span>Lawn</span></a>
+    <nav class="tabs" role="tablist" id="tabs"></nav>
+    <button class="lang" id="lang" type="button">EN</button>
+  </div>
+</header>
+
+<main class="wrap" id="main"></main>
+
+<footer class="wrap"><p id="footer"></p></footer>
+
+<script>
+/* ---------- palette ---------- */
+var PALETTE = [
+  {hex:'#FFFFFF', ar:'أبيض', en:'White', g:'n'},
+  {hex:'#F5F1EA', ar:'أوف وايت', en:'Off-white', g:'n'},
+  {hex:'#EFE3CE', ar:'كريمي', en:'Cream', g:'n'},
+  {hex:'#E5D5C0', ar:'بيج رملي', en:'Sand', g:'n'},
+  {hex:'#D9C3A5', ar:'بيج', en:'Beige', g:'n'},
+  {hex:'#C9B79C', ar:'كاكي فاتح', en:'Light khaki', g:'n'},
+  {hex:'#C9C9C9', ar:'رمادي فاتح', en:'Light gray', g:'n'},
+  {hex:'#8E8E8E', ar:'رمادي وسط', en:'Mid gray', g:'n'},
+  {hex:'#4F4F4F', ar:'رمادي غامق', en:'Charcoal', g:'n'},
+  {hex:'#1A1A1A', ar:'أسود', en:'Black', g:'n'},
+  {hex:'#6B4A2F', ar:'بني', en:'Brown', g:'n'},
+  {hex:'#3E2A1C', ar:'بني غامق', en:'Dark brown', g:'n'},
+  {hex:'#1F2A44', ar:'كحلي', en:'Navy', g:'n'},
+  {hex:'#34506B', ar:'أزرق بحري', en:'Slate blue', g:'n'},
+
+  {hex:'#C0392B', ar:'أحمر', en:'Red', g:'w'},
+  {hex:'#7B1E28', ar:'نبيتي', en:'Burgundy', g:'w'},
+  {hex:'#B5563C', ar:'طوبي', en:'Brick', g:'w'},
+  {hex:'#A9744F', ar:'نحاسي', en:'Copper', g:'w'},
+  {hex:'#E07B39', ar:'برتقالي', en:'Orange', g:'w'},
+  {hex:'#C9A227', ar:'خردلي', en:'Mustard', g:'w'},
+  {hex:'#C8A15A', ar:'ذهبي', en:'Gold', g:'w'},
+  {hex:'#E8C33A', ar:'أصفر', en:'Yellow', g:'w'},
+  {hex:'#D9E04B', ar:'أصفر ليموني', en:'Chartreuse', g:'w'},
+  {hex:'#E8A87C', ar:'خوخي', en:'Peach', g:'w'},
+  {hex:'#D98C8C', ar:'روز', en:'Dusty rose', g:'w'},
+  {hex:'#F0C9CE', ar:'بمبي فاتح', en:'Pale pink', g:'w'},
+
+  {hex:'#2A4C8F', ar:'أزرق ملكي', en:'Royal blue', g:'c'},
+  {hex:'#7FA8D9', ar:'أزرق فاتح', en:'Light blue', g:'c'},
+  {hex:'#A9CCE3', ar:'أزرق سماوي', en:'Sky blue', g:'c'},
+  {hex:'#2FA5A0', ar:'تركواز', en:'Turquoise', g:'c'},
+  {hex:'#9FD8CB', ar:'نعناعي', en:'Mint', g:'c'},
+  {hex:'#1F7A5C', ar:'أخضر زمردي', en:'Emerald', g:'c'},
+  {hex:'#24483C', ar:'أخضر غامق', en:'Forest', g:'c'},
+  {hex:'#6B7A3A', ar:'زيتي', en:'Olive', g:'c'},
+  {hex:'#A8C686', ar:'أخضر فاتح', en:'Sage', g:'c'},
+  {hex:'#5B3E8E', ar:'بنفسجي', en:'Purple', g:'c'},
+  {hex:'#7A6E93', ar:'موف', en:'Mauve', g:'c'},
+  {hex:'#B9A7D6', ar:'لافندر', en:'Lavender', g:'c'},
+  {hex:'#3B4C7A', ar:'نيلي', en:'Indigo', g:'c'},
+  {hex:'#B0347A', ar:'فوشيا', en:'Fuchsia', g:'c'},
+  {hex:'#C7CBD1', ar:'فضي', en:'Silver', g:'c'}
+];
+
+/* ---------- color math ---------- */
+function hexToRgb(h){h=h.replace('#','');return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+function rgbToHex(r,g,b){function f(v){v=Math.max(0,Math.min(255,Math.round(v))).toString(16);return v.length<2?'0'+v:v;}return ('#'+f(r)+f(g)+f(b)).toUpperCase();}
+function rgbToHsl(r,g,b){
+  r/=255;g/=255;b/=255;
+  var max=Math.max(r,g,b),min=Math.min(r,g,b),l=(max+min)/2,h=0,s=0;
+  if(max!==min){
+    var d=max-min;
+    s=l>0.5?d/(2-max-min):d/(max+min);
+    if(max===r)h=((g-b)/d+(g<b?6:0))*60;
+    else if(max===g)h=((b-r)/d+2)*60;
+    else h=((r-g)/d+4)*60;
+  }
+  return {h:Math.round(h),s:Math.round(s*100),l:Math.round(l*100)};
+}
+function hslToHex(h,s,l){
+  h=((h%360)+360)%360;s=Math.max(0,Math.min(100,s))/100;l=Math.max(0,Math.min(100,l))/100;
+  var c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs(((h/60)%2)-1)),m=l-c/2,r=0,g=0,b=0;
+  if(h<60){r=c;g=x;}else if(h<120){r=x;g=c;}else if(h<180){g=c;b=x;}
+  else if(h<240){g=x;b=c;}else if(h<300){r=x;b=c;}else{r=c;b=x;}
+  return rgbToHex((r+m)*255,(g+m)*255,(b+m)*255);
+}
+function hslOf(hex){var c=hexToRgb(hex);return rgbToHsl(c[0],c[1],c[2]);}
+function luminance(hex){
+  var c=hexToRgb(hex).map(function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);});
+  return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];
+}
+function readableOn(hex){return luminance(hex)>0.45?'#1d181a':'#ffffff';}
+function contrastRatio(a,b){var x=luminance(a),y=luminance(b),hi=Math.max(x,y),lo=Math.min(x,y);return Math.round(((hi+0.05)/(lo+0.05))*10)/10;}
+function hueDistance(a,b){var d=Math.abs(a-b)%360;return d>180?360-d:d;}
+
+var HUE_AR=[{u:10,n:'أحمر'},{u:25,n:'طوبي'},{u:45,n:'برتقالي'},{u:62,n:'خردلي'},{u:72,n:'أصفر'},{u:90,n:'أخضر ليموني'},{u:150,n:'أخضر'},{u:175,n:'أخضر مزرق'},{u:195,n:'تركواز'},{u:230,n:'أزرق'},{u:250,n:'نيلي'},{u:280,n:'بنفسجي'},{u:310,n:'أرجواني'},{u:335,n:'فوشيا'},{u:361,n:'بمبي'}];
+var HUE_EN=[{u:10,n:'red'},{u:25,n:'brick'},{u:45,n:'orange'},{u:62,n:'mustard'},{u:72,n:'yellow'},{u:90,n:'lime'},{u:150,n:'green'},{u:175,n:'teal'},{u:195,n:'turquoise'},{u:230,n:'blue'},{u:250,n:'indigo'},{u:280,n:'violet'},{u:310,n:'purple'},{u:335,n:'magenta'},{u:361,n:'pink'}];
+
+function describe(hex,lang){
+  var c=hslOf(hex),h=c.h,s=c.s,l=c.l;
+  if(s<10){
+    if(lang==='en'){
+      if(l>95)return 'white'; if(l>88)return 'off-white'; if(l>70)return 'light gray';
+      if(l>45)return 'gray'; if(l>18)return 'dark gray'; return 'black';
+    }
+    if(l>95)return 'أبيض'; if(l>88)return 'أوف وايت'; if(l>70)return 'رمادي فاتح';
+    if(l>45)return 'رمادي'; if(l>18)return 'رمادي غامق'; return 'أسود';
+  }
+  if(l>=80&&s<30){
+    if(lang==='en')return (h>=18&&h<=70)?'cream':'off-white';
+    return (h>=18&&h<=70)?'كريمي':'أوف وايت';
+  }
+  var tone='';
+  if(l>78)tone=lang==='en'?'very light':'فاتح جدًا';
+  else if(l>62)tone=lang==='en'?'light':'فاتح';
+  else if(l<26)tone=lang==='en'?'very deep':'غامق جدًا';
+  else if(l<40)tone=lang==='en'?'deep':'غامق';
+  if(h>=30&&h<=65&&s<45&&l<62)return lang==='en'?(tone?tone+' khaki':'khaki'):(tone?tone+' خاكي':'خاكي');
+  if(h>=300&&h<=345&&l<48)return lang==='en'?(tone?tone+' plum':'plum'):(tone?tone+' برقوقي':'برقوقي');
+  var words=lang==='en'?HUE_EN:HUE_AR, hue=words[words.length-1];
+  for(var i=0;i<words.length;i++){ if(h<words[i].u){hue=words[i];break;} }
+  if(s<28)return tone?(tone+' '+hue.n):(lang==='en'?('muted '+hue.n):(hue.n+' مطفي'));
+  if(s<55)return tone?(tone+' '+hue.n):(lang==='en'?('soft '+hue.n):(hue.n+' هادي'));
+  return tone?(tone+' '+hue.n):hue.n;
+}
+function nearestNamed(hex){
+  var t=hslOf(hex),best=null,bestScore=1e9;
+  for(var i=0;i<PALETTE.length;i++){
+    var p=PALETTE[i],c=hslOf(p.hex);
+    var hueWeight=Math.min(t.s,c.s)/100;
+    var score=Math.abs(t.l-c.l)*1.1+Math.abs(t.s-c.s)*0.9+hueDistance(t.h,c.h)*hueWeight*1.4;
+    if(score<bestScore){bestScore=score;best=p;}
+  }
+  return bestScore<16?best:null;
+}
+function nameOf(hex,lang){
+  var n=nearestNamed(hex);
+  return n?(lang==='en'?n.en:n.ar):describe(hex,lang);
+}
+
+/* ---------- harmony ---------- */
+function tone(baseL){ if(baseL>=60)return Math.max(38,baseL-26); if(baseL<=35)return Math.min(58,baseL+26); return baseL; }
+function wearable(h,s,baseL,satScale,lightShift){
+  satScale=satScale||1; lightShift=lightShift||0;
+  var s2=Math.min(46,Math.max(24,s*satScale));
+  var l2=Math.min(66,Math.max(24,tone(baseL)+lightShift));
+  return hslToHex(h,s2,l2);
+}
+function anchorFor(c){ if(c.l>66)return hslToHex(30,12,30); if(c.l<38)return hslToHex(36,22,88); return hslToHex(34,16,22); }
+
+var REASON={
+  warm:{ar:'لون دافي واحد بيحوّل المحايد من «لبس عادي» لإطلالة ليها دفء. الطوبي والنحاسي والخردلي بيلعبوا الدور ده أحسن من غيرهم.',en:'One warm color stops a neutral outfit from looking plain. Brick, copper and mustard do this best.'},
+  cool:{ar:'البارد بيدي إحساس نضيف وهادي. الكحلي والأخضر الزمردي أسهل اختيارين مع المحايدات الفاتحة.',en:'A cool color reads clean and calm. Navy and emerald are the easiest pairings with light neutrals.'},
+  greenish:{ar:'الأخضر المطفي بيشتغل زي المحايد بس بإحساس أغلى. آمن مع البيج والرمادي والأوف وايت.',en:'A muted green behaves like a neutral but looks more expensive. Safe with beige, gray and off-white.'},
+  deeper:{ar:'نفس اللون بدرجة أغمق بيخلق تباين من غير ما تدخّل لون جديد. أسهل طريقة إن الإطلالة تبان مترتبة.',en:'The same color one step darker adds contrast without introducing anything new. The easiest way to look put together.'},
+  comp:{ar:'اللون المقابل على عجلة الألوان. بيشتغل أحسن لما واحد من اللونين يبقى سادة والتاني نقش صغير، أو لما واحد منهم يبقى لمسة صغيرة مش قطعة كاملة.',en:'The opposite color on the wheel. It works best when one of the two is plain and the other a small pattern, or when one is a small accent rather than a full piece.'},
+  split:{ar:'نسخة أهدى من المكمّل: نفس قوة التباين من غير ما اللونين يبقوا متضادين بشكل صريح. أنسب لو اللون الأساسي غامق.',en:'A calmer version of the complement: the same contrast without an outright clash. Better when your base color is dark.'},
+  near:{ar:'لون جار على العجلة. أسهل مزيج يبان مدروس، والفرق في الدرجة هو اللي بيعمل العمق بدل ما تعمل صدمة لون.',en:'The neighbor on the wheel. The easiest combination that looks deliberate: the step between shades does the work instead of a clash.'},
+  tri:{ar:'تلات ألوان على مسافات متساوية. استخدم التالت في إكسسوار أو قطعة صغيرة بس، لو دخل كقطعة كبيرة الإطلالة بتتقل.',en:'Three colors spaced evenly apart. Keep the third one to an accessory or a small piece; as a large piece it drags the outfit down.'},
+  mono:{ar:'نفس اللون بدرجة تانية. مضمون، ونضيف، وبيبان غالي لو القماشين مختلفين في الخامة (قطن مع صوف، أو حرير مع جبردين).',en:'The same color in another shade. Safe, clean, and it looks expensive when the two fabrics differ: cotton with wool, silk with gabardine.'}
+};
+
+function analyze(hex,lang){
+  var c=hslOf(hex), neutral=c.s<12;
+  var family=neutral?'n':(c.h<70||c.h>=340?'w':(c.h<170?'g':'c'));
+  var depth=c.l>65?'light':(c.l<38?'deep':'mid');
+  var strength=c.s<15?'quiet':(c.s<45?'medium':'strong');
+  var partners=[];
+  if(neutral){
+    partners.push({hex:hslToHex(18,52,c.l>60?48:40),kind:'warm'});
+    partners.push({hex:hslToHex(212,46,c.l>60?34:28),kind:'cool'});
+    partners.push({hex:hslToHex(150,26,46),kind:'greenish'});
+    partners.push({hex:hslToHex(c.h,Math.max(c.s,6),Math.max(14,c.l-32)),kind:'deeper'});
+  }else{
+    partners.push({hex:wearable(c.h+180,c.s,c.l,1,-4),kind:'comp'});
+    partners.push({hex:wearable(c.h+150,c.s,c.l,0.8,2),kind:'split'});
+    partners.push({hex:wearable(c.h+28,c.s,c.l,0.95,8),kind:'near'});
+    partners.push({hex:wearable(c.h+120,c.s,c.l,0.7,-8),kind:'tri'});
+    partners.push({hex:hslToHex(c.h,Math.max(c.s,10),c.l>50?c.l-30:c.l+26),kind:'mono'});
+  }
+  var seen={};
+  partners=partners.map(function(p){
+    var label=nameOf(p.hex,lang);
+    if(seen[label]){ var alt=describe(p.hex,lang); if(!seen[alt])label=alt; }
+    seen[label]=true;
+    return {hex:p.hex,name:label,kind:p.kind};
+  });
+  var anchorHex=anchorFor(c);
+  var partner=partners[0];
+  var accentHex=neutral?hslToHex(18,58,48):hslToHex(c.h+160,58,50);
+  var ratio=contrastRatio(hex,partner.hex);
+  var level=ratio<1.6?'low':(ratio<4?'mid':'high');
+  return {
+    hex:hex, name:nameOf(hex,lang), hsl:c, family:family, depth:depth, strength:strength,
+    partners:partners,
+    outfit:[
+      {label:'base',hex:hex,name:nameOf(hex,lang),share:60,icon:'top'},
+      {label:'second',hex:partner.hex,name:partner.name,share:30,icon:'bottom'},
+      {label:'accent',hex:accentHex,name:nameOf(accentHex,lang),share:10,icon:'bag'}
+    ],
+    anchor:{hex:anchorHex,name:nameOf(anchorHex,lang)},
+    contrast:{level:level,ratio:ratio},
+    neutral:neutral, light:c.l>65, dark:c.l<38, vivid:c.s>55
+  };
+}
+
+/* ---------- text ---------- */
+var T={
+  ar:{
+    brand:'لون',
+    tabs:{match:'المطابقة',style:'الاستايل',buy:'الشراء',stores:'المتاجر'},
+    h1match:'صوّر قطعة، واعرف إيه يليق معاها',
+    leadmatch:'التطبيق بيقرا لون القطعة، ويطلع لك الألوان اللي تنسّق معاها وليه، وإزاي تلبسها كاملة. الصورة بتتقري جوه متصفحك ومش بتطلع من جهازك.',
+    step1:'١. القطعة', step1lead:'ارفع صورة واضحة للقطعة، أو اختار اللون بنفسك.',
+    upload:'ارفع صورة القطعة',
+    uploadhint:'صورة واحدة واضحة على خلفية سادة بتدي أدق نتيجة.',
+    found:'الألوان دي من نص الصورة، والنسبة جنب كل لون هي قد إيه هو موجود.',
+    picker:'أو اختار اللون بنفسك',
+    readerr:'المتصفح مش قادر يقرا الصورة دي. اختار اللون من العيّنات، والنتيجة هي هي.',
+    gneutral:'محايدات', gwarm:'دافية', gcool:'باردة',
+    step2:'٢. اللون اللي اخترته', fam:'العيلة', dep:'الدرجة', str:'القوة',
+    famW:'دافي', famC:'بارد', famN:'محايد', famG:'أخضر',
+    depL:'فاتح', depM:'وسط', depD:'غامق', strQ:'هادي', strM:'متوسط', strS:'قوي',
+    step3:'٣. إيه يليق معاه', step3lead:'الألوان دي محسوبة من عجلة الألوان على اللون اللي فوق، ومع كل واحد السبب في إنه بيشتغل.',
+    tryit:'جرّبه كأساس',
+    kind:{comp:'مكمّل',split:'مكمّل مقسوم',near:'متجاور',tri:'ثلاثي',mono:'نفس العيلة',warm:'دافي',cool:'بارد',greenish:'أخضر هادي',deeper:'درجة أغمق'},
+    step4:'٤. إطلالة كاملة', step4lead:'توزيع ٦٠ / ٣٠ / ١٠ على القطع. النسب دي هي اللي بتخلي الإطلالة تبان مقصودة مش متراكمة.',
+    pieceBase:'القطعة الأساسية', pieceSecond:'القطعة التانية', pieceAccent:'اللمسة',
+    anchorLabel:'المحايد اللي يربط الإطلالة:',
+    contrast:{low:'تباين منخفض',mid:'تباين متوسط',high:'تباين عالي'},
+    contrastNote:{
+      low:'التباين قليل، فالإطلالة هادية ومترتبة. عشان ميبقاش شكلها مسطح، خلّي الخامتين مختلفين (قطن مع كتان، أو صوف مع حرير) وأضف حزام أو ساعة.',
+      mid:'أحسن تباين للاستخدام اليومي: الفرق واضح من غير ما يبقى صارخ. مناسب للشغل والجامعة وأي مكان مش عايز تلفت فيه زيادة.',
+      high:'تباين قوي، العين بتروح على القطعة الغامقة الأول. حلو لما تكون عايز حاجة تبان، ووحش لو الاتنين فيهم نقش أو لوجو كبير.'
+    },
+    step5:'٥. نصيحة على اللون ده',
+    tipN:'المحايد أسهل حاجة تتنسّق، بس لو سيبته لوحده بيبان ناقص. لمسة لون واحدة صغيرة (إيشارب، شراب، شنطة) هي اللي بتخلي الشكل يبان مقصود.',
+    tipD:'الغامق بيرسم الجسم والفواتح بتوسّعه. لو اللون غامق أوي، قرّب درجة أفتح منه عند وشك (ياقة، إيشارب، تيشيرت تحت) عشان الوش يبان مش غاطس في اللون.',
+    tipL:'الفاتح بيبان نضيف وأغلى لما القماش يبقى تقيل شوية. الفاتح الرخيص بيبان من أول لبسة، فاختار قطن ١٠٠٪ أو كتان مش شفاف.',
+    tipV:'لما اللون قوي كده، سيب باقي القطع هادية وخليه هو البطل. لو حسّيت إنه كتير على وشك، انزّله لتحت (بنطلون أو جيبة) وقرّب محايد فاتح فوق.',
+    tipM:'اللون الهادي ده بيستحمل نقش وخامات أكتر من الألوان القوية. جرّب معاه جلد بني أو حزام جلد، بيديله شكل أدفأ من غير ما تزود لون.',
+
+    h1style:'الاستايل مش موضة، ده قواعد',
+    leadstyle:'خمس قواعد وقايمة قطع بتخلي أي حاجة تلبسها تبان مقصودة، وتوفر عليك فلوس ووقت.',
+    rules:'خمس قواعد', rulesLead:'لو مش فاضي تحفظ حاجة، احفظ أول واحدة.',
+    capsule:'خزانة ١٠ قطع', capsuleLead:'عشرة قطع محايدة بتتنسّق مع بعضها بأكتر من ٢٥ طريقة، وبتحل معظم الأيام من غير ما تفكر الصبح.',
+    size:'المقاس', sizeLead:'أغلب اللي بيخلي القطعة تبان غلط هو المقاس، مش اللون ولا السعر.',
+    pattern:'النقشة', patternLead:'النقش أسهل حاجة تخرب إطلالة، وأسهل حاجة ترفعها لو اتعمل صح.',
+    quality:'جودة القطعة في ٣٠ ثانية', qualityLead:'في المحل، من غير ما تسأل حد، الحاجات دي بتقولك القطعة هتعيش ولا هتبوظ بعد أول غسلة.',
+
+    h1buy:'إزاي تشتري حلو بسعر أقل',
+    leadbuy:'التوقيت والمقارنة والقراءة قبل الدفع. التلاتة دول بيوفروا أكتر من أي كوبون.',
+    when:'امتى تشتري', whenLead:'نفس القطعة بتبقى بنص السعر في وقت تاني من السنة. التوقيت هو أرخص خصم موجود.',
+    real:'خصم حقيقي ولا وهمي', realLead:'قبل ما تحسب اللي هتوفره، اتأكد إن السعر المشطوب كان سعر حقيقي أصلًا.',
+    before:'قبل ما تدفع', beforeLead:'الخطوات دي بتوفر عليك فلوس أكتر من أي كوبون.',
+    honestTitle:'مفيش أسعار لايف هنا، وده مقصود',
+    honest:'المتاجر الكبيرة بتمنع قراءة أسعارها من برّه إلا باشتراك مدفوع، وأي رقم ثابت يتكتب في تطبيق بيبقى غلط بعد يومين. اللي هنا هو الطريقة والروابط، والرابط بيوديك للمتجر نفسه تشوف السعر الحقيقي وقتها.',
+
+    h1stores:'متاجر تستاهل تشتري منها',
+    leadstores:'لكل متجر هنا سبب وجود: بينفع في إيه، ورخيص في إيه فعلًا، والشحن والإرجاع لمصر، وامتى تفتحه بدل التاني. الروابط لصفحة المتجر نفسها مش لمنتج معيّن، لأن السعر والتشكيلة بيتغيروا كل يوم.',
+    pickTitle:'افتح أنهي متجر؟',
+    pickLead:'اختار اللي محتاجه، والتطبيق يقولك تفتح فين وليه.',
+    bestFor:'الأنسب',
+    lblGood:'ينفع لـ',
+    lblCheap:'رخيص في',
+    lblDelivery:'الشحن والإرجاع لمصر',
+    lblWhen:'استخدمه لما',
+    checkedOn:'اتأكدنا منه',
+    warnTitle:'الشحن والجمارك مش دايمًا في السعر',
+    warn:'في الشحن الدولي، الشحن والجمارك بيتحددوا حسب البلد والوزن. اختار بلدك من صفحة الشحن في المتجر، وشوف الرقم النهائي قبل ما تدخل بيانات الدفع. ولو الإرجاع مش متاح لبلدك، المقاس الغلط هيبقى خسارة كاملة.',
+    open:'افتح المتجر',
+    foot:'© جمال أيمن · الألوان بتتحسب جوه متصفحك، وصورتك مش بتطلع من جهازك · المتاجر اتأكدنا منها ١١ ديسمبر ٢٠٢٦'
+  },
+  en:{
+    brand:'Lawn',
+    tabs:{match:'Match',style:'Style',buy:'Buying',stores:'Stores'},
+    h1match:'Photograph a piece. Learn what goes with it.',
+    leadmatch:'The app reads the color of the garment, shows the colors that work with it and why, then builds the whole outfit. Your photo is read in the browser and never leaves your device.',
+    step1:'1. The piece', step1lead:'Upload a clear photo of the garment, or pick the color yourself.',
+    upload:'Upload a photo',
+    uploadhint:'One clear photo on a plain background gives the most accurate result.',
+    found:'These come from the middle of the photo. The percentage is how much of the garment each color covers.',
+    picker:'Or pick the color yourself',
+    readerr:'This browser could not read that photo. Pick the color from the swatches instead: the result is the same.',
+    gneutral:'Neutrals', gwarm:'Warm', gcool:'Cool',
+    step2:'2. The color you chose', fam:'Family', dep:'Depth', str:'Strength',
+    famW:'warm', famC:'cool', famN:'neutral', famG:'green',
+    depL:'light', depM:'mid', depD:'deep', strQ:'quiet', strM:'medium', strS:'strong',
+    step3:'3. What goes with it', step3lead:'These are calculated from the color wheel against the color above, with the reason each one works.',
+    tryit:'Use this as the base',
+    kind:{comp:'Complement',split:'Split complement',near:'Analogous',tri:'Triadic',mono:'Same family',warm:'Warm',cool:'Cool',greenish:'Muted green',deeper:'One step darker'},
+    step4:'4. The whole outfit', step4lead:'A 60 / 30 / 10 split across the pieces. That ratio is what makes an outfit look deliberate rather than piled on.',
+    pieceBase:'The main piece', pieceSecond:'The second piece', pieceAccent:'The accent',
+    anchorLabel:'The neutral that ties it together:',
+    contrast:{low:'Low contrast',mid:'Medium contrast',high:'High contrast'},
+    contrastNote:{
+      low:'Low contrast reads calm and tidy. So it does not go flat, make the two fabrics different (cotton with linen, wool with silk) and add a belt or a watch.',
+      mid:'The best contrast for everyday wear: the difference is clear without shouting. Right for work, class and anywhere you do not want attention.',
+      high:'Strong contrast: the eye goes to the darker piece first. Good when you want something to stand out, bad when both pieces have a pattern or a big logo.'
+    },
+    step5:'5. One tip for this color',
+    tipN:'Neutrals are the easiest thing to wear, but left alone they look unfinished. One small touch of color (a scarf, socks, a bag) is what makes it look intended.',
+    tipD:'Dark recedes and light expands. If the color is very dark, bring a lighter shade of it near your face (collar, scarf, tee underneath) so your face is not swallowed by it.',
+    tipL:'Light colors look cleaner and more expensive when the fabric has some weight. Cheap light fabric shows immediately, so go for 100% cotton or a linen that is not see-through.',
+    tipV:'When the color is this strong, keep everything else quiet and let it lead. If it feels like too much near your face, move it down (trousers or a skirt) and bring a light neutral up top.',
+    tipM:'A quiet color like this carries pattern and texture better than a strong one. Try it with brown leather or a leather belt: it warms the outfit without adding another color.',
+
+    h1style:'Style is rules, not trends',
+    leadstyle:'Five rules and one short list of clothes that make anything you wear look considered, and save you money and time.',
+    rules:'Five rules', rulesLead:'If you only remember one, remember the first.',
+    capsule:'A ten-piece wardrobe', capsuleLead:'Ten neutral pieces that combine into more than 25 outfits and cover most days without morning decisions.',
+    size:'Fit', sizeLead:'Most of what makes a garment look wrong is the fit, not the color or the price.',
+    pattern:'Pattern', patternLead:'Pattern is the quickest way to ruin an outfit, and the quickest way to lift one when it is done right.',
+    quality:'Quality in 30 seconds', qualityLead:'In the shop, without asking anyone, these tell you whether a piece will last or fall apart after one wash.',
+
+    h1buy:'How to buy well for less',
+    leadbuy:'Timing, comparison, and reading before you pay. Those three save more than any coupon.',
+    when:'When to buy', whenLead:'The same piece is often half price at another point in the year. Timing is the cheapest discount there is.',
+    real:'Real discount or fake', realLead:'Before you count the saving, check the crossed-out price was ever real.',
+    before:'Before you pay', beforeLead:'These steps save you more money than any coupon code.',
+    honestTitle:'No live prices here, on purpose',
+    honest:'Large stores block outside price reads except through paid data feeds, and any fixed number printed in an app is wrong two days later. What you get here is the method and the links: the link takes you to the store to see the real price at that moment.',
+
+    h1stores:'Stores worth buying from',
+    leadstores:'Every store here has a reason to exist: what it is good for, what it is actually cheap at, delivery and returns where they are known, and when to open it instead of the others. Links go to the store itself, not to a product, because prices and stock change daily.',
+    pickTitle:'Which store should I open?',
+    pickLead:'Pick what you need and the app tells you where to go, and why.',
+    bestFor:'Best fit',
+    lblGood:'Good for',
+    lblCheap:'Actually cheap at',
+    lblDelivery:'Delivery and returns',
+    lblWhen:'Use it when',
+    checkedOn:'Checked',
+    warnTitle:'Shipping and duties are not always in the price',
+    warn:'On international orders, shipping and duties depend on the country and the weight. Set your country on the store’s shipping page and read the final total before you enter payment details. If returns are not available where you live, the wrong size is a total loss.',
+    open:'Open the store',
+    foot:'© Gamal Ayman · Colors are calculated in your browser; your photo never leaves your device · Stores checked 11 December 2026'
+  }
+};
+</script>
+<script src="data.js"></script>
+<script src="stores.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

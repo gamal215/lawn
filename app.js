@@ -1,0 +1,292 @@
+/* Lawn — colour matching, style rules and buying guide. */
+(function () {
+  var state = { lang: 'ar', tab: 'match', base: '#1F2A44', photo: null, msg: '', need: 'basics' };
+
+  function T_() { return T[state.lang]; }
+  function num(n) {
+    var s = String(n);
+    return state.lang === 'ar' ? s.replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }) : s;
+  }
+  function pct(n) { return state.lang === 'ar' ? num(n) + '٪' : n + '%'; }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+  var ICON = {
+    top: '<svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><path d="M17 7 21 5q3 5 6 0l4 2 8 6-4 7-4-3v24H17V17l-4 3-4-7z" fill="currentColor"/></svg>',
+    bottom: '<svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><path d="M13 6h22l-2 36h-8l-1-22-1 22h-8z" fill="currentColor"/></svg>',
+    bag: '<svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><path d="M11 18h26l-3 24H14z" fill="currentColor"/><path d="M19 18v-4a5 5 0 0 1 10 0v4" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>'
+  };
+
+  function chip(hex, label, on, extra) {
+    return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-hex="' + hex + '" aria-pressed="' + (on ? 'true' : 'false') + '"' + (extra || '') + '>' +
+      '<i style="background:' + hex + '"></i><b>' + esc(label) + '</b></button>';
+  }
+
+  function matchHtml() {
+    var t = T_(), r = analyze(state.base, state.lang);
+
+    var photo = '<div class="photo-row">' +
+      '<button type="button" class="btn" id="upload">' + esc(t.upload) + '</button>' +
+      '<input type="file" id="file" accept="image/*">' +
+      (state.photo ? '<div class="found">' + state.photo.map(function (s) {
+        return chip(s.hex, pct(s.share), s.hex === state.base, ' aria-label="' + esc(nameOf(s.hex, state.lang)) + '"');
+      }).join('') + '</div>' : '') +
+      '</div>' +
+      '<p class="hint">' + esc(state.msg || (state.photo ? t.found : t.uploadhint)) + '</p>';
+
+    var groups = [['n', t.gneutral], ['w', t.gwarm], ['c', t.gcool]];
+    var picker = '<details class="picker"><summary>' + esc(t.picker) + '</summary>' +
+      groups.map(function (g) {
+        return '<div class="group-label">' + esc(g[1]) + '</div><div class="grid">' +
+          PALETTE.filter(function (c) { return c.g === g[0]; }).map(function (c) {
+            return chip(c.hex, state.lang === 'en' ? c.en : c.ar, c.hex === state.base);
+          }).join('') + '</div>';
+      }).join('') + '</details>';
+
+    var famKey = { w: 'famW', c: 'famC', n: 'famN', g: 'famG' }[r.family];
+    var depKey = { light: 'depL', mid: 'depM', deep: 'depD' }[r.depth];
+    var strKey = { quiet: 'strQ', medium: 'strM', strong: 'strS' }[r.strength];
+
+    var hero = '<div class="hero"><div class="hero-swatch" style="background:' + r.hex + ';color:' + readableOn(r.hex) + '">' +
+      '<strong>' + esc(r.name) + '</strong><code dir="ltr">' + r.hex + '</code></div>' +
+      '<div class="facts">' +
+      '<div class="fact"><span>' + esc(t.fam) + '</span><b>' + esc(t[famKey]) + '</b></div>' +
+      '<div class="fact"><span>' + esc(t.dep) + '</span><b>' + esc(t[depKey]) + '</b></div>' +
+      '<div class="fact"><span>' + esc(t.str) + '</span><b>' + esc(t[strKey]) + '</b></div>' +
+      '</div></div>';
+
+    var partners = '<div class="partners">' + r.partners.map(function (p) {
+      return '<div class="partner">' +
+        '<div class="partner-head"><i style="background:' + p.hex + '"></i><div>' +
+        '<div class="partner-kind">' + esc(t.kind[p.kind]) + '</div>' +
+        '<div class="partner-name">' + esc(p.name) + '<code dir="ltr">' + p.hex + '</code></div></div></div>' +
+        '<p class="partner-why">' + esc(REASON[p.kind][state.lang]) + '</p>' +
+        '<button type="button" class="try" data-hex="' + p.hex + '">' + esc(t.tryit) + '</button>' +
+        '</div>';
+    }).join('') + '</div>';
+
+    var labels = { base: t.pieceBase, second: t.pieceSecond, accent: t.pieceAccent };
+    var outfit = '<div class="outfit">' + r.outfit.map(function (p) {
+      return '<div class="piece"><i style="background:' + p.hex + ';color:' + readableOn(p.hex) + '">' + ICON[p.icon] + '</i>' +
+        '<p>' + esc(labels[p.label]) + '<b>' + esc(p.name) + '</b></p></div>';
+    }).join('') + '</div>' +
+      '<div class="bar">' + r.outfit.map(function (p) {
+        return '<span style="background:' + p.hex + ';flex:' + p.share + '"></span>';
+      }).join('') + '</div>' +
+      '<div class="anchor"><i style="background:' + r.anchor.hex + '"></i><span>' + esc(t.anchorLabel) + ' <b>' + esc(r.anchor.name) + '</b></span></div>' +
+      '<div class="note"><b>' + esc(t.contrast[r.contrast.level]) + '</b>' + esc(t.contrastNote[r.contrast.level]) + '</div>';
+
+    var tipKey = r.neutral ? 'tipN' : (r.dark ? 'tipD' : (r.light ? 'tipL' : (r.vivid ? 'tipV' : 'tipM')));
+
+    return '<h1 class="page">' + esc(t.h1match) + '</h1><p class="lead">' + esc(t.leadmatch) + '</p>' +
+      '<div class="block"><h2>' + esc(t.step1) + '</h2><p class="lead">' + esc(t.step1lead) + '</p>' + photo + picker + '</div>' +
+      '<div class="block"><h2>' + esc(t.step2) + '</h2>' + hero + '</div>' +
+      '<div class="block"><h2>' + esc(t.step3) + '</h2><p class="lead">' + esc(t.step3lead) + '</p>' + partners + '</div>' +
+      '<div class="block"><h2>' + esc(t.step4) + '</h2><p class="lead">' + esc(t.step4lead) + '</p>' + outfit + '</div>' +
+      '<div class="block"><h2>' + esc(t.step5) + '</h2><p class="tip">' + esc(t[tipKey]) + '</p></div>';
+  }
+
+  function styleHtml() {
+    var t = T_(), en = state.lang === 'en';
+    var rules = CONTENT.rules.map(function (x) { return '<li>' + (en ? x.en : x.ar) + '</li>'; }).join('');
+    var capsule = CONTENT.capsule.map(function (x, i) {
+      var v = en ? x.en : x.ar;
+      return '<div class="row"><span>' + num(i + 1) + '</span><div><b>' + esc(v[0]) + '</b><p>' + esc(v[1]) + '</p></div></div>';
+    }).join('');
+    function bullets(list) {
+      return '<ul class="list">' + list.map(function (x) { return '<li>' + esc(en ? x.en : x.ar) + '</li>'; }).join('') + '</ul>';
+    }
+    return '<h1 class="page">' + esc(t.h1style) + '</h1><p class="lead">' + esc(t.leadstyle) + '</p>' +
+      '<div class="block"><h2>' + esc(t.rules) + '</h2><p class="lead">' + esc(t.rulesLead) + '</p><ol class="rules">' + rules + '</ol></div>' +
+      '<div class="block"><h2>' + esc(t.capsule) + '</h2><p class="lead">' + esc(t.capsuleLead) + '</p><div class="rows">' + capsule + '</div></div>' +
+      '<div class="block"><h2>' + esc(t.size) + '</h2><p class="lead">' + esc(t.sizeLead) + '</p>' + bullets(CONTENT.fit) + '</div>' +
+      '<div class="block"><h2>' + esc(t.pattern) + '</h2><p class="lead">' + esc(t.patternLead) + '</p>' + bullets(CONTENT.pattern) + '</div>' +
+      '<div class="block"><h2>' + esc(t.quality) + '</h2><p class="lead">' + esc(t.qualityLead) + '</p>' + bullets(CONTENT.quality) + '</div>';
+  }
+
+  function buyHtml() {
+    var t = T_(), en = state.lang === 'en';
+    var timing = CONTENT.timing.map(function (x, i) {
+      var v = en ? x.en : x.ar;
+      return '<div class="row"><span>' + num(i + 1) + '</span><div><b>' + esc(v[0]) + '</b><p>' + esc(v[1]) + '</p></div></div>';
+    }).join('');
+    function bullets(list) {
+      return '<ul class="list">' + list.map(function (x) { return '<li>' + esc(en ? x.en : x.ar) + '</li>'; }).join('') + '</ul>';
+    }
+    return '<h1 class="page">' + esc(t.h1buy) + '</h1><p class="lead">' + esc(t.leadbuy) + '</p>' +
+      '<div class="block"><h2>' + esc(t.when) + '</h2><p class="lead">' + esc(t.whenLead) + '</p><div class="rows">' + timing + '</div></div>' +
+      '<div class="block"><h2>' + esc(t.real) + '</h2><p class="lead">' + esc(t.realLead) + '</p>' + bullets(CONTENT.discount) + '</div>' +
+      '<div class="block"><h2>' + esc(t.before) + '</h2><p class="lead">' + esc(t.beforeLead) + '</p>' + bullets(CONTENT.before) + '</div>' +
+      '<div class="block"><div class="note"><b>' + esc(t.honestTitle) + '</b>' + esc(t.honest) + '</div></div>';
+  }
+
+  function storesHtml() {
+    var t = T_(), en = state.lang === 'en';
+    var need = null;
+    for (var i = 0; i < NEEDS.length; i++) { if (NEEDS[i].id === state.need) need = NEEDS[i]; }
+    if (!need) need = NEEDS[0];
+
+    var chips = '<div class="needs">' + NEEDS.map(function (n) {
+      return '<button type="button" class="need" data-need="' + n.id + '" aria-pressed="' + (n.id === need.id) + '">' +
+        esc(en ? n.en : n.ar) + '</button>';
+    }).join('') + '</div>';
+
+    function findStore(id) {
+      for (var k = 0; k < STORES.length; k++) { if (STORES[k].id === id) return STORES[k]; }
+      return null;
+    }
+
+    var rec = '<div class="rec-grid">' + need.pick.map(function (id, index) {
+      var s = findStore(id);
+      if (!s) return '';
+      return '<div class="rec' + (index === 0 ? ' first' : '') + '">' +
+        (index === 0 ? '<span class="rec-tag">' + esc(t.bestFor) + '</span>' : '') +
+        '<b>' + esc(s.name) + '</b>' +
+        (index === 0 ? '<p>' + esc(en ? need.why.en : need.why.ar) + '</p>' : '') +
+        '<p><strong>' + esc(t.lblCheap) + ':</strong> ' + esc(en ? s.cheap.en : s.cheap.ar) + '</p>' +
+        '<a href="' + storeUrl(s.id) + '" target="_blank" rel="noopener">' + esc(t.open) + '</a>' +
+        '</div>';
+    }).join('') + '</div>';
+
+    var order = en ? ['outlet', 'everyday', 'second', 'egypt'] : ['egypt', 'outlet', 'second', 'everyday'];
+    var list = order.map(function (gid) { return GROUPS.filter(function (x) { return x.id === gid; })[0]; }).map(function (g) {
+      var items = STORES.filter(function (s) { return s.group === g.id; });
+      if (!items.length) return '';
+      return '<div class="block"><h2>' + esc(en ? g.en : g.ar) + '</h2>' +
+        items.map(function (s) {
+          return '<article class="store-card">' +
+            '<div class="store-top"><b>' + esc(s.name) + '</b><a href="' + storeUrl(s.id) + '" target="_blank" rel="noopener">' + esc(t.open) + '</a></div>' +
+            '<p class="store-line"><span>' + esc(t.lblGood) + '</span>' + esc(en ? s.good.en : s.good.ar) + '</p>' +
+            '<p class="store-line"><span>' + esc(t.lblCheap) + '</span>' + esc(en ? s.cheap.en : s.cheap.ar) + '</p>' +
+            '<p class="store-line"><span>' + esc(t.lblDelivery) + '</span>' + esc(en ? s.delivery.en : s.delivery.ar) + '</p>' +
+            '<p class="store-line"><span>' + esc(t.lblWhen) + '</span>' + esc(en ? s.when.en : s.when.ar) + '</p>' +
+            (s.offer ? '<p class="store-foot">' + esc(en ? s.offer.en : s.offer.ar) + ' · ' + esc(t.checkedOn) + ' ' + esc(en ? CHECKED.en : CHECKED.ar) + '</p>' : '') +
+            '</article>';
+        }).join('') + '</div>';
+    }).join('');
+
+    return '<h1 class="page">' + esc(t.h1stores) + '</h1><p class="lead">' + esc(t.leadstores) + '</p>' +
+      '<div class="block"><h2>' + esc(t.pickTitle) + '</h2><p class="lead">' + esc(t.pickLead) + '</p>' + chips + rec + '</div>' +
+      list +
+      '<div class="block"><div class="note"><b>' + esc(t.warnTitle) + '</b>' + esc(t.warn) + '</div></div>';
+  }
+
+  function renderTabs() {
+    var t = T_(), keys = ['match', 'style', 'buy', 'stores'];
+    document.getElementById('tabs').innerHTML = keys.map(function (k) {
+      return '<button type="button" class="tab" role="tab" data-tab="' + k + '" aria-selected="' + (state.tab === k) + '">' + esc(t.tabs[k]) + '</button>';
+    }).join('');
+  }
+
+  function render() {
+    var y = window.scrollY;
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+    document.body.setAttribute('data-lang', state.lang);
+    document.title = state.lang === 'ar' ? 'لون — نسّق ألوانك واشتري أذكى' : 'Lawn — match your colors, buy better';
+    document.querySelector('.brand').innerHTML = state.lang === 'ar' ? 'لون<span>Lawn</span>' : 'Lawn<span>لون</span>';
+    document.getElementById('lang').textContent = state.lang === 'ar' ? 'EN' : 'عربي';
+    renderTabs();
+    var main = document.getElementById('main');
+    main.innerHTML = state.tab === 'style' ? styleHtml() : state.tab === 'buy' ? buyHtml() : state.tab === 'stores' ? storesHtml() : matchHtml();
+    document.getElementById('footer').textContent = T_().foot;
+    window.scrollTo(0, y);
+  }
+
+  function readPhoto(file, done, fail) {
+    var reader = new FileReader();
+    reader.onerror = fail;
+    reader.onload = function () {
+      var img = new Image();
+      img.onerror = fail;
+      img.onload = function () {
+        try {
+          var side = 180, canvas = document.createElement('canvas');
+          canvas.width = side; canvas.height = side;
+          var ctx = canvas.getContext('2d');
+          var scale = Math.max(side / img.width, side / img.height);
+          var w = img.width * scale, h = img.height * scale;
+          ctx.drawImage(img, (side - w) / 2, (side - h) / 2, w, h);
+          var box = Math.round(side * 0.34);
+          var data = ctx.getImageData(box, box, side - box * 2, side - box * 2).data;
+          var counts = {}, total = 0;
+          for (var i = 0; i < data.length; i += 4) {
+            if (data[i + 3] < 200) continue;
+            var key = ((data[i] >> 5) << 6) | ((data[i + 1] >> 5) << 3) | (data[i + 2] >> 5);
+            if (!counts[key]) counts[key] = { r: 0, g: 0, b: 0, n: 0 };
+            counts[key].r += data[i]; counts[key].g += data[i + 1]; counts[key].b += data[i + 2]; counts[key].n++;
+            total++;
+          }
+          var list = Object.keys(counts).map(function (k) {
+            var c = counts[k];
+            return { hex: rgbToHex(c.r / c.n, c.g / c.n, c.b / c.n), share: c.n / total * 100, n: c.n };
+          }).sort(function (a, b) { return b.n - a.n; });
+          var kept = [];
+          for (var j = 0; j < list.length && kept.length < 5; j++) {
+            var item = list[j];
+            if (item.share < 1.5) continue;
+            var near = kept.some(function (k2) {
+              var a = hexToRgb(k2.hex), b = hexToRgb(item.hex);
+              return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) < 60;
+            });
+            if (!near) kept.push({ hex: item.hex, share: Math.round(item.share) });
+          }
+          if (!kept.length) { fail(); return; }
+          done(kept);
+        } catch (e) { fail(); }
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-hex],[data-tab],[data-need],#upload,#lang') : null;
+    if (!el) return;
+    if (el.id === 'lang') {
+      state.lang = state.lang === 'ar' ? 'en' : 'ar';
+      state.msg = '';
+      render();
+      return;
+    }
+    if (el.id === 'upload') {
+      var input = document.getElementById('file');
+      if (input) input.click();
+      return;
+    }
+    if (el.hasAttribute('data-tab')) {
+      state.tab = el.getAttribute('data-tab');
+      if (history.replaceState) history.replaceState(null, '', '#' + state.tab);
+      render();
+      return;
+    }
+    if (el.hasAttribute('data-need')) {
+      state.need = el.getAttribute('data-need');
+      render();
+      return;
+    }
+    if (el.hasAttribute('data-hex')) {
+      state.base = el.getAttribute('data-hex');
+      render();
+    }
+  });
+
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'file' && e.target.files && e.target.files[0]) {
+      var file = e.target.files[0];
+      state.msg = '';
+      readPhoto(file, function (swatches) {
+        state.photo = swatches;
+        state.base = swatches[0].hex;
+        render();
+      }, function () {
+        state.msg = T_().readerr;
+        render();
+      });
+    }
+  });
+
+  var start = (location.hash || '').replace('#', '');
+  if (/(^|[?&])lang=en/.test(location.search)) state.lang = 'en';
+  if (start === 'style' || start === 'buy' || start === 'stores') state.tab = start;
+  render();
+})();
