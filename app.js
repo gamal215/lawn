@@ -55,7 +55,7 @@ var state = { lang: 'ar', tab: pageTab, base: '#1F2A44', photo: null, msg: '', n
     var strKey = { quiet: 'strQ', medium: 'strM', strong: 'strS' }[r.strength];
 
     var hero = '<div class="hero"><div class="hero-swatch" style="background:' + r.hex + ';color:' + readableOn(r.hex) + '">' +
-      '<strong>' + esc(r.name) + '</strong><code dir="ltr">' + r.hex + '</code></div>' +
+      '<strong>' + esc(r.name) + '</strong></div>' +
       '<div class="facts">' +
       '<div class="fact"><span>' + esc(t.fam) + '</span><b>' + esc(t[famKey]) + '</b></div>' +
       '<div class="fact"><span>' + esc(t.dep) + '</span><b>' + esc(t[depKey]) + '</b></div>' +
@@ -66,7 +66,7 @@ var state = { lang: 'ar', tab: pageTab, base: '#1F2A44', photo: null, msg: '', n
       return '<div class="partner">' +
         '<div class="partner-head"><i style="background:' + p.hex + '"></i><div>' +
         '<div class="partner-kind">' + esc(t.kind[p.kind]) + '</div>' +
-        '<div class="partner-name">' + esc(p.name) + '<code dir="ltr">' + p.hex + '</code></div></div></div>' +
+        '<div class="partner-name">' + esc(p.name) + '</div></div></div>' +
         '<p class="partner-why">' + esc(REASON[p.kind][state.lang]) + '</p>' +
         '<button type="button" class="try" data-hex="' + p.hex + '">' + esc(t.tryit) + '</button>' +
         '</div>';
