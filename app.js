@@ -286,6 +286,11 @@
     }
   });
 
+  window.addEventListener('hashchange', function () {
+    var h = (location.hash || '').replace('#', '');
+    if (h === 'style' || h === 'buy' || h === 'stores' || h === 'match') { state.tab = h; render(); }
+  });
+
   var start = (location.hash || '').replace('#', '');
   if (/(^|[?&])lang=en/.test(location.search)) state.lang = 'en';
   if (start === 'style' || start === 'buy' || start === 'stores') state.tab = start;
