@@ -1,18 +1,76 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>لون | إزاي أنسّق ألوان لبسي؟</title><meta name="description" content="جرّب لون قطعة لبس، وشوف الألوان اللي تمشي معاها وليه، ونسّق طقم كامل.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لون | أطقم من صور حقيقية</title>
+<meta name="description" content="قطع هدوم حقيقية، أطقم جاهزة، وألوان بتعرف تمشي مع بعضها. اختار قطعة تشوفها في طقم كامل.">
 <link rel="canonical" href="https://gamal215.github.io/lawn/">
-<meta property="og:title" content="لون | إزاي أنسّق ألوان لبسي؟"><meta property="og:description" content="جرّب لون قطعة لبس، وشوف الألوان اللي تمشي معاها وليه، ونسّق طقم كامل.">
-<meta property="og:image" content="https://gamal215.github.io/lawn/preview.png"><meta property="og:type" content="website">
+<meta property="og:title" content="لون | أطقم من صور حقيقية">
+<meta property="og:description" content="قطع هدوم حقيقية، أطقم جاهزة، وألوان بتعرف تمشي مع بعضها.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#F6F1E7">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231F2A44'/%3E%3Ccircle cx='24' cy='24' r='9' fill='%23C4646A'/%3E%3Ccircle cx='42' cy='30' r='9' fill='%232F8C86'/%3E%3Ccircle cx='30' cy='43' r='9' fill='%23EFE3CE'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/lawn/style.css?v=13">
-</head><body data-lang="ar">
-<header class="top"><div class="wrap top-in"><a class="brand" href="/lawn/">لون<span>Lawn</span></a><nav class="tabs" role="tablist" id="tabs"></nav><button class="lang" id="lang" type="button">EN</button></div></header>
-<main class="wrap" id="main"><h1 class="page">إزاي أنسّق ألوان لبسي؟</h1><p class="lead">صوّر قطعة لبس أو اختار لونها، وشوف الألوان اللي تمشي معاها وإزاي تعمل طقم كامل.</p></main><footer class="wrap"><p id="footer">© جمال أيمن · الألوان بتتحسب على جهازك والصورة ما بتترفعش</p></footer>
-<script src="/lawn/core.js?v=13"></script><script src="/lawn/data.js?v=13"></script><script src="/lawn/stores.js?v=13"></script><script src="/lawn/app.js?v=13"></script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "869e1d4da9aa4598b53aedf8ae1828df"}'></script>
-</body></html>
+<link rel="stylesheet" href="style.css?v=20">
+</head>
+<body>
+<header class="top"><div class="wrap top-in">
+  <a class="brand" href="#top">لون<span class="dot"></span></a>
+  <nav class="jump"><a href="#pieces">القطع</a><a href="#outfits">الأطقم</a><a href="#styles">الستايلات</a></nav>
+</div></header>
+
+<main class="wrap" id="top">
+  <section class="hero">
+    <h1>لون</h1>
+    <p class="lead">قطعة واحدة بتحيّرك؟ هنا بتشوفها في طقم كامل، ومعاها القطع اللي بتمشي معاها فعلًا.</p>
+    <div class="searchbox">
+      <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="دوّر على قطعة: قميص، جينز، معطف…" aria-label="بحث">
+      <button id="clearQ" type="button" aria-label="مسح">×</button>
+    </div>
+  </section>
+
+  <section class="sec" id="pieces">
+    <div class="sec-head"><h2>القطع</h2><span class="count" id="piecesCount"></span></div>
+    <div class="chips" id="typeChips"></div>
+    <div class="chips" id="styleChips"></div>
+    <div class="grid" id="piecesGrid"></div>
+    <p class="empty" id="piecesEmpty" hidden>مفيش قطعة بالوصف ده. جرّب كلمة تانية أو شيل الفلتر.</p>
+  </section>
+
+  <section class="sec" id="outfits">
+    <div class="sec-head"><h2>أطقم جاهزة</h2><span class="count" id="outfitsCount"></span></div>
+    <p class="sec-lead">كل طقم قطع حقيقية بتلبس مع بعضها. اضغط على الطقم تشوف القطع وليه شغال.</p>
+    <div id="outfitsList"></div>
+  </section>
+
+  <section class="sec" id="styles">
+    <div class="sec-head"><h2>الستايلات التسعة</h2></div>
+    <p class="sec-lead">كل ستايل بألوانه، والقطع اللي بتعمله من غير ما تشتري حاجة زيادة.</p>
+    <div id="stylesList"></div>
+  </section>
+
+  <section class="sec" id="match">
+    <div class="sec-head"><h2>معاك قطعة بلون؟</h2></div>
+    <p class="sec-lead">اختار لون القطعة اللي عندك، وشوف القطع اللي بتمشي معاها من اللي فوق.</p>
+    <div class="chips" id="colorChips"></div>
+    <div class="grid small" id="matchGrid"></div>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>© جمال أيمن</p>
+  <p class="fine">الصور فوتوغرافية من Pexels برخصة مجانية للاستخدام، ومحسّنة عشان تفتح على نت ضعيف.</p>
+</footer>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-bg" data-close></div>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-label="تفاصيل القطعة">
+    <button class="sheet-x" data-close aria-label="قفل">×</button>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
+<script src="data.js?v=20" defer></script>
+<script src="app.js?v=20" defer></script>
+</body>
+</html>
