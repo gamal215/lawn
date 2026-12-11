@@ -1,18 +1,48 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>خزانة ملابسي | إزاي أعمل طقم من الهدوم اللي عندي؟</title><meta name="description" content="صوّر الهدوم اللي عندك، وخلي التطبيق يقترح أطقم متناسقة من خزانتك على جهازك.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>خزانتك | لون</title>
+<meta name="description" content="اختار القطع اللي عندك من الكتالوج، وشوف الأطقم اللي بتتكوّن منها فعلًا، والناقص اللي بيفتح أطقم أكتر.">
 <link rel="canonical" href="https://gamal215.github.io/lawn/wardrobe/">
-<meta property="og:title" content="خزانة ملابسي | إزاي أعمل طقم من الهدوم اللي عندي؟"><meta property="og:description" content="صوّر الهدوم اللي عندك، وخلي التطبيق يقترح أطقم متناسقة من خزانتك على جهازك.">
-<meta property="og:image" content="https://gamal215.github.io/lawn/preview.png"><meta property="og:type" content="website">
+<meta name="theme-color" content="#F6F1E7">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231F2A44'/%3E%3Ccircle cx='24' cy='24' r='9' fill='%23C4646A'/%3E%3Ccircle cx='42' cy='30' r='9' fill='%232F8C86'/%3E%3Ccircle cx='30' cy='43' r='9' fill='%23EFE3CE'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/lawn/style.css?v=13">
-</head><body data-lang="ar">
-<header class="top"><div class="wrap top-in"><a class="brand" href="/lawn/">لون<span>Lawn</span></a><nav class="tabs" role="tablist" id="tabs"></nav><button class="lang" id="lang" type="button">EN</button></div></header>
-<main class="wrap" id="main"><h1 class="page">إزاي أعمل طقم من الهدوم اللي عندي؟</h1><p class="lead">صوّر قطع من خزانتك، والتطبيق يساعدك تركّب منها إطلالة متناسقة. الصور والألوان تفضل على جهازك.</p></main><footer class="wrap"><p id="footer">© جمال أيمن · الألوان بتتحسب على جهازك والصورة ما بتترفعش</p></footer>
-<script src="/lawn/core.js?v=13"></script><script src="/lawn/data.js?v=13"></script><script src="/lawn/stores.js?v=13"></script><script src="/lawn/app.js?v=13"></script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "869e1d4da9aa4598b53aedf8ae1828df"}'></script>
+<link rel="stylesheet" href="../style.css?v=21">
+<style>
+.pick{position:relative}
+.pick[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:-2px}
+.pick .tick{position:absolute;top:7px;left:7px;width:22px;height:22px;border-radius:50%;background:rgba(255,253,248,.9);border:1px solid var(--line);font-size:13px;display:flex;align-items:center;justify-content:center}
+.pick[aria-pressed="true"] .tick{background:var(--accent);color:#fff;border-color:var(--accent)}
+.st-row{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);margin:2px 0 10px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap top-in">
+  <a class="brand" href="../">لون<span class="dot"></span></a>
+  <nav class="jump"><a href="../#pieces">القطع</a><a href="../#outfits">الأطقم</a><a href=".">خزانتك</a></nav>
+</div></header>
+<main class="wrap">
+  <section class="hero"><h1 style="font-size:34px">خزانتك</h1>
+    <p class="lead">علّم على القطع اللي عندك فعلًا. الصفحة بتوريك الأطقم اللي بتتكوّن منها كاملة، والناقص اللي لو جبته بيفتح أطقم أكتر.</p>
+  </section>
+  <section class="sec">
+    <div class="sec-head"><h2>القطع</h2><span class="count" id="cnt"></span></div>
+    <div class="chips" id="types"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+  <section class="sec">
+    <div class="sec-head"><h2>أطقم جاهزة من اللي عندك</h2><span class="count" id="ocnt"></span></div>
+    <div id="outfits"></div>
+    <p class="empty" id="empty">لسه مفيش طقم كامل. علّم على قطعتين تلاتة وشوف الفرق.</p>
+  </section>
+  <section class="sec">
+    <div class="sec-head"><h2>ناقصك إيه؟</h2></div>
+    <p class="sec-lead">لو هتشتري حاجة واحدة بس، دي القطعة اللي بتفتح أكتر أطقم مع اللي عندك.</p>
+    <div id="gaps"></div>
+  </section>
+</main>
+<footer class="wrap foot"><p>© جمال أيمن</p><p class="fine">اختياراتك بتتحفظ على جهازك بس، ومش بتتبعت لأي مكان.</p></footer>
+<script src="../data.js?v=21"></script>
+<script src="wardrobe-app.js?v=21"></script>
 </body></html>

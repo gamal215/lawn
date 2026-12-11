@@ -101,3 +101,41 @@ var STYLES = [
  {id:'sporty', ar:'رياضي', tag:'سهل', hex:['#1A1A1A','#8E8E8E','#2A4C8F'],
   sub:'لبس رياضي اتلبس بره الجيم. الفرق بينه وبين «قاعد في البيت» هو النضافة والمقاس.'}
 ];
+
+/* ---- الجولة التانية: قطع وأطقم أكتر ---- */
+PIECES = PIECES.concat([
+ {id:'chino-khaki', ar:'بنطلون كاكي', type:'trousers', hex:'#B9A276', cname:'كاكي', note:'قطن، وسط مظبوط', styles:['masri','casual','italian']},
+ {id:'trousers-grey', ar:'بنطلون رمادي', type:'trousers', hex:'#7C7C80', cname:'رمادي', note:'صوف خفيف للشتا', styles:['formal','scandi','british']},
+ {id:'trousers-linen', ar:'بنطلون كتان', type:'trousers', hex:'#D8CBB0', cname:'بيج فاتح', note:'كتان، واسع شوية', styles:['khaleeji','italian']},
+ {id:'shirt-linen', ar:'قميص كتان', type:'shirt', hex:'#EDE8DC', cname:'أوف وايت', note:'كتان، مش مكوي زيادة', styles:['khaleeji','italian','shami']},
+ {id:'polo-black', ar:'بولو أسود', type:'polo', hex:'#1C1C1E', cname:'أسود', note:'قطن بيكيه، ياقة ثابتة', styles:['shami','casual','formal']},
+ {id:'puffer-black', ar:'جاكيت بافر', type:'jacket', hex:'#202226', cname:'أسود', note:'خفيف، بيتحزم صغير', styles:['casual','sporty','scandi']},
+ {id:'blazer-grey', ar:'بليزر رمادي', type:'blazer', hex:'#8A8A8C', cname:'رمادي', note:'صوف، كتف طبيعي', styles:['formal','british','scandi']},
+ {id:'boots-brown', ar:'بوت بني', type:'shoes', hex:'#6E4A2E', cname:'بني', note:'جلد، نعل متين', styles:['british','casual']},
+ {id:'sandals-brown', ar:'صندل جلد', type:'shoes', hex:'#9C6039', cname:'بني', note:'جلد طبيعي للصيف', styles:['khaleeji','italian']},
+ {id:'belt-black', ar:'حزام جلد', type:'bag', hex:'#1A1A1A', cname:'أسود', note:'عرض متوسط، إبزيم بسيط', styles:['formal','italian','british']},
+ {id:'cap', ar:'كاب', type:'bag', hex:'#8A6B4A', cname:'بني', note:'قطن، من غير لوجو كبير', styles:['casual','sporty']},
+ {id:'scarf', ar:'سكارف صوف', type:'bag', hex:'#B7B0A4', cname:'رمادي فاتح', note:'صوف ناعم، طول معقول', styles:['british','scandi']},
+ {id:'watch', ar:'ساعة', type:'bag', hex:'#3A3A3C', cname:'أسود', note:'وش بسيط، مينا غامق', styles:['formal','italian','british']}
+]);
+
+OUTFITS = OUTFITS.concat([
+ {id:'british-2', ar:'بريطاني شتوي', occ:'شتا وبرد', styles:['british'], pieces:['coat-navy','sweater-grey','trousers-grey','boots-brown'],
+  why:'معطف كحلي وسويت رمادي وبنطلون رمادي أغمق، والبوت البني هو الحاجة الوحيدة الدافية في الطقم.'},
+ {id:'scandi-2', ar:'إسكندنافي بمعطف', occ:'شتا ويوم شغل', styles:['scandi'], pieces:['coat-navy','sweater-grey','trousers-black','sneakers-white'],
+  why:'تلات درجات من الرمادي والكحلي، وأبيض واحد بس في الرجلين. مفيش أي لون تاني.'},
+ {id:'khaleeji-2', ar:'خليجي صيف', occ:'صيف ومناسبة', styles:['khaleeji'], pieces:['shirt-linen','trousers-linen','sandals-brown'],
+  why:'كتان فوق كتان، درجتين قريبين، وصندل جلد. الكرمشة في الكتان مقصودة، بس النضافة مش.'},
+ {id:'italian-3', ar:'إيطالي صيف', occ:'خروج صيف', styles:['italian'], pieces:['shirt-linen','trousers-linen','loafers-brown','belt-black'],
+  why:'قميص وبنطلون من نفس العيلة، والحزام واللوفر بني غامق. اللون الغامق تحت بيثبت الطقم الفاتح.'},
+ {id:'shami-2', ar:'شامي بليزر', occ:'خروج ومناسبة', styles:['shami','formal'], pieces:['blazer-grey','polo-black','trousers-grey','shoes-black'],
+  why:'بليزر رمادي فوق بولو أسود بدل القميص: أقل رسمية وأسهل في اللبس، والرمادي بيفصل الطبقتين.'},
+ {id:'masri-3', ar:'مصري بجاكيت', occ:'شتا خفيف', styles:['masri','casual'], pieces:['puffer-black','tee-white','chino-khaki','sneakers-white'],
+  why:'البافر الأسود بيرسم، والكاكي بيدفي اللون، والأبيض تحت وفوق بيمنع الطقم إنه يبقى تقيل.'},
+ {id:'casual-3', ar:'كاجوال ببوت', occ:'خروج شتا', styles:['casual','british'], pieces:['puffer-black','tee-white','jeans-dark','boots-brown'],
+  why:'جاكيت غامق وجينز وبوت بني: تلات خامات مختلفة بدرجات غامقة، والتيشيرت الأبيض هو اللي بيفتحهم.'},
+ {id:'formal-3', ar:'رسمي بمعطف', occ:'مناسبة رسمية في الشتا', styles:['formal'], pieces:['coat-navy','suit-navy','shirt-white','shoes-black'],
+  why:'المعطف الكحلي فوق بدلة كحلي أغمق شوية، والأبيض في النص. درجة واحدة في الكحلي مش درجتين متضادين.'},
+ {id:'sporty-2', ar:'رياضي خفيف', occ:'مشي وجيم', styles:['sporty'], pieces:['polo-black','trousers-black','sneakers-black','cap'],
+  why:'كله أسود بدرجات، والكاب بيقفل الشكل. النضافة هي اللي بتفرق هنا، مش اللون.'}
+]);
