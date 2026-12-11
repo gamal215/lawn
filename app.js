@@ -142,23 +142,24 @@
         (index === 0 ? '<span class="rec-tag">' + esc(t.bestFor) + '</span>' : '') +
         '<b>' + esc(s.name) + '</b>' +
         (index === 0 ? '<p>' + esc(en ? need.why.en : need.why.ar) + '</p>' : '') +
-        '<p><strong>' + esc(t.lblCheap) + ':</strong> ' + esc(en ? s.cheap.en : s.cheap.ar) + '</p>' +
+        '<p><strong>' + esc(t.lblCheapest) + ':</strong> ' + esc(en ? s.cheapest.en : s.cheapest.ar) + '</p>' +
         '<a href="' + storeUrl(s.id) + '" target="_blank" rel="noopener">' + esc(t.open) + '</a>' +
         '</div>';
     }).join('') + '</div>';
 
-    var order = en ? ['outlet', 'everyday', 'second', 'egypt'] : ['egypt', 'outlet', 'second', 'everyday'];
+    var order = ['egypt', 'intl', 'second'];
     var list = order.map(function (gid) { return GROUPS.filter(function (x) { return x.id === gid; })[0]; }).map(function (g) {
       var items = STORES.filter(function (s) { return s.group === g.id; });
       if (!items.length) return '';
       return '<div class="block"><h2>' + esc(en ? g.en : g.ar) + '</h2>' +
         items.map(function (s) {
           return '<article class="store-card">' +
-            '<div class="store-top"><b>' + esc(s.name) + '</b><a href="' + storeUrl(s.id) + '" target="_blank" rel="noopener">' + esc(t.open) + '</a></div>' +
-            '<p class="store-line"><span>' + esc(t.lblGood) + '</span>' + esc(en ? s.good.en : s.good.ar) + '</p>' +
-            '<p class="store-line"><span>' + esc(t.lblCheap) + '</span>' + esc(en ? s.cheap.en : s.cheap.ar) + '</p>' +
-            '<p class="store-line"><span>' + esc(t.lblDelivery) + '</span>' + esc(en ? s.delivery.en : s.delivery.ar) + '</p>' +
-            '<p class="store-line"><span>' + esc(t.lblWhen) + '</span>' + esc(en ? s.when.en : s.when.ar) + '</p>' +
+            '<div class="store-top"><b>' + esc(s.name) + '<span class="st ' + s.egypt.status + '">' + esc(t.status[s.egypt.status]) + '</span></b>' +
+            '<a href="' + storeUrl(s.id) + '" target="_blank" rel="noopener">' + esc(t.open) + '</a></div>' +
+            '<p class="store-line"><span>' + esc(t.lblStrong) + '</span>' + esc(en ? s.strong.en : s.strong.ar) + '</p>' +
+            '<p class="store-line"><span>' + esc(t.lblCheapest) + '</span>' + esc(en ? s.cheapest.en : s.cheapest.ar) + '</p>' +
+            '<p class="store-line"><span>' + esc(t.lblWaste) + '</span>' + esc(en ? s.waste.en : s.waste.ar) + '</p>' +
+            '<p class="store-line"><span>' + esc(t.lblEgypt) + '</span>' + esc(en ? s.egypt.note.en : s.egypt.note.ar) + '</p>' +
             (s.offer ? '<p class="store-foot">' + esc(en ? s.offer.en : s.offer.ar) + ' · ' + esc(t.checkedOn) + ' ' + esc(en ? CHECKED.en : CHECKED.ar) + '</p>' : '') +
             '</article>';
         }).join('') + '</div>';
