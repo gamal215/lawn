@@ -152,6 +152,11 @@
   .store-line{display:grid; grid-template-columns:104px 1fr; gap:10px; padding:7px 0; border-top:1px solid var(--line); font-size:13.5px; color:var(--ink2)}
   .store-line span{font-size:11.5px; font-weight:600; color:var(--ink3); padding-top:2px}
   .store-foot{font-size:11.5px; color:var(--ink3); margin-top:8px}
+  .st{display:inline-block; font-size:11px; font-weight:700; border-radius:999px; padding:3px 9px; margin-inline-start:8px; vertical-align:2px}
+  .st.real{background:var(--teal-soft); color:var(--teal)}
+  .st.nominal{background:#f3f1ee; color:var(--ink2)}
+  .st.no{background:#faf0f0; color:#a13b3b}
+  .st.check{background:#f3f1ee; color:var(--ink2)}
   footer{margin-top:64px; padding:28px 0 48px; border-top:1px solid var(--line); font-size:13px; color:var(--ink3)}
   .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
 
@@ -430,10 +435,14 @@ var T={
     pickTitle:'افتح أنهي متجر؟',
     pickLead:'اختار اللي محتاجه، والتطبيق يقولك تفتح فين وليه.',
     bestFor:'الأنسب',
+    lblStrong:'شاطر في',
+    lblCheapest:'أرخص إمتى',
+    lblWaste:'مضيعة وقت في',
+    lblEgypt:'التوصيل لمصر',
     lblGood:'ينفع لـ',
     lblCheap:'رخيص في',
-    lblDelivery:'الشحن والإرجاع لمصر',
     lblWhen:'استخدمه لما',
+    status:{real:'توصيل حقيقي',nominal:'شحن بيتحسب',no:'مش لمصر',check:'اتأكد الأول'},
     checkedOn:'اتأكدنا منه',
     warnTitle:'الشحن والجمارك مش دايمًا في السعر',
     warn:'في الشحن الدولي، الشحن والجمارك بيتحددوا حسب البلد والوزن. اختار بلدك من صفحة الشحن في المتجر، وشوف الرقم النهائي قبل ما تدخل بيانات الدفع. ولو الإرجاع مش متاح لبلدك، المقاس الغلط هيبقى خسارة كاملة.',
@@ -495,10 +504,14 @@ var T={
     pickTitle:'Which store should I open?',
     pickLead:'Pick what you need and the app tells you where to go, and why.',
     bestFor:'Best fit',
+    lblStrong:'Strong at',
+    lblCheapest:'Cheapest when',
+    lblWaste:'A waste of time for',
+    lblEgypt:'Delivery to Egypt',
     lblGood:'Good for',
     lblCheap:'Actually cheap at',
-    lblDelivery:'Delivery and returns',
     lblWhen:'Use it when',
+    status:{real:'Really delivers',nominal:'Shipping is added',no:'Not to Egypt',check:'Check first'},
     checkedOn:'Checked',
     warnTitle:'Shipping and duties are not always in the price',
     warn:'On international orders, shipping and duties depend on the country and the weight. Set your country on the store’s shipping page and read the final total before you enter payment details. If returns are not available where you live, the wrong size is a total loss.',
