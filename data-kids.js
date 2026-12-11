@@ -97,8 +97,8 @@ K_PIECES = K_PIECES.concat([
 K_OUTFITS = K_OUTFITS.concat([
  {id:'k-teen-1', ar:'مدرسة إعدادي', occ:'مدرسة ويوم دراسي', styles:['k-school'], pieces:['k-polo-maroon','k-jacket-grey','k-sneakers-blue'],
   why:'بولو نبيتي تحت جاكيت رمادي: البولو لوحده رسمي شوية والجاكيت بيخففه، والسنيكرز الأزرق هو اللون الفاتح الوحيد.'},
- {id:'k-big-1', ar:'بليزر على تيشيرت', occ:'مناسبة كبيرة', styles:['k-eid'], pieces:['k-blazer','k-tee-white','k-sneakers-white'],
-  why:'بليزر أسود فوق تيشيرت أبيض: شكل مناسب من غير بدلة كاملة، والسنيكرز الأبيض بيخلي الطقم مش متكلف.'},
+ {id:'k-big-1', ar:'بليزر على تيشيرت', occ:'مناسبة كبيرة', styles:['k-eid'], pieces:['k-blazer','k-tee-white','k-sneakers-blue'],
+  why:'بليزر أسود فوق تيشيرت أبيض وسنيكرز أزرق: مناسب من غير بدلة كاملة، والسنيكرز بيخلي الطقم مش متكلف.'},
  {id:'k-denim-1', ar:'جينز وخروجة', occ:'خروجة', styles:['k-visit','k-play'], pieces:['k-shirt-print','k-jacket-denim','k-sneakers-red'],
   why:'قميص بطبعات تحت جاكيت جينز: طبقتين بنفس الدرجة، والسنيكرز الأحمر هو اللون اللي بيشد العين.'}
 ]);
