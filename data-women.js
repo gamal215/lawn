@@ -62,3 +62,30 @@ var W_STYLES = [
  {id:'w-winter', ar:'شتا', tag:'متوسط', hex:['#C3A079','#E9DFCB','#4A5D72'], sub:'معطف وصوف وجينز غامق، وطبقتين مش أكتر.'},
  {id:'w-event', ar:'مناسبات', tag:'محتاج شغل', hex:['#1C1C1E','#D8BFA6','#C9A88A'], sub:'لون واحد قوي وحاجة واحدة لامعة، والباقي سادة.'}
 ];
+
+/* الجولة التانية: معاطف وشنط أكتر، وقطع للمحتشم والشغل */
+W_PIECES = W_PIECES.concat([
+ {id:'w-coat-grey', ar:'معطف رمادي', type:'coat', hex:'#8B8A86', cname:'رمادي', note:'صوف، طول تحت الركبة', styles:['w-winter','w-work']},
+ {id:'w-coat-trench', ar:'ترنش بيج', type:'coat', hex:'#CBB08A', cname:'بيج', note:'خفيف للربيع، بحزام', styles:['w-classic','w-work']},
+ {id:'w-blazer-black', ar:'بليزر أسود', type:'blazer', hex:'#1E1E20', cname:'أسود', note:'قصّة مستقيمة، كتف طبيعي', styles:['w-work','w-event']},
+ {id:'w-abaya-beige', ar:'عباية بيج', type:'abaya', hex:'#D3C3AC', cname:'بيج', note:'قماش بيقع، مفتوحة', styles:['w-modest','w-event']},
+ {id:'w-hijab-work', ar:'طرحة عمل', type:'hijab', hex:'#E4D9C6', cname:'بيج فاتح', note:'قطن مكوي، مش لامع', styles:['w-modest','w-work']},
+ {id:'w-skirt-long', ar:'تنورة طويلة', type:'skirt', hex:'#6B5B4A', cname:'بني مقلّم', note:'طول الكعب، مش ضيقة', styles:['w-modest','w-classic']},
+ {id:'w-blouse-work', ar:'بلوزة شغل', type:'blouse', hex:'#F1EEE6', cname:'أبيض', note:'قماش مش شفاف، أكمام طويلة', styles:['w-work','w-classic']},
+ {id:'w-loafers', ar:'لوفر بني', type:'shoes', hex:'#8A5A33', cname:'بني', note:'جلد، نعل سميك شوية', styles:['w-work','w-classic','w-modest']},
+ {id:'w-bag-tote', ar:'شنطة توت', type:'bag', hex:'#C3A57E', cname:'بيج', note:'بتشيل لابتوب وأساسيات', styles:['w-work','w-simple']},
+ {id:'w-bag-chain', ar:'شنطة سلسلة', type:'bag', hex:'#D8C3A5', cname:'بيج', note:'صغيرة للمناسبات', styles:['w-event','w-classic']}
+]);
+
+W_OUTFITS = W_OUTFITS.concat([
+ {id:'w-work-2', ar:'شغل ببليزر أسود', occ:'شغل ومقابلة', styles:['w-work'], pieces:['w-blazer-black','w-blouse-work','w-trousers-wide','w-loafers'],
+  why:'بليزر أسود وبلوزة بيضاء وبنطلون أسود: تباين واحد قوي، واللوفر البني هو الحاجة الوحيدة الدافية.'},
+ {id:'w-modest-2', ar:'محتشم نهاري', occ:'خروج ويوم شغل', styles:['w-modest'], pieces:['w-abaya-beige','w-hijab-work','w-loafers','w-bag-tote'],
+  why:'عباية بيج فاتحة وطرحة أغمق شوية: درجتين من نفس العيلة، والشنطة بتشيل الشغل من غير ما تبان.'},
+ {id:'w-winter-2', ar:'شتا رمادي', occ:'شتا وشغل', styles:['w-winter','w-work'], pieces:['w-coat-grey','w-blouse-work','w-trousers-wide','w-loafers'],
+  why:'معطف رمادي فوق أبيض وأسود: الرمادي بيدفي الأسود، واللوفر البني بيكسر البرودة.'},
+ {id:'w-classic-3', ar:'ترنش على جينز', occ:'خروج نهاري', styles:['w-classic','w-simple'], pieces:['w-coat-trench','w-shirt-white','w-jeans','w-flats'],
+  why:'ترنش بيج فوق قميص أبيض وجينز: التلاتة الكلاسيكية، والترنش هو اللي بيدي الشكل.'},
+ {id:'w-modest-3', ar:'شغل محتشم', occ:'شغل', styles:['w-modest','w-work'], pieces:['w-hijab-work','w-blazer-beige','w-skirt-long','w-loafers'],
+  why:'بليزر بيج وتنورة طويلة غامقة: التغطية كاملة، والشكل رسمي من غير بدلة.'}
+]);
