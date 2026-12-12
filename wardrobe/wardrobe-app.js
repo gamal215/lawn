@@ -1,4 +1,4 @@
-var IMGV = '?v=29';
+var IMGV = '?v=31';
 (function(){
   var SETS = {
     men:{pieces:PIECES, outfits:OUTFITS, types:TYPES, name:'رجالي'},
@@ -14,7 +14,7 @@ var IMGV = '?v=29';
   function save(){ try{ localStorage.setItem(key(), JSON.stringify(Object.keys(owned))); }catch(e){} }
   function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
   function by(id){ return byId[id]; }
-  function ph(p){ return '<div class="ph"><img src="../img/'+p.id+'.webp'+IMGV+'" alt="'+esc(p.ar)+'" width="480" height="600" loading="lazy" decoding="async" onload="this.classList.add(\'in\')"></div>'; }
+  function ph(p){ return '<div class="ph" style="background:'+p.hex+'"><img src="../img/'+p.id+'.webp'+IMGV+'" alt="'+esc(p.ar)+'" width="480" height="600" loading="lazy" decoding="async" onload="this.classList.add(\'in\')"></div>'; }
 
   function setAudience(a){
     aud=a; A=SETS[a]; byId={}; TYPE={};

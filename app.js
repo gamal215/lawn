@@ -1,4 +1,4 @@
-var IMGV = '?v=29';
+var IMGV = '?v=31';
 (function(){
   'use strict';
   var SETS = {
@@ -13,7 +13,7 @@ var IMGV = '?v=29';
   function el(id){ return document.getElementById(id); }
   function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   function ph(p){
-    return '<div class="ph"><img src="img/'+p.id+'.webp'+IMGV+'" alt="'+esc(p.ar)+'" width="480" height="600" loading="lazy" decoding="async" onload="this.classList.add(\'in\')"></div>';
+    return '<div class="ph" style="background:'+p.hex+'"><img src="img/'+p.id+'.webp'+IMGV+'" alt="'+esc(p.ar)+'" width="480" height="600" loading="lazy" decoding="async" onload="this.classList.add(\'in\')"></div>';
   }
   function swatch(hex){ return '<span class="sw" style="background:'+hex+'"></span>'; }
   function setAudience(a){
@@ -134,7 +134,7 @@ var IMGV = '?v=29';
       '<div class="sheet-hero"><img src="img/'+p.id+'.webp'+IMGV+'" alt="'+esc(p.ar)+'" width="480" height="600" decoding="async"></div>'+
       '<h3>'+esc(p.ar)+'</h3><p class="row">'+esc(p.cname)+' · '+TYPE[p.type]+' · '+esc(p.note)+(p.age?' · '+esc(p.age)+' سنة':'')+'</p>'+
       (mates.length?'<div class="block-t">بيتلبس مع</div><div class="mini">'+mates.map(function(m){
-        return '<div><div class="ph"><img src="img/'+m.id+'.webp'+IMGV+'" alt="'+esc(m.ar)+'" loading="lazy" decoding="async"></div><span class="lb">'+esc(m.ar)+'</span></div>';
+        return '<div><div class="ph" style="background:'+m.hex+'"><img src="img/'+m.id+'.webp'+IMGV+'" alt="'+esc(m.ar)+'" loading="lazy" decoding="async"></div><span class="lb">'+esc(m.ar)+'</span></div>';
       }).join('')+'</div>':'')+
       (outs.length?'<div class="block-t">أطقم فيها القطعة دي</div><div class="oc-pieces">'+outs.map(function(o){
         return '<span class="tagpiece">'+esc(o.ar)+' · '+esc(o.occ)+'</span>';
