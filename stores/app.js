@@ -451,7 +451,6 @@
         '<button class="chip" data-copy="تقييم صفقة مكتملة — اسم المتجر: / رقم الصفقة: / عدد النجوم من ٥: / ملاحظة: ">انسخ نموذج تقييم</button>' +
       '</div>';
 
-    if (totalC === 0 && totalR === 0) { document.getElementById('repTable').innerHTML = ''; return; }
     var ft = document.getElementById('firstTraders');
     if (ft) {
       var merchants = REPUTATION.ratings.filter(function (r) { return r.by === 'merchant'; });
@@ -466,6 +465,7 @@
         : '<p class="note-ok">لسه مفيش تاجر سجّل هنا. المكان ده بيتفتح لأول تاجر بعد صفقة حقيقية مكتملة — مش هيتكتب فيه اسم ولا رأي من عندنا.</p>' +
           '<div class="deal-acts"><button class="chip" data-copy="تقييم تاجر بعد صفقة مكتملة — اسم المتجر: / رقم الصفقة: / عدد النجوم من ٥: / ملاحظة: ">انسخ نموذج تقييم التاجر</button></div>';
     }
+    if (totalC === 0 && totalR === 0) { document.getElementById('repTable').innerHTML = ''; return; }
     document.getElementById('repTable').innerHTML =
       '<table class="tbl"><thead><tr><th>المتجر</th><th>التقييم</th><th>شكاوى مؤكدة</th><th>نسبة الموقع</th></tr></thead><tbody>' +
       rows.map(function (r) {
