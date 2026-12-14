@@ -1,0 +1,396 @@
+/* ------------------------------------------------------------------
+   كنز الملابس — رسم كل الأقسام من ملفات البيانات.
+   مفيش رقم مكتوب هنا: النسب من config.js، الشكاوى من reputation.js،
+   السوق من market.js، والسجل من deals.js.
+------------------------------------------------------------------ */
+(function () {
+  'use strict';
+  var AR = '٠١٢٣٤٥٦٧٨٩';
+  function ar(x) { return String(x).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
+  function n(x, dec) {
+    var v = Number(x || 0).toFixed(dec == null ? 0 : dec).split('.');
+    v[0] = v[0].replace(/\B(?=(\d{3})+(?!\d))/g, '٬');
+    return ar(v.join('.'));
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function txt(o) { return o && (o.ar || o.en) ? (o.ar || o.en) : ''; }
+
+  var HEALTH = null;
+
+  /* ---------- المتاجر: التجزئة ---------- */
+  var RETAIL_EXTRA = [
+    { id: 'hm_eg', name: 'H&M Egypt', group: 'egypt', note: 'موقع مصري بشحن محلي: أساسيات ومواسم سريعة، وأسعارها في المتوسط.' },
+    { id: 'massimodutti_eg', name: 'Massimo Dutti Egypt', group: 'egypt', note: 'موقع مصري: قطع رسمية بقصّة نضيفة وأسعار أعلى من H&M.' },
+    { id: 'namshi_eg', name: 'Namshi Egypt', group: 'egypt', note: 'موقع لمصر: ماركات رياضية ويومية مع عروض متكررة.' },
+    { id: 'decathlon_eg', name: 'Decathlon Egypt', group: 'egypt', note: 'موقع مصري: لبس رياضي وعملي بأسعار ثابتة، والجودة معروفة.' },
+    { id: 'shein_eg', name: 'SHEIN', group: 'intl', note: 'أسعار منخفضة جدًا وتشكيلة ضخمة؛ الجودة بتتفاوت، فاقرا التقييمات والقياسات.' },
+    { id: 'lcwaikiki_eg', name: 'LC Waikiki', group: 'intl', note: 'أسعار متوسطة ومقاسات واسعة، ومحتاج تتأكد من الشحن لمصر قبل الطلب.' }
+  ];
+
+  function retailList() {
+    var out = [];
+    (typeof STORES !== 'undefined' ? STORES : []).forEach(function (s) {
+      var m = (typeof STORE_META !== 'undefined' && STORE_META[s.id]) || null;
+      out.push({
+        id: s.id, name: s.name, kind: 'retail', group: s.group,
+        domain: m ? m.domain : '', url: m ? m.url : (typeof storeUrl === 'function' ? storeUrl(s.id) : '#'),
+        cats: m ? m.cats : [], styles: m ? m.styles : [], egp: m ? m.egp : null, usd: m ? m.usd : null,
+        ships: m ? m.ships : 'check',
+        strong: txt(s.strong), cheapest: txt(s.cheapest), waste: txt(s.waste), egyptNote: txt(s.egypt && s.egypt.note),
+        verified: (typeof PRICES_CHECKED !== 'undefined' ? PRICES_CHECKED.ar : '')
+      });
+    });
+    RETAIL_EXTRA.forEach(function (s) {
+      var m = STORE_META[s.id] || {};
+      out.push({
+        id: s.id, name: s.name, kind: 'retail', group: s.group,
+        domain: m.domain || '', url: m.url || '#', cats: m.cats || [], styles: m.styles || [],
+        egp: m.egp || null, usd: m.usd || null, ships: m.ships || 'check',
+        strong: s.note, cheapest: '', waste: '', egyptNote: '',
+        verified: (typeof PRICES_CHECKED !== 'undefined' ? PRICES_CHECKED.ar : '')
+      });
+    });
+    return out;
+  }
+
+  var RETAIL = retailList();
+  var B2B_LIST = (typeof B2B !== 'undefined' ? B2B : []).map(function (b) {
+    return { id: b.id, name: b.name, kind: b.kind, domain: b.domain, url: b.url, what: b.what, contact: b.contact, egypt: b.egypt, note: b.note };
+  });
+
+  /* ---------- مشترك ---------- */
+  function healthOf(id) {
+    if (!HEALTH || !HEALTH.links || !HEALTH.links[id]) return null;
+    return HEALTH.links[id];
+  }
+  function healthLine(id) {
+    var h = healthOf(id);
+    if (!h) return '<span class="hb">لسه ماتفحصش آليًا</span>';
+    var when = new Date(h.checkedAt);
+    var d = ar(when.getDate()) + '/' + ar(when.getMonth() + 1) + '/' + ar(when.getFullYear());
+    return '<span class="hb ' + (h.ok ? 'ok' : 'no') + '">' + (h.ok ? 'شغال' : 'مش راد') + ' — فحص آلي ' + d + '</span>';
+  }
+  function rateLine(store) {
+    var r = rateOf(store);
+    var ex = Math.round(5000 * r.pct) / 100;
+    return '<p class="rate"><b>نسبة الموقع: ' + ar(r.pct) + '٪</b> <span class="usd">— على صفقة ٥٬٠٠٠ ج = ' + n(ex) + ' ج</span>' +
+      (r.rep.confirmed ? ' <span class="badge no">−' + ar(r.rep.confirmed * LAWN.complaints.ratePenaltyPct) + '٪ شكاوى</span>' : '') + '</p>';
+  }
+  function ratingLine(store) {
+    var rep = repOf(store.id);
+    if (!rep.rated) {
+      return '<p class="ship">التقييم: لسه مفيش تقييمات حقيقية على المتجر ده — التقييم بيتفتح بعد صفقة مكتملة بس. ' +
+        '<a href="' + esc('https://wa.me/' + LAWN.contact.whatsapp + '?text=' + encodeURIComponent('تقييم متجر ' + store.name + ' بعد صفقة مكتملة — عدد النجوم من ٥: ')) + '" target="_blank" rel="noopener">قيّم صفقة مكتملة</a></p>';
+    }
+    return '<p class="ship">التقييم: ' + ar(rep.rating.toFixed(2)) + ' من ٥ على ' + ar(rep.ratings) + ' تقييم' +
+      (rep.open ? ' — فيه ' + ar(rep.open) + ' شكوى لسه بتتراجع' : '') + '</p>';
+  }
+  function shipBadge(ships) {
+    var cls = ships === 'yes' ? 'ok' : (ships === 'no' ? 'no' : 'maybe');
+    var t = ships === 'yes' ? 'بيشحن لمصر' : (ships === 'no' ? 'مش بيشحن مصر' : 'شحن — أكد');
+    return '<span class="badge ' + cls + '">' + t + '</span>';
+  }
+  function editorLine(s) {
+    var ed = (typeof EDITOR !== 'undefined' && EDITOR[s.id]) || null;
+    if (!ed) return '';
+    return '<p class="ship"><b>تقييمنا (' + ar(ed.stars) + ' من ٥):</b> ' + esc(ed.note) + '</p>';
+  }
+
+  function kindBadge(k) { return '<span class="badge intl">' + (LAWN.rates[k] ? LAWN.rates[k].ar : k) + '</span>'; }
+
+  function retailCard(s) {
+    var cats = (s.cats || []).map(function (c) { return (typeof CAT_LABEL !== 'undefined' && CAT_LABEL[c]) || c; }).join(' · ');
+    var styles = (s.styles || []).map(function (c) { return (typeof STYLE_LABEL !== 'undefined' && STYLE_LABEL[c]) || c; }).join(' · ');
+    var used = s.group === 'second' ? '<span class="badge second">مستعمل</span>' : '';
+    var h = '<article class="store">' +
+      '<div class="store-top"><div class="store-name">' + esc(s.name) + '</div><div class="badges">' + used + shipBadge(s.ships) + '</div></div>';
+    if (s.egp) h += '<p class="price"><b>من ' + n(s.egp[0]) + ' لـ ' + n(s.egp[1]) + ' جنيه</b> <span class="usd">(حوالي ' + n(s.usd[0]) + ' لـ ' + n(s.usd[1]) + ' دولار)</span></p>';
+    if (cats || styles) h += '<p class="cats">' + esc(cats) + (styles ? ' — ' + esc(styles) : '') + '</p>';
+    h += rateLine(s);
+    h += editorLine(s);
+    h += ratingLine(s);
+    h += '<details><summary>تفاصيل المتجر</summary>';
+    if (s.strong) h += '<p><b>أحسن حاجة فيه:</b> ' + esc(s.strong) + '</p>';
+    if (s.cheapest) h += '<p><b>إمتى أرخص:</b> ' + esc(s.cheapest) + '</p>';
+    if (s.waste) h += '<p><b>مش مستاهل:</b> ' + esc(s.waste) + '</p>';
+    if (s.egyptNote) h += '<p><b>مصر:</b> ' + esc(s.egyptNote) + '</p>';
+    h += '<p class="ship">' + healthLine(s.id) + '</p>';
+    h += '</details>' +
+      '<div class="store-foot"><span class="dom">' + esc(s.domain) + '</span>' +
+      '<a class="go" href="' + esc(s.url) + '" target="_blank" rel="noopener">افتح المتجر</a></div></article>';
+    return h;
+  }
+
+  function b2bCard(b) {
+    return '<article class="store">' +
+      '<div class="store-top"><div class="store-name">' + esc(b.name) + '</div><div class="badges">' + kindBadge(b.kind) + '</div></div>' +
+      '<p class="ship">' + esc(b.what) + '</p>' +
+      rateLine(b) +
+      '<details><summary>إزاي تتواصل + مصر</summary>' +
+        '<p><b>التواصل:</b> ' + esc(b.contact) + '</p>' +
+        '<p><b>مصر:</b> ' + esc(b.egypt) + '</p>' +
+        (b.note ? '<p><b>نصيحة:</b> ' + esc(b.note) + '</p>' : '') +
+        '<p class="ship">' + healthLine(b.id) + '</p>' +
+      '</details>' +
+      '<div class="store-foot"><span class="dom">' + esc(b.domain) + '</span>' +
+      '<a class="go" href="' + esc(b.url) + '" target="_blank" rel="noopener">افتح الموقع</a></div></article>';
+  }
+
+  /* ---------- الفلاتر ---------- */
+  var f = { cat: 'all', style: 'all', budget: 'all', ships: 'all', q: '' };
+  var BUDGET = { low: [0, 1000], mid: [1000, 3000], high: [3000, Infinity] };
+
+  function matchesRetail(s) {
+    if (f.q) {
+      var hay = (s.name + ' ' + (s.strong || '') + ' ' + (s.domain || '')).toLowerCase();
+      if (hay.indexOf(f.q.toLowerCase()) === -1) return false;
+    }
+    if (f.cat !== 'all' && (s.cats || []).indexOf(f.cat) === -1) return false;
+    if (f.style !== 'all' && (s.styles || []).indexOf(f.style) === -1) return false;
+    if (f.budget !== 'all' && s.egp) {
+      var b = BUDGET[f.budget];
+      if (!(s.egp[0] <= b[1] && s.egp[1] >= b[0])) return false;
+    }
+    if (f.ships === 'yes' && s.ships !== 'yes') return false;
+    return true;
+  }
+
+  function chipsHtml() {
+    var G = {
+      cat: { l: 'الفئة', o: [['men', 'رجالي'], ['women', 'حريمي'], ['kids', 'أطفال']] },
+      style: { l: 'النوع', o: [['casual', 'كاجوال'], ['formal', 'رسمي'], ['sport', 'رياضي']] },
+      budget: { l: 'الميزانية', o: [['low', 'حتى ١٬٠٠٠'], ['mid', '١٬٠٠٠–٣٬٠٠٠'], ['high', 'فوق ٣٬٠٠٠']] },
+      ships: { l: 'الشحن', o: [['yes', 'بيشحن لمصر']] }
+    };
+    var h = '';
+    Object.keys(G).forEach(function (k) {
+      h += '<div class="fgroup"><span class="flabel">' + G[k].l + '</span>' +
+        '<button class="chip" data-k="' + k + '" data-v="all" aria-pressed="' + (f[k] === 'all') + '">الكل</button>' +
+        G[k].o.map(function (o) {
+          return '<button class="chip" data-k="' + k + '" data-v="' + o[0] + '" aria-pressed="' + (f[k] === o[0]) + '">' + o[1] + '</button>';
+        }).join('') + '</div>';
+    });
+    return h;
+  }
+
+  function renderRetail() {
+    var list = RETAIL.filter(matchesRetail).sort(function (a, b) {
+      var R = { yes: 0, check: 1, no: 2 };
+      var d = R[a.ships] - R[b.ships];
+      return d !== 0 ? d : ((a.egp ? a.egp[0] : 9e9) - (b.egp ? b.egp[0] : 9e9));
+    });
+    document.getElementById('retailFilters').innerHTML = chipsHtml();
+    document.getElementById('retailCount').textContent = list.length ? n(list.length) + ' متجر' : 'مفيش متجر بالفلتر ده';
+    document.getElementById('retailList').innerHTML = list.map(retailCard).join('') || '<p class="none">جرّب تشيل فلتر.</p>';
+  }
+
+  function renderB2B(kinds, hostId, countId) {
+    var list = B2B_LIST.filter(function (b) { return kinds.indexOf(b.kind) !== -1; });
+    if (f.q) list = list.filter(function (b) { return (b.name + ' ' + b.what).toLowerCase().indexOf(f.q.toLowerCase()) !== -1; });
+    document.getElementById(countId).textContent = n(list.length) + ' جهة';
+    document.getElementById(hostId).innerHTML = list.map(b2bCard).join('') || '<p class="none">مفيش نتيجة.</p>';
+  }
+
+  /* ---------- السوق ---------- */
+  function priceGaps() {
+    var rows = [];
+    [['men', 'رجالي'], ['women', 'حريمي'], ['kids', 'أطفال']].forEach(function (c) {
+      var withCat = RETAIL.filter(function (s) { return (s.cats || []).indexOf(c[0]) !== -1 && s.egp; });
+      if (!withCat.length) return;
+      var lo = withCat.slice().sort(function (a, b) { return a.egp[0] - b.egp[0]; })[0];
+      var hi = withCat.slice().sort(function (a, b) { return b.egp[1] - a.egp[1]; })[0];
+      rows.push({ cat: c[1], lo: lo, hi: hi, n: withCat.length });
+    });
+    var h = '<table class="tbl"><thead><tr><th>الفئة</th><th>أرخص بداية</th><th>أعلى نهاية</th><th>عدد المتاجر</th></tr></thead><tbody>';
+    rows.forEach(function (r) {
+      h += '<tr><td>' + r.cat + '</td><td>' + esc(r.lo.name) + '<br><b>' + n(r.lo.egp[0]) + ' ج</b></td><td>' + esc(r.hi.name) + '<br><b>' + n(r.hi.egp[1]) + ' ج</b></td><td>' + n(r.n) + '</td></tr>';
+    });
+    h += '</tbody></table><p class="mk-src">الأرقام دي مدى السعر المعتاد لكل متجر (مش سعر قطعة واحدة)، وآخر مراجعة: ' +
+      ((typeof PRICES_CHECKED !== 'undefined') ? PRICES_CHECKED.ar : '—') + '. للمقارنة الحقيقية افتح المتجرين وشوف نفس القطعة.</p>';
+    return h;
+  }
+
+  function renderMarket() {
+    MARKET.repaint();
+    MARKET.recalc();
+    document.getElementById('priceGaps').innerHTML = priceGaps();
+    document.getElementById('bannedList').innerHTML = BANNED.map(function (b) {
+      return '<article class="store"><div class="store-top"><div class="store-name">' + esc(b.t) + '</div></div>' +
+        '<p class="ship">' + esc(b.b) + '</p>' +
+        '<div class="store-foot"><a class="go" href="' + esc(b.src) + '" target="_blank" rel="noopener">المصدر</a></div></article>';
+    }).join('');
+    document.getElementById('rareList').innerHTML = RARE.map(function (r) {
+      return '<article class="store"><div class="store-top"><div class="store-name">' + esc(r.t) + '</div></div><p class="ship">' + esc(r.b) + '</p></article>';
+    }).join('');
+    document.getElementById('whyList').innerHTML = '<ul class="ul">' + WHY_PRICES_DIFFER.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>';
+    document.getElementById('srcList').innerHTML = SOURCES.map(function (s) {
+      return '<li><a href="' + esc(s.u) + '" target="_blank" rel="noopener">' + esc(s.t) + '</a> — ' + esc(s.d) + '</li>';
+    }).join('');
+    document.getElementById('changelog').innerHTML = CHANGELOG.map(function (c) {
+      return '<li><b>' + esc(c.d) + '</b> — ' + esc(c.t) + '</li>';
+    }).join('');
+  }
+
+  /* ---------- العمولة والإعلان ---------- */
+  function renderTerms() {
+    var h = '<table class="tbl"><thead><tr><th>نوع الصفقة</th><th>نسبة الموقع</th><th>على صفقة ٥٬٠٠٠ ج</th></tr></thead><tbody>';
+    Object.keys(LAWN.rates).forEach(function (k) {
+      var r = LAWN.rates[k];
+      h += '<tr><td>' + r.ar + '</td><td><b>' + ar(r.pct) + '٪</b></td><td>' + n(Math.round(5000 * r.pct) / 100) + ' ج</td></tr>';
+    });
+    h += '</tbody></table>';
+    document.getElementById('rateCard').innerHTML = h;
+
+    document.getElementById('payBox').innerHTML =
+      '<p class="ship"><b>' + esc(LAWN.wallet.label) + ':</b> <span class="mono" dir="ltr">' + esc(LAWN.wallet.number) + '</span> — باسم ' + esc(LAWN.wallet.holder) + '</p>' +
+      '<p class="ship"><b>' + esc(LAWN.instapay.label) + ':</b> ' + esc(LAWN.instapay.note) + '</p>';
+
+    document.getElementById('adsList').innerHTML = LAWN.ads.map(function (a) {
+      return '<article class="store"><div class="store-top"><div class="store-name">باقة ' + esc(a.name) + '</div>' +
+        '<div class="badges"><span class="badge intl">' + ar(a.days) + ' يوم</span></div></div>' +
+        '<p class="price"><b>' + n(a.price) + ' جنيه</b></p>' +
+        '<ul class="ul">' + a.what.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' +
+        '<div class="store-foot"><a class="go" href="' + esc('https://wa.me/' + LAWN.contact.whatsapp + '?text=' + encodeURIComponent('عايز أعلن في كنز الملابس — باقة ' + a.name + ' (' + a.days + ' يوم / ' + a.price + ' جنيه)')) + '" target="_blank" rel="noopener">اطلب الباقة</a></div></article>';
+    }).join('');
+
+    document.getElementById('adTerms').innerHTML = '<ol class="ul">' + LAWN.adTerms.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>';
+    document.getElementById('commissionTerms').innerHTML = '<ol class="ul">' + LAWN.commissionTerms.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>';
+    document.getElementById('complaintPolicy').innerHTML =
+      '<ul class="ul">' +
+      '<li>كل شكوى مؤكدة بتنزل نسبة الموقع <b>' + ar(LAWN.complaints.ratePenaltyPct) + ' نقطة مئوية</b>، والحد الأدنى ' + ar(LAWN.complaints.minRatePct) + '٪.</li>' +
+      '<li>كل شكوى مؤكدة بتنزل التقييم <b>' + ar(LAWN.complaints.confirmedPenalty) + ' نجمة</b>، والشكوى اللي لسه بتتراجع ' + ar(LAWN.complaints.openPenalty) + ' نجمة مؤقتًا.</li>' +
+      '<li>' + ar(LAWN.complaints.suspendAfter) + ' شكاوى مؤكدة = وقف إعلان المتجر لحد المراجعة.</li>' +
+      '<li>الشكوى بترتبط برقم صفقة مكتملة، ومفيش شكوى بدون رقم صفقة.</li>' +
+      '<li>سجل الشكاوى والتقييمات مفتوح للعرض في قسم «التقييم»: كل صف بتاريخه ورقم صفقته.</li>' +
+      '<li>' + esc(LAWN.ratingNote) + '</li>' +
+      '</ul>' +
+      '<p class="mk-src">سجل الشكاوى الحالي: ' + n(REPUTATION.complaints.length) + ' شكوى، والتقييمات: ' + n(REPUTATION.ratings.length) + '. مفيش أي صف مكتوب من الموقع.</p>';
+  }
+
+  function calcCommission() {
+    var amt = Number((document.getElementById('calcAmt') || {}).value);
+    var kind = (document.getElementById('calcKind') || {}).value || 'retail';
+    var out = document.getElementById('calcOut');
+    if (!out) return;
+    if (!isFinite(amt) || amt <= 0) { out.textContent = ''; return; }
+    var pct = LAWN.rates[kind].pct;
+    out.innerHTML = 'نسبة الموقع: <b>' + ar(pct) + '٪</b> = <b>' + n(Math.round(amt * pct) / 100, 2) + ' جنيه</b>' +
+      '<br><span class="mk-src">بتتحول على ' + esc(LAWN.wallet.label) + ' بعد تأكيد الصفقة من الطرفين. الباقي للبايع: ' +
+      n(Math.round(amt * (100 - pct)) / 100, 2) + ' جنيه.</span>';
+  }
+
+  /* ---------- التقييم ---------- */
+  function renderProtection() {
+    var host = document.getElementById('protList');
+    if (!host) return;
+    host.innerHTML = (typeof PROTECTION !== 'undefined' ? PROTECTION : []).map(function (p) {
+      return '<article class="store"><div class="store-top"><div class="store-name">' + esc(p.t) + '</div></div>' +
+        '<p class="ship">' + esc(p.b) + '</p></article>';
+    }).join('');
+  }
+
+  function renderLocalMarkets() {
+    var host = document.getElementById('localMarkets');
+    if (!host || typeof LOCAL_MARKETS === 'undefined') return;
+    host.innerHTML = LOCAL_MARKETS.map(function (m) {
+      return '<article class="store"><div class="store-top"><div class="store-name">' + esc(m.name) + '</div>' +
+        '<div class="badges"><span class="badge">' + esc(m.city) + '</span></div></div>' +
+        '<p class="ship">' + esc(m.what) + '</p></article>';
+    }).join('');
+  }
+
+  function renderReputation() {
+    var stores = RETAIL.map(function (s) { return { id: s.id, name: s.name }; })
+      .concat(B2B_LIST.map(function (b) { return { id: b.id, name: b.name }; }));
+    var rows = stores.map(function (s) {
+      var rep = repOf(s.id);
+      return { s: s, rep: rep, rate: rateOf({ id: s.id, kind: 'retail' }) };
+    }).sort(function (a, b) { return (b.rep.confirmed + b.rep.ratings) - (a.rep.confirmed + a.rep.ratings); });
+
+    var totalC = REPUTATION.complaints.length, totalR = REPUTATION.ratings.length;
+    document.getElementById('repSummary').innerHTML =
+      '<p class="ship">إجمالي الشكاوى المسجلة: <b>' + n(totalC) + '</b> — إجمالي التقييمات الحقيقية: <b>' + n(totalR) + '</b>.</p>' +
+      (totalC === 0 && totalR === 0
+        ? '<p class="note-ok">لسه مفيش تقييمات من عملاء ولسه مفيش شكاوى مسجلة. ده مش «تقييم ٥ نجوم» — ده ببساطة إن مفيش بيانات من عملاء. رأي الموقع اللي في كل متجر مكتوب ومُوقّع إنه رأي الموقع، ومش بيتحسب هنا. أول ما صفقة تخلص ويقيّمها صاحبها، بتتسجل هنا بتاريخها ورقم صفقتها.</p>'
+        : '') +
+      '<div class="deal-acts">' +
+        '<a class="chip" href="' + esc('https://wa.me/' + LAWN.contact.whatsapp + '?text=' + encodeURIComponent('شكوى على متجر — اسم المتجر: \nرقم الصفقة: \nنوع المشكلة: \nالتفاصيل: ')) + '" target="_blank" rel="noopener">قدّم شكوى</a>' +
+        '<a class="chip" href="' + esc('https://wa.me/' + LAWN.contact.whatsapp + '?text=' + encodeURIComponent('تقييم صفقة مكتملة — اسم المتجر: \nرقم الصفقة: \nعدد النجوم من ٥: \nملاحظة: ')) + '" target="_blank" rel="noopener">قيّم صفقة مكتملة</a>' +
+      '</div>';
+
+    if (totalC === 0 && totalR === 0) { document.getElementById('repTable').innerHTML = ''; return; }
+    document.getElementById('repTable').innerHTML =
+      '<table class="tbl"><thead><tr><th>المتجر</th><th>التقييم</th><th>شكاوى مؤكدة</th><th>نسبة الموقع</th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        return '<tr><td>' + esc(r.s.name) + '</td>' +
+          '<td>' + (r.rep.rated ? ar(r.rep.rating.toFixed(2)) : 'لسه مفيش') + '</td>' +
+          '<td>' + ar(r.rep.confirmed) + (r.rep.open ? ' (+' + ar(r.rep.open) + ' بتتراجع)' : '') + '</td>' +
+          '<td>' + ar(r.rate.pct) + '٪</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+
+  /* ---------- التابات ---------- */
+  var TABS = ['retail', 'b2b', 'companies', 'market', 'deals', 'terms'];
+  function show(tab) {
+    TABS.forEach(function (t) {
+      var el = document.getElementById('sec-' + t);
+      if (el) el.hidden = (t !== tab);
+    });
+    document.querySelectorAll('#tabbar .chip').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-tab') === tab));
+    });
+    if (tab === 'market') MARKET.repaint();
+    if (location.hash !== '#' + tab) history.replaceState(null, '', '#' + tab);
+  }
+
+  function bindTabs() {
+    document.getElementById('tabbar').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-tab]');
+      if (b) { show(b.getAttribute('data-tab')); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    });
+    document.getElementById('retailFilters').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-k]');
+      if (!b) return;
+      f[b.getAttribute('data-k')] = b.getAttribute('data-v');
+      renderRetail();
+    });
+    document.getElementById('search').addEventListener('input', function (e) {
+      f.q = e.target.value.trim();
+      renderRetail();
+      renderB2B(['wholesale', 'factory'], 'b2bList', 'b2bCount');
+      renderB2B(['brand', 'logistics'], 'companiesList', 'companiesCount');
+    });
+    document.addEventListener('input', function (e) {
+      if (e.target && (e.target.id === 'calcAmt' || e.target.id === 'calcKind')) calcCommission();
+    });
+    document.addEventListener('change', function (e) {
+      if (e.target && e.target.id === 'calcKind') calcCommission();
+    });
+  }
+
+  function start() {
+    renderRetail();
+    renderB2B(['wholesale', 'factory'], 'b2bList', 'b2bCount');
+    renderB2B(['brand', 'logistics'], 'companiesList', 'companiesCount');
+    renderMarket();
+    renderTerms();
+    renderReputation();
+    DEALS.start(document.getElementById('dealsApp'));
+    CUSTOMERS.start(document.getElementById('customersApp'));
+    renderProtection();
+    renderLocalMarkets();
+    MARKET.start();
+    bindTabs();
+
+    fetch('health.json', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { HEALTH = j; renderRetail(); renderB2B(['wholesale', 'factory'], 'b2bList', 'b2bCount'); renderB2B(['brand', 'logistics'], 'companiesList', 'companiesCount'); })
+      .catch(function () { HEALTH = null; });
+
+    var initial = (location.hash || '').replace('#', '');
+    show(TABS.indexOf(initial) !== -1 ? initial : 'retail');
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();

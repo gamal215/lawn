@@ -1,0 +1,261 @@
+{
+ "checkedAt": "2026-12-14T13:31:31.788Z",
+ "links": {
+  "1688": {
+   "ok": true,
+   "code": 200,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "amazon_eg": {
+   "ok": true,
+   "code": 200,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "noon_eg": {
+   "ok": false,
+   "code": 0,
+   "error": "This operation was aborted",
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "farfetch_eg": {
+   "ok": true,
+   "code": 403,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "zara_eg": {
+   "ok": true,
+   "code": 403,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "jumia_eg": {
+   "ok": true,
+   "code": 403,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "theoutnet": {
+   "ok": true,
+   "code": 200,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "asos": {
+   "ok": false,
+   "code": 0,
+   "error": "This operation was aborted",
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "uniqlo": {
+   "ok": false,
+   "code": 0,
+   "error": "This operation was aborted",
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "ssense": {
+   "ok": true,
+   "code": 403,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "yoox": {
+   "ok": true,
+   "code": 403,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "nordstrom_rack": {
+   "ok": true,
+   "code": 200,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "aivi": {
+   "ok": true,
+   "code": 200,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "ounass": {
+   "ok": false,
+   "code": 0,
+   "error": "fetch failed",
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "vinted": {
+   "ok": true,
+   "code": 200,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "grailed": {
+   "ok": true,
+   "code": 403,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "depop": {
+   "ok": true,
+   "code": 403,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "ebay": {
+   "ok": true,
+   "code": 403,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "hm_eg": {
+   "ok": true,
+   "code": 403,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "massimodutti_eg": {
+   "ok": true,
+   "code": 403,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "namshi_eg": {
+   "ok": false,
+   "code": 0,
+   "error": "This operation was aborted",
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "decathlon_eg": {
+   "ok": true,
+   "code": 200,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "shein_eg": {
+   "ok": true,
+   "code": 200,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "lcwaikiki_eg": {
+   "ok": true,
+   "code": 403,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "alibaba": {
+   "ok": true,
+   "code": 200,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "madeinchina": {
+   "ok": true,
+   "code": 200,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "globalsources": {
+   "ok": true,
+   "code": 429,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "dhgate": {
+   "ok": true,
+   "code": 403,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "faire": {
+   "ok": true,
+   "code": 403,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "ankorstore": {
+   "ok": true,
+   "code": 200,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "creoate": {
+   "ok": true,
+   "code": 200,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "brandsdistribution": {
+   "ok": true,
+   "code": 200,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "joor": {
+   "ok": true,
+   "code": 200,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "fashiongo": {
+   "ok": true,
+   "code": 200,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "aecegy": {
+   "ok": true,
+   "code": 200,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "sewport": {
+   "ok": true,
+   "code": 200,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "makersrow": {
+   "ok": true,
+   "code": 200,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "bgmea": {
+   "ok": true,
+   "code": 200,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "ihkib": {
+   "ok": true,
+   "code": 200,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "aepcindia": {
+   "ok": true,
+   "code": 200,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "cantonfair": {
+   "ok": true,
+   "code": 200,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "europages": {
+   "ok": true,
+   "code": 200,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "fibre2fashion": {
+   "ok": true,
+   "code": 200,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "printful": {
+   "ok": true,
+   "code": 200,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "printify": {
+   "ok": true,
+   "code": 200,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "gelato": {
+   "ok": true,
+   "code": 403,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "apliiq": {
+   "ok": true,
+   "code": 429,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "lynks": {
+   "ok": true,
+   "code": 200,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "shipito": {
+   "ok": true,
+   "code": 200,
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  },
+  "myus": {
+   "ok": false,
+   "code": 0,
+   "error": "This operation was aborted",
+   "checkedAt": "2026-12-14T13:31:31.788Z"
+  }
+ }
+}

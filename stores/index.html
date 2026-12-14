@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>المتاجر | لون</title>
-<meta name="description" content="متاجر هدوم موثوقة: إيه اللي بتشتريه منها، وإمتى أسعارها أقل، وإيه اللي مش مستاهل. وكلها بتوصل مصر أو بتشحن لها.">
+<title>كنز الملابس | لون</title>
+<meta name="description" content="كنز الملابس للتاجر والعميل: متاجر تجزئة وجملة ومصانع وشركات تقدر تتواصل معاها، نسبة الموقع على كل صفقة، سجل صفقات بنقطة لقاء، تقييم مربوط بالصفقة، ومتابعة الدولار والمؤشر.">
 <link rel="canonical" href="https://gamal215.github.io/lawn/stores/">
 <meta name="theme-color" content="#F6F1E7">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231F2A44'/%3E%3Ccircle cx='24' cy='24' r='9' fill='%23C4646A'/%3E%3Ccircle cx='42' cy='30' r='9' fill='%232F8C86'/%3E%3Ccircle cx='30' cy='43' r='9' fill='%23EFE3CE'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../style.css?v=32">
+<link rel="stylesheet" href="../style.css?v=33">
 <style>
 .store{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:12px 13px;margin-bottom:10px;box-shadow:var(--shadow)}
 .store-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
@@ -16,50 +16,207 @@
 .badge{font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 9px;border:1px solid var(--line);color:var(--sage);background:#F2F5EF}
 .badge.intl{color:#7A5A2E;background:#FAF3E6;border-color:#EADFC8}
 .badge.second{color:#6B5560;background:#F7EFF2;border-color:#EBD9E1}
-.store p{margin:0 0 4px;font-size:13px;color:#3F3830;line-height:1.55}
-.store p b{font-weight:700;color:var(--ink)}
-.store a.go{display:inline-block;margin-top:6px;font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:6px 13px;background:#FBF7EE;font-weight:600}
-.fine2{font-size:11.5px;color:#8C8272;margin:0 0 14px}
-.badges{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .badge.ok{color:#2C5E3A;background:#EDF5EC;border-color:#CFE3CD}
 .badge.maybe{color:#7A5A2E;background:#FAF3E6;border-color:#EADFC8}
 .badge.no{color:#7A3A3A;background:#F9EFEF;border-color:#EBD5D5}
+.store p{margin:0 0 4px;font-size:13px;color:#3F3830;line-height:1.6}
+.store p b{font-weight:700;color:var(--ink)}
+.store a.go,.store .go{display:inline-block;margin-top:6px;font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:6px 13px;background:#FBF7EE;font-weight:600}
+.store details{margin:4px 0 6px}
+.store summary{font-size:12.5px;font-weight:700;cursor:pointer;color:var(--sage)}
+.store-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.store-foot .dom{font-size:11.5px;color:#8C8272;direction:ltr}
+.price{margin:0 0 4px !important;font-size:14px !important}
+.price b{color:var(--ink);font-weight:800}
+.usd{color:#8C8272;font-size:12.5px}
+.cats{margin:0 0 6px !important;font-size:12px !important;color:#8C8272}
+.ship{margin:0 0 3px !important;font-size:12.8px !important}
+.rate{margin:6px 0 2px !important;font-size:13px !important;background:#F2F5EF;border:1px solid #DCE6D8;border-radius:10px;padding:5px 9px}
+.hb{font-size:11px;color:#8C8272}
+.hb.ok{color:#2C5E3A}.hb.no{color:#7A3A3A}
+.fine2{font-size:11.5px;color:#8C8272;margin:0 0 14px}
 .fgroup{display:flex;gap:7px;align-items:center;overflow-x:auto;padding:0 0 8px;scrollbar-width:none}
 .fgroup::-webkit-scrollbar{display:none}
 .flabel{flex:0 0 auto;font-size:11.5px;font-weight:700;color:#8C8272;min-width:62px}
 .fgroup .chip{font-size:12.5px;padding:6px 11px}
 .toolbar{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:2px 0 10px;flex-wrap:wrap}
 .count{font-size:12.5px;font-weight:700;color:var(--ink)}
-.updated{font-size:11.5px;color:#8C8272}
-.price{margin:0 0 4px !important;font-size:14px !important;color:#3F3830}
-.price b{color:var(--ink);font-weight:800}
-.cats{margin:0 0 6px !important;font-size:12px !important;color:#8C8272}
-.ship{margin:0 0 2px !important;font-size:12.5px !important;color:#3F3830}
-.store details{margin:0 0 6px}
-.usd{color:#8C8272;font-size:12.5px}
-.store summary{font-size:12.5px;font-weight:700;cursor:pointer;color:var(--sage)}
-.store-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.store-foot .dom{font-size:11.5px;color:#8C8272;direction:ltr}
-.store-foot a.go{margin-top:0}
 .none{font-size:13px;color:#8C8272}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700}
+
+/* السوق */
+.mk{border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow);padding:11px 13px;margin:6px 0 14px}
+.mk-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.mk-cell{background:#FBF7EE;border:1px solid var(--line);border-radius:12px;padding:7px 10px;display:flex;flex-direction:column}
+.mk-lbl{font-size:11px;color:#8C8272;font-weight:700}
+.mk-cell b{font-size:19px;letter-spacing:-.4px}
+.mk-row{display:flex;justify-content:space-between;font-size:13.5px;padding:2px 0}
+.mk-k{color:#3F3830}.mk-v{font-weight:800}
+.mk-src{font-size:11px;color:#8C8272;margin:4px 0 0;line-height:1.5}
+.mk-bad{font-size:12.5px;color:#7A3A3A;background:#F9EFEF;border:1px solid #EBD5D5;border-radius:10px;padding:7px 10px;margin:6px 0}
+.up{color:#2C5E3A;font-weight:800}.down{color:#7A3A3A;font-weight:800}
+.calc{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.calc-l{display:block;font-size:12.5px;color:#3F3830;font-weight:700}
+.calc-l input{display:block;width:100%;margin-top:5px;height:42px;border:1px solid var(--line);border-radius:12px;background:#FBF7EE;padding:0 12px;font-size:15px;color:var(--ink)}
+.calc-out{font-size:13.5px;margin-top:8px}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0 10px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right}
+.tbl th{background:#F2F5EF;font-size:11.5px;color:#3F3830}
+.tbl tr:last-child td{border-bottom:0}
+.ul{margin:6px 0 12px;padding-inline-start:18px;font-size:13px;color:#3F3830;line-height:1.7}
+.ul li{margin-bottom:5px}
+.note-ok{font-size:12.5px;background:#EDF5EC;border:1px solid #CFE3CD;border-radius:12px;padding:9px 11px;margin:8px 0}
+
+/* الصفقات */
+.deal-body{border-top:1px dashed var(--line);margin-top:8px;padding-top:8px}
+.deal-acts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.deal-acts .chip{font-size:12px;padding:6px 10px;background:#FBF7EE;border:1px solid var(--line);border-radius:999px}
+.deal-acts .chip[aria-pressed="true"]{background:var(--ink);color:#FBF7EE;border-color:var(--ink)}
+.deal-acts .chip.danger{color:#7A3A3A;border-color:#EBD5D5;background:#F9EFEF}
+.gps{border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:#FBF7EE;margin:8px 0}
+.gps-t{font-size:12.5px;margin:0 0 4px}
+.fld{display:block;font-size:12.5px;font-weight:700;color:#3F3830;margin:8px 0}
+.fld input,.fld select,.fld textarea{display:block;width:100%;margin-top:5px;border:1px solid var(--line);border-radius:12px;background:#FBF7EE;padding:9px 11px;font-size:14px;color:var(--ink);font-family:inherit}
+#tabbar{display:flex;gap:6px;overflow-x:auto;padding:10px 0 8px;position:sticky;top:56px;background:var(--bg);z-index:15;box-shadow:0 6px 12px -8px rgba(28,25,22,.18);scrollbar-width:none}
+#tabbar::-webkit-scrollbar{display:none}
+#tabbar .chip{font-weight:700;padding:7px 11px;font-size:12.5px}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap top-in">
   <a class="brand" href="../">لون<span class="dot"></span></a>
-  <nav class="jump"><a href="../#pieces">القطع</a><a href="../#outfits">الأطقم</a><a href=".">المتاجر</a></nav>
+  <nav class="jump"><a href="../#pieces">القطع</a><a href="../#outfits">الأطقم</a><a href=".">كنز الملابس</a></nav>
 </div></header>
+
 <main class="wrap">
-  <section class="hero"><h1 style="font-size:34px">المتاجر</h1>
-    <p class="lead">متاجر عالمية حقيقية: مدى سعري تقريبي بالجنيه والدولار، وهل المتجر بيشحن لمصر، ولينك المتجر الرسمي. فلتر بالفئة والميزانية والشحن.</p>
+  <section class="hero" style="padding-bottom:0">
+    <h1 style="font-size:32px">كنز الملابس</h1>
+    <p class="lead">متاجر تجزئة وجملة ومصانع وشركات تقدر تتكلم معاها، ونسبة الموقع على كل صفقة، وسجل صفقات بتوقيت وشروط ونقطة لقاء. للتاجر وللعميل.</p>
+    <div class="searchbox">
+      <input id="search" type="search" inputmode="search" autocomplete="off" placeholder="دوّر: مصنع، جملة، ماركة، شحن…" aria-label="بحث">
+    </div>
   </section>
-  <div id="filters"></div>
-  <div class="toolbar"><span class="count" id="count"></span><span class="updated">آخر تحديث للأسعار: <span id="updated">—</span></span></div>
-  <div id="list"></div>
-  <p class="fine2">الأسعار نص تقريبي (مدى سعري معتاد، مش سعر مضمون) وبتتغير بالعروض وسعر الدولار — راجع السعر على المتجر قبل الدفع. مفيش أي API مدفوع ولا لينك عمولة في الصفحة. الشحن والإرجاع بتتأكد من صفحة المتجر.</p>
+
+  <div id="marketStrip"></div>
+
+  <nav id="tabbar" aria-label="أقسام الكنز">
+    <button class="chip" data-tab="retail" aria-pressed="true">المتاجر</button>
+    <button class="chip" data-tab="b2b" aria-pressed="false">الجملة والمصانع</button>
+    <button class="chip" data-tab="companies" aria-pressed="false">الشركات والشحن</button>
+    <button class="chip" data-tab="market" aria-pressed="false">السوق والدولار</button>
+    <button class="chip" data-tab="deals" aria-pressed="false">الصفقات</button>
+    <button class="chip" data-tab="terms" aria-pressed="false">العمولة والإعلان</button>
+  </nav>
+
+  <!-- المتاجر -->
+  <section id="sec-retail">
+    <div id="retailFilters"></div>
+    <div class="toolbar"><span class="count" id="retailCount"></span><span class="fine2" style="margin:0">آخر مراجعة للأسعار: ١٤ ديسمبر ٢٠٢٦</span></div>
+    <div id="retailList"></div>
+    <p class="fine2">مدى السعر تقريبي (مش سعر مضمون) وبيتغير بالعروض وسعر الدولار. النسبة اللي في كل صف هي نسبة الموقع على صفقة مقفولة من المتجر ده، ومفيش نسبة على زيارة ولا ضغط.</p>
+  </section>
+
+  <!-- الجملة والمصانع -->
+  <section id="sec-b2b" hidden>
+    <p class="sec-lead">ده الجزء اللي بيتكلم مع التاجر: أسواق جملة عالمية، ودلائل مصانع بأسماء وبيانات تواصل، ومصانع مصرية بتصدير. كل لينك اتفتح واتأكد.</p>
+    <div class="toolbar"><span class="count" id="b2bCount"></span></div>
+    <div id="b2bList"></div>
+    <h2 style="font-size:17px;margin:18px 0 6px">جملة في مصر</h2>
+    <div id="localMarkets"></div>
+  </section>
+
+  <!-- الشركات والشحن -->
+  <section id="sec-companies" hidden>
+    <p class="sec-lead">لو عايز تبيع بعلامتك من غير رأس مال أو مخزن: طباعة عند الطلب، وتصنيع، وشحن ووسيط شراء لمصر.</p>
+    <div class="toolbar"><span class="count" id="companiesCount"></span></div>
+    <div id="companiesList"></div>
+  </section>
+
+  <!-- السوق -->
+  <section id="sec-market" hidden>
+    <h2 style="font-size:18px;margin:6px 0 4px">السوق دلوقتي</h2>
+    <div class="mk"><div class="mk-body" id="marketFull"></div></div>
+    <p class="fine2">الأرقام من المصادر اللي تحت، ووقت القراءة معروض معاها. لو المصدر مش راد، الصفحة بتقول إن البيانات مش متاحة بدل ما تعرض رقم قديم.</p>
+
+    <h2 style="font-size:18px;margin:16px 0 4px">ليه نفس القطعة بسعرين</h2>
+    <div id="whyList"></div>
+    <h2 style="font-size:18px;margin:16px 0 4px">اختلاف الأسعار بين المتاجر</h2>
+    <div id="priceGaps"></div>
+
+    <h2 style="font-size:18px;margin:16px 0 4px">ممنوع في مصر أو في دول تانية</h2>
+    <div id="bannedList"></div>
+
+    <h2 style="font-size:18px;margin:16px 0 4px">منتجات نادرة</h2>
+    <div id="rareList"></div>
+
+    <h2 style="font-size:18px;margin:16px 0 4px">المصادر</h2>
+    <ul class="ul" id="srcList"></ul>
+  </section>
+
+  <!-- الصفقات -->
+  <section id="sec-deals" hidden>
+    <p class="sec-lead">كل صفقة بتتسجل على جهازك بالنص الكامل: التاريخ، الطرفين، الشروط، الحالة، والتأكيدات. وبتنبعت نسخة للطرف التاني على الواتساب فتبقى نفس الصفقة مع الاتنين.</p>
+    <div id="dealsApp"></div>
+    <h2 style="font-size:17px;margin:18px 0 6px">دفتر العملاء</h2>
+    <div id="customersApp"></div>
+    <div class="note-ok">السجل محفوظ على جهازك انت (مفيش سيرفر ولا حساب). مسح بيانات المتصفح بيمسح السجل، فابعت نسخة واتساب للطرف التاني بعد كل صفقة. نقطة اللقاء اختيارية وبتتسجل بموافقتك بس.</div>
+    <p class="fine2">بيانات التحصيل (InstaPay / المحفظة) مش موجودة في الصفحة. بتتبعت للطرف التاني على الواتساب بعد ما الطرفين يأكدوا الصفقة.</p>
+  </section>
+
+  <!-- العمولة والإعلان -->
+  <section id="sec-terms" hidden>
+    <h2 style="font-size:18px;margin:6px 0 4px">نسبة الموقع على كل صفقة</h2>
+    <div id="rateCard"></div>
+    <div id="payBox"></div>
+
+    <h2 style="font-size:18px;margin:16px 0 4px">حاسبة النسبة</h2>
+    <div class="calc">
+      <label class="calc-l">قيمة الصفقة بالجنيه<input id="calcAmt" type="number" min="0" step="50" placeholder="5000"></label>
+      <label class="calc-l" style="margin-top:8px">نوع الصفقة
+        <select id="calcKind" style="display:block;width:100%;margin-top:5px;height:42px;border:1px solid var(--line);border-radius:12px;background:#FBF7EE;padding:0 10px;font-size:14px">
+          <option value="retail">متجر تجزئة</option>
+          <option value="wholesale">سوق جملة</option>
+          <option value="factory">مصنع أو مورد تصنيع</option>
+          <option value="brand">تصنيع بعلامتك</option>
+          <option value="logistics">شحن ووسيط شراء</option>
+        </select>
+      </label>
+      <div class="calc-out" id="calcOut"></div>
+    </div>
+
+    <h2 style="font-size:18px;margin:16px 0 4px">شروط النسبة</h2>
+    <div id="commissionTerms"></div>
+
+    <h2 style="font-size:18px;margin:16px 0 4px">الإعلان المدفوع</h2>
+    <p class="sec-lead">أي شركة أو محل عايز يعلن عن منتجه بيدفع، والإعلان بيظهر بشارة «معلن».</p>
+    <div id="adsList"></div>
+    <h2 style="font-size:16px;margin:14px 0 4px">شروط الإعلان</h2>
+    <div id="adTerms"></div>
+
+    <h2 style="font-size:18px;margin:16px 0 4px">تقييمنا وتقييمات العملاء والشكاوى</h2>
+    <div id="repSummary"></div>
+    <div id="repTable"></div>
+    <h2 style="font-size:16px;margin:14px 0 4px">قواعد التقييم</h2>
+    <div id="complaintPolicy"></div>
+
+    <h2 style="font-size:18px;margin:16px 0 4px">حماية المستخدم — مصر والخارج</h2>
+    <div id="protList"></div>
+
+    <h2 style="font-size:18px;margin:16px 0 4px">سجل التطوير</h2>
+    <ul class="ul" id="changelog"></ul>
+  </section>
 </main>
-<footer class="wrap foot"><p>© جمال أيمن</p></footer>
-<script src="../stores.js?v=32"></script>
-<script src="../stores-global.js?v=32"></script>
-<script src="stores-app.js?v=32"></script>
+
+<footer class="wrap foot"><p>© جمال أيمن</p><p class="fine">كل رقم في الصفحة دي من ملف إعدادات واحد أو من مصدر معروض مع وقت قراءته. مفيش تقييم ولا رأي مكتوب من الموقع.</p></footer>
+
+<script src="../stores.js?v=33"></script>
+<script src="../stores-global.js?v=33"></script>
+<script src="config.js?v=33"></script>
+<script src="content.js?v=33"></script>
+<script src="data-b2b.js?v=33"></script>
+<script src="reputation.js?v=33"></script>
+<script src="market.js?v=33"></script>
+<script src="customers.js?v=33"></script>
+<script src="deals.js?v=33"></script>
+<script src="app.js?v=33"></script>
 </body></html>
