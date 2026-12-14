@@ -330,7 +330,13 @@
     var host = document.getElementById('checkoutBox');
     if (!host || typeof CHECKOUT === 'undefined') return;
     host.innerHTML = '<div class="mk-bad" style="font-size:13px"><b>الدفع على الموقع مش مفعّل.</b> ' + esc(CHECKOUT.reason) + '</div>' +
-      '<p class="mk-src">مفيش أي بيانات كارت بتتطلب على الصفحة دي، ومفيش تحصيل بيتم من هنا.</p>';
+      '<p class="mk-src">مفيش أي بيانات كارت بتتطلب على الصفحة دي، ومفيش تحصيل بيتم من هنا.</p>' +
+      '<table class="tbl"><thead><tr><th>طريقة الدفع</th><th>الحالة</th></tr></thead><tbody>' +
+      (LAWN.payMethods || []).map(function (m) {
+        return '<tr><td>' + esc(m.n) + '</td><td>' + (m.on ? '<b>مفعّلة</b>' : esc(m.st)) + '</td></tr>';
+      }).join('') + '</tbody></table>' +
+      '<p class="ship"><b>' + esc(LAWN.instapay.label) + ':</b> ' + esc(LAWN.instapay.note) + '</p>' +
+      '<ol class="ul">' + (LAWN.instapay.steps || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>';
 
     document.getElementById('providersList').innerHTML = PROVIDERS.map(function (p) {
       return '<article class="store"><div class="store-top"><div class="store-name">' + esc(p.n) + '</div>' +
@@ -446,6 +452,20 @@
       '</div>';
 
     if (totalC === 0 && totalR === 0) { document.getElementById('repTable').innerHTML = ''; return; }
+    var ft = document.getElementById('firstTraders');
+    if (ft) {
+      var merchants = REPUTATION.ratings.filter(function (r) { return r.by === 'merchant'; });
+      ft.innerHTML = merchants.length
+        ? merchants.map(function (r) {
+            var st = RETAIL.concat(B2B_LIST).filter(function (x) { return x.id === r.store; })[0];
+            return '<article class="store"><div class="store-top"><div class="store-name">' + esc(st ? st.name : r.store) + '</div>' +
+              '<div class="badges"><span class="badge ok">تاجر متحقق</span></div></div>' +
+              '<p class="ship">' + ar(r.stars) + ' من ٥ — صفقة ' + esc(r.deal || '') + ' في ' + esc(r.date || '') + '</p>' +
+              (r.comment ? '<p class="ship">' + esc(r.comment) + '</p>' : '') + '</article>';
+          }).join('')
+        : '<p class="note-ok">لسه مفيش تاجر سجّل هنا. المكان ده بيتفتح لأول تاجر بعد صفقة حقيقية مكتملة — مش هيتكتب فيه اسم ولا رأي من عندنا.</p>' +
+          '<div class="deal-acts"><button class="chip" data-copy="تقييم تاجر بعد صفقة مكتملة — اسم المتجر: / رقم الصفقة: / عدد النجوم من ٥: / ملاحظة: ">انسخ نموذج تقييم التاجر</button></div>';
+    }
     document.getElementById('repTable').innerHTML =
       '<table class="tbl"><thead><tr><th>المتجر</th><th>التقييم</th><th>شكاوى مؤكدة</th><th>نسبة الموقع</th></tr></thead><tbody>' +
       rows.map(function (r) {
