@@ -7,7 +7,7 @@ var IMGV = '?v=31';
     kids:  {pieces:K_PIECES, outfits:K_OUTFITS, styles:K_STYLES, types:K_TYPES}
   };
   var NAMES = {men:'رجالي', women:'نسائي', kids:'أطفالي'};
-  var state = {aud:'men', q:'', type:'all', style:'', color:''};
+  var state = {aud:'men', q:'', type:'all', style:'', color:'', look:{ids:[],sel:0,base:'',custom:false}};
   var A = SETS.men, byId = {}, TYPE = {};
 
   function el(id){ return document.getElementById(id); }
@@ -22,7 +22,7 @@ var IMGV = '?v=31';
     A.types.forEach(function(t){ TYPE[t.id]=t.ar; });
     state.type='all'; state.style=''; state.q=''; state.color='';
     el('q').value=''; el('clearQ').classList.remove('on');
-    renderAud(); renderTypeChips(); renderStyleChips(); renderPieces(); renderOutfits(); renderStyles(); renderColorChips(); renderMatch();
+    renderAud(); renderTypeChips(); renderStyleChips(); renderPieces(); renderOutfits(); renderStyles(); renderColorChips(); renderMatch(); renderLook();
     el('piecesEmpty').hidden = true;
   }
 
@@ -87,6 +87,92 @@ var IMGV = '?v=31';
     }).join('');
     el('piecesEmpty').hidden = list.length>0;
   }
+
+  /* ------------------------------------------------ الطقم كامل --- */
+  /* قطعة واحدة مختارة في كل مرة، والزرار الوحيد الملوّن في الصفحة هو زرار البدل. */
+  function arNum(n){ return String(n).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'.charAt(+d); }); }
+  function pickBaseLook(){
+    var first = A.outfits.filter(function(o){ return !state.style || o.styles.indexOf(state.style)>=0; })[0] || A.outfits[0];
+    return first;
+  }
+  function ensureLook(){
+    var L = state.look;
+    if (L.ids.length && L.ids.every(function(id){ return byId[id]; })) return L;
+    var o = pickBaseLook();
+    L.ids = o.pieces.slice(0, 4).filter(function(id){ return byId[id]; });
+    L.base = o.ar; L.sel = 0; L.custom = false;
+    return L;
+  }
+  function compatScore(cand, others){
+    var s = 0;
+    others.forEach(function(o){ s += scoreFor(o.hex, cand.hex); });
+    return others.length ? s / others.length : 0;
+  }
+  function swapOptions(){
+    var L = ensureLook();
+    var cur = byId[L.ids[L.sel]];
+    if (!cur) return [];
+    var others = L.ids.filter(function(id,i){ return i !== L.sel; }).map(function(id){ return byId[id]; }).filter(Boolean);
+    return A.pieces.filter(function(p){
+      return p.type === cur.type && L.ids.indexOf(p.id) < 0;
+    }).map(function(p){ return {p:p, s:compatScore(p, others)}; })
+      .sort(function(a,b){ return b.s - a.s; })
+      .map(function(x){ return x.p; });
+  }
+  function renderLook(){
+    var box = el('lookCard');
+    if (!box) return;
+    var L = ensureLook();
+    var ps = L.ids.map(function(id){ return byId[id]; }).filter(Boolean);
+    if (!ps.length){ box.innerHTML = ''; return; }
+    var big = ps[0], rest = ps.slice(1);
+    var count = el('lookCount'); if (count) count.textContent = arNum(ps.length) + ' قطع' + (L.custom ? ' · معدّل' : '');
+
+    box.innerHTML =
+      '<article class="lk">' +
+        '<div class="lk-stage">' +
+          '<figure class="lk-main"><img src="img/' + big.id + '.webp' + IMGV + '" alt="' + esc(big.ar) + '" width="480" height="600" decoding="async"></figure>' +
+          '<div class="lk-side">' + rest.map(function(p){
+            return '<figure class="lk-th"><img src="img/' + p.id + '.webp' + IMGV + '" alt="' + esc(p.ar) + '" width="240" height="300" loading="lazy" decoding="async"></figure>';
+          }).join('') + '</div>' +
+        '</div>' +
+        '<div class="lk-head"><b>' + esc(L.custom ? 'طقم معدّل' : L.base) + '</b>' +
+          '<span class="lk-n">' + (L.custom ? 'الأصل: ' + esc(L.base) : 'قطع حقيقية') + '</span></div>' +
+        '<ul class="lk-rows">' + ps.map(function(p,i){
+          return '<li><button class="lk-row' + (i === L.sel ? ' on' : '') + '" data-look-row="' + i + '">' +
+            '<span class="lk-sw" style="background:' + p.hex + '"></span>' +
+            '<span class="lk-nm">' + esc(p.ar) + '</span>' +
+            '<span class="lk-ty">' + esc(TYPE[p.type] || '') + '</span></button></li>';
+        }).join('') + '</ul>' +
+        '<p class="lk-why">' + esc(lookWhy(ps)) + '</p>' +
+        '<div class="lk-act"><button class="lk-swap" id="lookSwap"' + (swapOptions().length ? '' : ' disabled') + '>بدّل القطعة المختارة</button></div>' +
+      '</article>';
+  }
+  function lookWhy(ps){
+    var reasons = [];
+    for (var i = 0; i < ps.length; i++) for (var j = i+1; j < ps.length; j++) {
+      if (Math.abs(i-j) === 1) reasons.push(reasonFor(ps[i].hex, ps[j].hex));
+    }
+    var uniq = reasons.filter(function(r, i){ return reasons.indexOf(r) === i; }).slice(0, 2);
+    return uniq.join(' · ');
+  }
+  function setLookRow(i){
+    var L = ensureLook();
+    if (i < 0 || i >= L.ids.length) return;
+    L.sel = i;
+    renderLook();
+  }
+  function swapLookPiece(){
+    var L = ensureLook();
+    var opts = swapOptions();
+    if (!opts.length) return;
+    var cur = byId[L.ids[L.sel]];
+    var idx = opts.findIndex(function(p){ return p.type === cur.type; });
+    L.ids[L.sel] = opts[0].id;
+    L.custom = true;
+    renderLook();
+  }
+
   function renderOutfits(){
     var list = A.outfits.filter(function(o){ return !state.style || o.styles.indexOf(state.style)>=0; });
     el('outfitsCount').textContent = list.length + ' طقم';
@@ -144,6 +230,9 @@ var IMGV = '?v=31';
   function closeSheet(){ el('sheet').hidden=true; document.body.style.overflow=''; }
 
   document.addEventListener('click', function(e){
+    var lk = e.target.closest('[data-look-row]');
+    if (lk) { setLookRow(parseInt(lk.getAttribute('data-look-row'), 10) || 0); return; }
+    if (e.target.closest('#lookSwap')) { swapLookPiece(); return; }
     var t=e.target.closest('[data-piece],[data-type],[data-style],[data-style-jump],[data-color],[data-aud],[data-close]');
     if(!t) return;
     if(t.hasAttribute('data-close')){ closeSheet(); return; }
@@ -152,11 +241,13 @@ var IMGV = '?v=31';
     if(t.hasAttribute('data-type')){ state.type=t.getAttribute('data-type'); renderTypeChips(); renderPieces(); return; }
     if(t.hasAttribute('data-style')){
       var s=t.getAttribute('data-style'); state.style=(state.style===s?'':s);
-      renderStyleChips(); renderPieces(); renderOutfits(); return;
+      state.look.ids=[]; state.look.custom=false;
+      renderStyleChips(); renderPieces(); renderOutfits(); renderLook(); return;
     }
     if(t.hasAttribute('data-style-jump')){
       state.style=t.getAttribute('data-style-jump'); state.q=''; el('q').value='';
-      renderStyleChips(); renderPieces(); renderOutfits();
+      state.look.ids=[]; state.look.custom=false;
+      renderStyleChips(); renderPieces(); renderOutfits(); renderLook();
       el('pieces').scrollIntoView({behavior:'smooth',block:'start'}); return;
     }
     if(t.hasAttribute('data-color')){ state.color=t.getAttribute('data-color'); renderColorChips(); renderMatch(); return; }
