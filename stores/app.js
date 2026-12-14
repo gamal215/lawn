@@ -103,7 +103,8 @@
     var styles = (s.styles || []).map(function (c) { return (typeof STYLE_LABEL !== 'undefined' && STYLE_LABEL[c]) || c; }).join(' · ');
     var used = s.group === 'second' ? '<span class="badge second">مستعمل</span>' : '';
     var h = '<article class="store">' +
-      '<div class="store-top"><div class="store-name">' + esc(s.name) + '</div><div class="badges">' + used + shipBadge(s.ships) + '</div></div>';
+      '<div class="store-top"><div class="store-name">' + esc(s.name) + '</div><div class="badges">' + used + shipBadge(s.ships) +
+      ' <button class="cmp" data-cmp="' + esc(s.id) + '" aria-pressed="' + (CMP.indexOf(s.id) !== -1) + '">' + (CMP.indexOf(s.id) !== -1 ? '✓ مقارنة' : 'قارن') + '</button></div></div>';
     if (s.egp) h += '<p class="price"><b>من ' + n(s.egp[0]) + ' لـ ' + n(s.egp[1]) + ' جنيه</b> <span class="usd">(حوالي ' + n(s.usd[0]) + ' لـ ' + n(s.usd[1]) + ' دولار)</span></p>';
     if (cats || styles) h += '<p class="cats">' + esc(cats) + (styles ? ' — ' + esc(styles) : '') + '</p>';
     h += rateLine(s);
@@ -155,6 +156,49 @@
     return true;
   }
 
+  var CMP = [];
+  function cmpBar() {
+    var bar = document.getElementById('cmpBar');
+    if (!bar) return;
+    if (!CMP.length) { bar.hidden = true; bar.innerHTML = ''; return; }
+    bar.hidden = false;
+    bar.innerHTML = '<span class="cmp-n">مقارنة: ' + n(CMP.length) + ' من ٣</span>' +
+      '<button class="chip" id="cmpShow">اعرض المقارنة</button>' +
+      '<button class="chip" id="cmpClear">مسح</button>';
+  }
+  function cmpToggle(id) {
+    var i = CMP.indexOf(id);
+    if (i !== -1) CMP.splice(i, 1);
+    else {
+      if (CMP.length >= 3) { alert('أقصى حاجة ٣ متاجر في المقارنة.'); return; }
+      CMP.push(id);
+    }
+    renderRetail();
+  }
+  function cmpSheet() {
+    var items = CMP.map(function (id) { return RETAIL.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean);
+    if (items.length < 2) { alert('اختار متجرين على الأقل.'); return; }
+    var rows = [
+      ['المدى السعري', function (s) { return s.egp ? 'من ' + n(s.egp[0]) + ' لـ ' + n(s.egp[1]) + ' ج' : '—'; }],
+      ['الشحن لمصر', function (s) { return s.ships === 'yes' ? 'بيشحن' : (s.ships === 'no' ? 'مش بيشحن' : 'أكد'); }],
+      ['نسبة الموقع', function (s) { return ar(rateOf(s).pct) + '٪'; }],
+      ['تقييمنا', function (s) { var e = (typeof EDITOR !== 'undefined' && EDITOR[s.id]) || null; return e ? ar(e.stars) + ' من ٥' : '—'; }],
+      ['تقييم العملاء', function (s) { var r = repOf(s.id); return r.rated ? ar(r.rating.toFixed(2)) + ' (' + ar(r.ratings) + ')' : 'لسه مفيش'; }],
+      ['أحسن حاجة', function (s) { return s.strong || '—'; }]
+    ];
+    var h = '<div class="sheet" id="cmpSheet"><div class="sheet-bg" data-cmp-close="1"></div>' +
+      '<div class="sheet-card"><button class="sheet-x" data-cmp-close="1">×</button><h3>مقارنة متاجر</h3>' +
+      '<table class="tbl"><thead><tr><th></th>' + items.map(function (s) { return '<th>' + esc(s.name) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      rows.map(function (r) {
+        return '<tr><td class="cmp-k">' + r[0] + '</td>' + items.map(function (s) { return '<td>' + esc(r[1](s)) + '</td>'; }).join('') + '</tr>';
+      }).join('') + '</tbody></table>' +
+      '<p class="mk-src">المدى السعري والتصنيف من بيانات الصفحة، وآخر مراجعة للأسعار: ' + ((typeof PRICES_CHECKED !== 'undefined') ? PRICES_CHECKED.ar : '—') + '.</p>' +
+      '</div></div>';
+    var host = document.createElement('div');
+    host.innerHTML = h;
+    document.body.appendChild(host.firstChild);
+  }
+
   function chipsHtml() {
     var G = {
       cat: { l: 'الفئة', o: [['men', 'رجالي'], ['women', 'حريمي'], ['kids', 'أطفال']] },
@@ -182,6 +226,7 @@
     document.getElementById('retailFilters').innerHTML = chipsHtml();
     document.getElementById('retailCount').textContent = list.length ? n(list.length) + ' متجر' : 'مفيش متجر بالفلتر ده';
     document.getElementById('retailList').innerHTML = list.map(retailCard).join('') || '<p class="none">جرّب تشيل فلتر.</p>';
+    cmpBar();
   }
 
   function renderB2B(kinds, hostId, countId) {
@@ -425,6 +470,13 @@
       if (!b) return;
       f[b.getAttribute('data-k')] = b.getAttribute('data-v');
       renderRetail();
+    });
+    document.addEventListener('click', function (e) {
+      var c = e.target.closest('[data-cmp]');
+      if (c) { cmpToggle(c.getAttribute('data-cmp')); return; }
+      if (e.target.id === 'cmpShow') { cmpSheet(); return; }
+      if (e.target.id === 'cmpClear') { CMP = []; renderRetail(); return; }
+      if (e.target.closest('[data-cmp-close]')) { var sh = document.getElementById('cmpSheet'); if (sh) sh.remove(); }
     });
     document.getElementById('search').addEventListener('input', function (e) {
       f.q = e.target.value.trim();
