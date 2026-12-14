@@ -104,6 +104,7 @@
     <button class="chip" data-tab="b2b" aria-pressed="false">الجملة والمصانع</button>
     <button class="chip" data-tab="companies" aria-pressed="false">الشركات والشحن</button>
     <button class="chip" data-tab="market" aria-pressed="false">السوق والدولار</button>
+    <button class="chip" data-tab="import" aria-pressed="false">الاستيراد والقماش</button>
     <button class="chip" data-tab="deals" aria-pressed="false">الصفقات</button>
     <button class="chip" data-tab="terms" aria-pressed="false">العمولة والإعلان</button>
   </nav>
@@ -151,6 +152,32 @@
 
     <h2 style="font-size:18px;margin:16px 0 4px">المصادر</h2>
     <ul class="ul" id="srcList"></ul>
+  </section>
+
+  <!-- الاستيراد -->
+  <section id="sec-import" hidden>
+    <h2 style="font-size:18px;margin:6px 0 4px">جمارك الاستيراد (مصر)</h2>
+    <div id="customsMethod"></div>
+    <div id="customsTable"></div>
+    <p class="mk-src" id="customsWarn"></p>
+    <div class="deal-acts" id="customsLookups"></div>
+
+    <h2 style="font-size:18px;margin:16px 0 4px">الموانئ</h2>
+    <div id="portsList"></div>
+    <div id="portsNotes"></div>
+
+    <h2 style="font-size:18px;margin:16px 0 4px">الأقمشة: مين مناسب لإيه</h2>
+    <div id="fabricList"></div>
+
+    <h2 style="font-size:18px;margin:16px 0 4px">موديلات وقصّات</h2>
+    <div id="cutsList"></div>
+
+    <h2 style="font-size:18px;margin:16px 0 4px">ماركات محلية</h2>
+    <div id="brandsLocal"></div>
+
+    <h2 style="font-size:18px;margin:16px 0 4px">مصانع الصين (متحققين)</h2>
+    <div id="cnList"></div>
+    <div id="cnNotes"></div>
   </section>
 
   <!-- الصفقات -->
@@ -214,6 +241,7 @@
 <script src="config.js?v=33"></script>
 <script src="content.js?v=33"></script>
 <script src="data-b2b.js?v=33"></script>
+<script src="import.js?v=33"></script>
 <script src="reputation.js?v=33"></script>
 <script src="market.js?v=33"></script>
 <script src="customers.js?v=33"></script>

@@ -280,6 +280,48 @@
   }
 
   /* ---------- التقييم ---------- */
+  function renderImport() {
+    var host = document.getElementById('customsMethod');
+    if (!host || typeof CUSTOMS === 'undefined') return;
+    host.innerHTML = '<ul class="ul">' + CUSTOMS.method.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>';
+    document.getElementById('customsTable').innerHTML =
+      '<table class="tbl"><thead><tr><th>بند HS</th><th>البضاعة</th><th>الوارد</th><th>ضريبة القيمة المضافة</th></tr></thead><tbody>' +
+      CUSTOMS.rows.map(function (r) {
+        return '<tr><td class="mono" dir="ltr">' + esc(r.hs) + '</td><td>' + esc(r.item) + '<br><span class="mk-src">' + esc(r.note) + '</span></td>' +
+          '<td><b>' + esc(r.duty) + '</b></td><td>' + esc(r.vat) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+    document.getElementById('customsWarn').textContent = CUSTOMS.warn;
+    document.getElementById('customsLookups').innerHTML = CUSTOMS.lookups.map(function (l) {
+      return '<a class="chip" href="' + esc(l.u) + '" target="_blank" rel="noopener">' + esc(l.t) + '</a>';
+    }).join('');
+
+    document.getElementById('portsList').innerHTML = PORTS.map(function (p) {
+      return '<article class="store"><div class="store-top"><div class="store-name">' + esc(p.n) + '</div></div><p class="ship">' + esc(p.r) + '</p></article>';
+    }).join('');
+    document.getElementById('portsNotes').innerHTML = '<ul class="ul">' + PORTS_NOTES.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+
+    document.getElementById('fabricList').innerHTML = FABRICS.map(function (f) {
+      return '<article class="store"><div class="store-top"><div class="store-name">' + esc(f.n) + '</div></div>' +
+        '<p class="ship"><b>ينفع لإيه:</b> ' + esc(f.w) + '</p><p class="ship"><b>خد بالك:</b> ' + esc(f.c) + '</p></article>';
+    }).join('');
+
+    document.getElementById('cutsList').innerHTML = CUTS.map(function (c) {
+      return '<article class="store"><div class="store-top"><div class="store-name">' + esc(c.n) + '</div></div><p class="ship">' + esc(c.w) + '</p></article>';
+    }).join('');
+
+    document.getElementById('brandsLocal').innerHTML = BRANDS_LOCAL.map(function (b) {
+      return '<article class="store"><div class="store-top"><div class="store-name">' + esc(b.n) + '</div></div><p class="ship">' + esc(b.r) + '</p>' +
+        '<div class="store-foot"><a class="go" href="' + esc(b.u) + '" target="_blank" rel="noopener">الموقع</a></div></article>';
+    }).join('');
+
+    document.getElementById('cnList').innerHTML = CN_FACTORIES.map(function (c) {
+      return '<article class="store"><div class="store-top"><div class="store-name">' + esc(c.n) + '</div>' +
+        '<div class="badges"><span class="badge ok">اتحقق</span></div></div><p class="ship">' + esc(c.r) + '</p>' +
+        '<div class="store-foot"><a class="go" href="' + esc(c.u) + '" target="_blank" rel="noopener">الموقع</a></div></article>';
+    }).join('');
+    document.getElementById('cnNotes').innerHTML = '<ul class="ul">' + CN_NOTES.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+  }
+
   function renderProtection() {
     var host = document.getElementById('protList');
     if (!host) return;
@@ -330,7 +372,7 @@
   }
 
   /* ---------- التابات ---------- */
-  var TABS = ['retail', 'b2b', 'companies', 'market', 'deals', 'terms'];
+  var TABS = ['retail', 'b2b', 'companies', 'market', 'import', 'deals', 'terms'];
   function show(tab) {
     TABS.forEach(function (t) {
       var el = document.getElementById('sec-' + t);
@@ -377,6 +419,7 @@
     renderReputation();
     DEALS.start(document.getElementById('dealsApp'));
     CUSTOMERS.start(document.getElementById('customersApp'));
+    renderImport();
     renderProtection();
     renderLocalMarkets();
     MARKET.start();
