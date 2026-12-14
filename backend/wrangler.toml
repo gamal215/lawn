@@ -1,0 +1,16 @@
+name = "lawn-api"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# بيتظبط لما التوكن يوصل: معرّف قاعدة D1 ومساحة KV
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "lawn"
+# database_id = ""
+
+# [[kv_namespaces]]
+# binding = "SESSIONS"
+# id = ""
+
+[vars]
+# ADMIN_TOKEN بيتحط كـ secret مش هنا: wrangler secret put ADMIN_TOKEN
