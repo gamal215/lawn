@@ -120,7 +120,7 @@ var DEALS = (function () {
         '</div>' +
         gpsBlock(d, dist) +
         (d.status === 'done'
-          ? '<div class="note-ok"><b>الصفقة مكتملة.</b> بيانات التحصيل (InstaPay / المحفظة) بتتبعت للطرف التاني على الواتساب بعد تأكيد الطرفين — مش منشورة على الموقع.' +
+          ? '<div class="note-ok"><b>الصفقة مكتملة.</b> بيانات التحصيل بتتبعت للطرف اللي عليه الدفع بعد تأكيد الطرفين — مش منشورة على الموقع.' +
             '<div class="deal-acts"><a class="chip" href="' + esc(ownerWa('طلب بيانات تحصيل للصفقة ' + d.id)) + '" target="_blank" rel="noopener">اطلب بيانات التحصيل</a>' +
             '<a class="chip" href="' + esc(ownerWa('تقييم صفقة ' + d.id + ' — ' + (d.storeName || '') + '\nعدد النجوم من ٥: ')) + '" target="_blank" rel="noopener">قيّم الصفقة</a></div></div>'
           : '') +

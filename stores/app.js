@@ -242,8 +242,9 @@
     document.getElementById('rateCard').innerHTML = h;
 
     document.getElementById('payBox').innerHTML =
-      '<p class="ship"><b>' + esc(LAWN.wallet.label) + ':</b> <span class="mono" dir="ltr">' + esc(LAWN.wallet.number) + '</span> — باسم ' + esc(LAWN.wallet.holder) + '</p>' +
-      '<p class="ship"><b>' + esc(LAWN.instapay.label) + ':</b> ' + esc(LAWN.instapay.note) + '</p>';
+      '<p class="ship"><b>' + esc(LAWN.wallet.label) + ':</b> ' + esc(LAWN.wallet.note) + '</p>' +
+      '<p class="ship"><b>' + esc(LAWN.instapay.label) + ':</b> ' + esc(LAWN.instapay.note) + '</p>' +
+      '<p class="mk-src">مفيش أي رقم حساب منشور على الصفحة دي، ولا في أي ملف بيقراه الزائر.</p>';
 
     document.getElementById('adsList').innerHTML = LAWN.ads.map(function (a) {
       return '<article class="store"><div class="store-top"><div class="store-name">باقة ' + esc(a.name) + '</div>' +
@@ -275,7 +276,7 @@
     if (!isFinite(amt) || amt <= 0) { out.textContent = ''; return; }
     var pct = LAWN.rates[kind].pct;
     out.innerHTML = 'نسبة الموقع: <b>' + ar(pct) + '٪</b> = <b>' + n(Math.round(amt * pct) / 100, 2) + ' جنيه</b>' +
-      '<br><span class="mk-src">بتتحول على ' + esc(LAWN.wallet.label) + ' بعد تأكيد الصفقة من الطرفين. الباقي للبايع: ' +
+      '<br><span class="mk-src">التحصيل بيتفق عليه بعد تأكيد الصفقة من الطرفين. الباقي للبايع: ' +
       n(Math.round(amt * (100 - pct)) / 100, 2) + ' جنيه.</span>';
   }
 
