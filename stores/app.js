@@ -359,6 +359,16 @@
     var host = document.getElementById('customsMethod');
     if (!host || typeof CUSTOMS === 'undefined') return;
     host.innerHTML = '<ul class="ul">' + CUSTOMS.method.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>';
+    var news = document.getElementById('newsList');
+    if (news && typeof MARKET_NEWS !== 'undefined') {
+      news.innerHTML = MARKET_NEWS.map(function (x) {
+        return '<article class="store"><div class="store-top"><div class="store-name">' + esc(x.t) + '</div>' +
+          '<div class="badges"><span class="badge intl">' + esc(x.d) + '</span></div></div>' +
+          '<p class="ship">' + esc(x.b) + '</p>' +
+          '<div class="store-foot"><span class="dom">' + esc(x.s) + '</span>' +
+          '<a class="go" href="' + esc(x.u) + '" target="_blank" rel="noopener">الخبر</a></div></article>';
+      }).join('');
+    }
     document.getElementById('customsTable').innerHTML =
       '<table class="tbl"><thead><tr><th>بند HS</th><th>البضاعة</th><th>الوارد</th><th>ضريبة القيمة المضافة</th></tr></thead><tbody>' +
       CUSTOMS.rows.map(function (r) {
