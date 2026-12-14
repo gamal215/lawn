@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://gamal215.github.io/lawn/stores/">
 <meta name="theme-color" content="#F6F1E7">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231F2A44'/%3E%3Ccircle cx='24' cy='24' r='9' fill='%23C4646A'/%3E%3Ccircle cx='42' cy='30' r='9' fill='%232F8C86'/%3E%3Ccircle cx='30' cy='43' r='9' fill='%23EFE3CE'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../style.css?v=37">
+<link rel="stylesheet" href="../style.css?v=38">
 <style>
 .store{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:12px 13px;margin-bottom:10px;box-shadow:var(--shadow)}
 .store-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
@@ -105,6 +105,7 @@
     <button class="chip" data-tab="companies" aria-pressed="false">الشركات والشحن</button>
     <button class="chip" data-tab="market" aria-pressed="false">السوق والدولار</button>
     <button class="chip" data-tab="import" aria-pressed="false">الاستيراد والقماش</button>
+    <button class="chip" data-tab="trade" aria-pressed="false">الدفع والتصدير</button>
     <button class="chip" data-tab="deals" aria-pressed="false">الصفقات</button>
     <button class="chip" data-tab="terms" aria-pressed="false">العمولة والإعلان</button>
   </nav>
@@ -180,6 +181,24 @@
     <div id="cnNotes"></div>
   </section>
 
+  <!-- الدفع والتصدير -->
+  <section id="sec-trade" hidden>
+    <h2 style="font-size:18px;margin:6px 0 4px">الدفع على الموقع</h2>
+    <div id="checkoutBox"></div>
+    <div id="providersList"></div>
+    <h2 style="font-size:16px;margin:14px 0 4px">الخطوات اللي محتاجة جيمي</h2>
+    <div id="paySteps"></div>
+
+    <h2 style="font-size:18px;margin:16px 0 4px">مراجع الجمارك الرسمية لكل سوق</h2>
+    <div id="countriesList"></div>
+
+    <h2 style="font-size:18px;margin:16px 0 4px">التصدير من مصر</h2>
+    <div id="exportSteps"></div>
+
+    <h2 style="font-size:18px;margin:16px 0 4px">الاستيراد للأسواق الرئيسية</h2>
+    <div id="importSteps"></div>
+  </section>
+
   <!-- الصفقات -->
   <section id="sec-deals" hidden>
     <p class="sec-lead">كل صفقة بتتسجل على جهازك بالنص الكامل: التاريخ، الطرفين، الشروط، الحالة، والتأكيدات. وبتنبعت نسخة للطرف التاني على الواتساب فتبقى نفس الصفقة مع الاتنين.</p>
@@ -236,15 +255,16 @@
 
 <footer class="wrap foot"><p>© جمال أيمن</p><p class="fine">كل رقم في الصفحة دي من ملف إعدادات واحد أو من مصدر معروض مع وقت قراءته. مفيش تقييم ولا رأي مكتوب من الموقع.</p></footer>
 
-<script src="../stores.js?v=37"></script>
-<script src="../stores-global.js?v=37"></script>
-<script src="config.js?v=37"></script>
-<script src="content.js?v=37"></script>
-<script src="data-b2b.js?v=37"></script>
-<script src="import.js?v=37"></script>
-<script src="reputation.js?v=37"></script>
-<script src="market.js?v=37"></script>
-<script src="customers.js?v=37"></script>
-<script src="deals.js?v=37"></script>
-<script src="app.js?v=37"></script>
+<script src="../stores.js?v=38"></script>
+<script src="../stores-global.js?v=38"></script>
+<script src="config.js?v=38"></script>
+<script src="content.js?v=38"></script>
+<script src="data-b2b.js?v=38"></script>
+<script src="import.js?v=38"></script>
+<script src="trade.js?v=38"></script>
+<script src="reputation.js?v=38"></script>
+<script src="market.js?v=38"></script>
+<script src="customers.js?v=38"></script>
+<script src="deals.js?v=38"></script>
+<script src="app.js?v=38"></script>
 </body></html>

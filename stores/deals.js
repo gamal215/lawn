@@ -79,7 +79,8 @@ var DEALS = (function () {
   }
 
   function waLink(text) { return 'https://wa.me/?text=' + encodeURIComponent(text); }
-  function ownerWa(text) { return 'https://wa.me/' + LAWN.contact.whatsapp + '?text=' + encodeURIComponent(text); }
+  /* مفيش رقم في أي لينك: بننسخ النص والزائر بيبعته بنفسه */
+  function ownerWa(text) { return '#'; }
 
   /* ---------------- الرسم ---------------- */
   var root, openId = null;
@@ -121,8 +122,9 @@ var DEALS = (function () {
         gpsBlock(d, dist) +
         (d.status === 'done'
           ? '<div class="note-ok"><b>الصفقة مكتملة.</b> بيانات التحصيل بتتبعت للطرف اللي عليه الدفع بعد تأكيد الطرفين — مش منشورة على الموقع.' +
-            '<div class="deal-acts"><a class="chip" href="' + esc(ownerWa('طلب بيانات تحصيل للصفقة ' + d.id)) + '" target="_blank" rel="noopener">اطلب بيانات التحصيل</a>' +
-            '<a class="chip" href="' + esc(ownerWa('تقييم صفقة ' + d.id + ' — ' + (d.storeName || '') + '\nعدد النجوم من ٥: ')) + '" target="_blank" rel="noopener">قيّم الصفقة</a></div></div>'
+            '<div class="deal-acts"><button class="chip" data-act="copyreq">انسخ طلب بيانات التحصيل</button>' +
+            '<button class="chip" data-act="copyrate">انسخ طلب التقييم</button></div>' +
+            '<p class="mk-src">انسخ النص وابعته للإدارة من قناتك. مفيش رقم شخصي منشور على الموقع.</p></div>'
           : '') +
         '<div class="deal-acts"><button class="chip danger" data-act="del">مسح الصفقة من جهازي</button></div>' +
       '</div>';
@@ -255,6 +257,14 @@ var DEALS = (function () {
         var t = dealText(d);
         if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { b.textContent = 'اتنسخ ✓'; }, function () { alert(t); });
         else alert(t);
+      }
+      else if (act === 'copyreq') {
+        var t1 = 'طلب بيانات تحصيل للصفقة ' + d.id + ' — ' + (d.storeName || '');
+        if (navigator.clipboard) navigator.clipboard.writeText(t1).then(function () { b.textContent = 'اتنسخ ✓'; }, function () { alert(t1); }); else alert(t1);
+      }
+      else if (act === 'copyrate') {
+        var t2 = 'تقييم صفقة ' + d.id + ' — ' + (d.storeName || '') + ' — عدد النجوم من ٥: ';
+        if (navigator.clipboard) navigator.clipboard.writeText(t2).then(function () { b.textContent = 'اتنسخ ✓'; }, function () { alert(t2); }); else alert(t2);
       }
       else if (act === 'gpsA') { askGeo(id, 'A'); }
       else if (act === 'gpsB') { askGeo(id, 'B'); }

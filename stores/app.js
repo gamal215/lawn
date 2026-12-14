@@ -80,7 +80,7 @@
     var rep = repOf(store.id);
     if (!rep.rated) {
       return '<p class="ship">التقييم: لسه مفيش تقييمات حقيقية على المتجر ده — التقييم بيتفتح بعد صفقة مكتملة بس. ' +
-        '<a href="' + esc('https://wa.me/' + LAWN.contact.whatsapp + '?text=' + encodeURIComponent('تقييم متجر ' + store.name + ' بعد صفقة مكتملة — عدد النجوم من ٥: ')) + '" target="_blank" rel="noopener">قيّم صفقة مكتملة</a></p>';
+        'التقييم بيتسجل من قسم «العمولة والإعلان» بعد صفقة مكتملة.</p>';
     }
     return '<p class="ship">التقييم: ' + ar(rep.rating.toFixed(2)) + ' من ٥ على ' + ar(rep.ratings) + ' تقييم' +
       (rep.open ? ' — فيه ' + ar(rep.open) + ' شكوى لسه بتتراجع' : '') + '</p>';
@@ -251,7 +251,7 @@
         '<div class="badges"><span class="badge intl">' + ar(a.days) + ' يوم</span></div></div>' +
         '<p class="price"><b>' + n(a.price) + ' جنيه</b></p>' +
         '<ul class="ul">' + a.what.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' +
-        '<div class="store-foot"><a class="go" href="' + esc('https://wa.me/' + LAWN.contact.whatsapp + '?text=' + encodeURIComponent('عايز أعلن في كنز الملابس — باقة ' + a.name + ' (' + a.days + ' يوم / ' + a.price + ' جنيه)')) + '" target="_blank" rel="noopener">اطلب الباقة</a></div></article>';
+        '<div class="store-foot"><button class="go" data-copy="' + esc('طلب إعلان في كنز الملابس — باقة ' + a.name + ' (' + a.days + ' يوم / ' + a.price + ' جنيه)') + '">انسخ طلب الباقة</button></div></article>';
     }).join('');
 
     document.getElementById('adTerms').innerHTML = '<ol class="ul">' + LAWN.adTerms.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>';
@@ -281,6 +281,35 @@
   }
 
   /* ---------- التقييم ---------- */
+  function renderTrade() {
+    var host = document.getElementById('checkoutBox');
+    if (!host || typeof CHECKOUT === 'undefined') return;
+    host.innerHTML = '<div class="mk-bad" style="font-size:13px"><b>الدفع على الموقع مش مفعّل.</b> ' + esc(CHECKOUT.reason) + '</div>' +
+      '<p class="mk-src">مفيش أي بيانات كارت بتتطلب على الصفحة دي، ومفيش تحصيل بيتم من هنا.</p>';
+
+    document.getElementById('providersList').innerHTML = PROVIDERS.map(function (p) {
+      return '<article class="store"><div class="store-top"><div class="store-name">' + esc(p.n) + '</div>' +
+        '<div class="badges"><span class="badge intl">بوابة دفع</span></div></div>' +
+        '<p class="ship"><b>الرسوم:</b> ' + esc(p.fees) + '</p>' +
+        '<p class="ship"><b>الورق المطلوب:</b> ' + esc(p.docs) + '</p>' +
+        '<p class="ship"><b>طرق الدفع:</b> ' + esc(p.methods) + '</p>' +
+        '<p class="ship"><b>الحكم:</b> ' + esc(p.verdict) + '</p>' +
+        '<div class="store-foot"><a class="go" href="' + esc(p.u) + '" target="_blank" rel="noopener">الموقع</a>' +
+        '<a class="go" href="' + esc(p.src) + '" target="_blank" rel="noopener">المصدر</a></div></article>';
+    }).join('');
+
+    document.getElementById('paySteps').innerHTML = '<ol class="ul">' + PAYMENT_STEPS.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>';
+
+    document.getElementById('countriesList').innerHTML = COUNTRIES.map(function (c) {
+      return '<article class="store"><div class="store-top"><div class="store-name">' + esc(c.n) + '</div></div>' +
+        '<p class="ship"><b>الجهة:</b> ' + esc(c.a) + '</p><p class="ship">' + esc(c.x) + '</p>' +
+        '<div class="store-foot"><a class="go" href="' + esc(c.u) + '" target="_blank" rel="noopener">الموقع الرسمي</a></div></article>';
+    }).join('');
+
+    document.getElementById('exportSteps').innerHTML = '<ol class="ul">' + EXPORT_EG.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>';
+    document.getElementById('importSteps').innerHTML = '<ol class="ul">' + IMPORT_DEST.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>';
+  }
+
   function renderImport() {
     var host = document.getElementById('customsMethod');
     if (!host || typeof CUSTOMS === 'undefined') return;
@@ -357,8 +386,8 @@
         ? '<p class="note-ok">لسه مفيش تقييمات من عملاء ولسه مفيش شكاوى مسجلة. ده مش «تقييم ٥ نجوم» — ده ببساطة إن مفيش بيانات من عملاء. رأي الموقع اللي في كل متجر مكتوب ومُوقّع إنه رأي الموقع، ومش بيتحسب هنا. أول ما صفقة تخلص ويقيّمها صاحبها، بتتسجل هنا بتاريخها ورقم صفقتها.</p>'
         : '') +
       '<div class="deal-acts">' +
-        '<a class="chip" href="' + esc('https://wa.me/' + LAWN.contact.whatsapp + '?text=' + encodeURIComponent('شكوى على متجر — اسم المتجر: \nرقم الصفقة: \nنوع المشكلة: \nالتفاصيل: ')) + '" target="_blank" rel="noopener">قدّم شكوى</a>' +
-        '<a class="chip" href="' + esc('https://wa.me/' + LAWN.contact.whatsapp + '?text=' + encodeURIComponent('تقييم صفقة مكتملة — اسم المتجر: \nرقم الصفقة: \nعدد النجوم من ٥: \nملاحظة: ')) + '" target="_blank" rel="noopener">قيّم صفقة مكتملة</a>' +
+        '<button class="chip" data-copy="شكوى على متجر — اسم المتجر: / رقم الصفقة: / نوع المشكلة: / التفاصيل: ">انسخ نموذج شكوى</button>' +
+        '<button class="chip" data-copy="تقييم صفقة مكتملة — اسم المتجر: / رقم الصفقة: / عدد النجوم من ٥: / ملاحظة: ">انسخ نموذج تقييم</button>' +
       '</div>';
 
     if (totalC === 0 && totalR === 0) { document.getElementById('repTable').innerHTML = ''; return; }
@@ -373,7 +402,7 @@
   }
 
   /* ---------- التابات ---------- */
-  var TABS = ['retail', 'b2b', 'companies', 'market', 'import', 'deals', 'terms'];
+  var TABS = ['retail', 'b2b', 'companies', 'market', 'import', 'trade', 'deals', 'terms'];
   function show(tab) {
     TABS.forEach(function (t) {
       var el = document.getElementById('sec-' + t);
@@ -403,6 +432,13 @@
       renderB2B(['wholesale', 'factory'], 'b2bList', 'b2bCount');
       renderB2B(['brand', 'logistics'], 'companiesList', 'companiesCount');
     });
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-copy]');
+      if (!b) return;
+      var t = b.getAttribute('data-copy');
+      if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { b.textContent = 'اتنسخ ✓'; }, function () { alert(t); });
+      else alert(t);
+    });
     document.addEventListener('input', function (e) {
       if (e.target && (e.target.id === 'calcAmt' || e.target.id === 'calcKind')) calcCommission();
     });
@@ -421,6 +457,7 @@
     DEALS.start(document.getElementById('dealsApp'));
     CUSTOMERS.start(document.getElementById('customersApp'));
     renderImport();
+    renderTrade();
     renderProtection();
     renderLocalMarkets();
     MARKET.start();
