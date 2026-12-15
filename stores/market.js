@@ -111,8 +111,8 @@ var MARKET = (function () {
     var usd = s.fx === 'ok' ? money(s.usd) : (s.fx === 'stale' ? 'قديم' : '—');
     var egx = s.index === 'ok' ? money(s.egx, 0) : (s.index === 'stale' ? 'قديم' : '—');
     var items = [];
-    items.push('الدولار ' + (s.fx === 'ok' ? money(s.usd) : (s.fx === 'stale' ? 'قديم' : '—')));
-    if (s.eur != null && s.fx === 'ok') items.push('اليورو ' + money(s.eur));
+    items.push('دولار ' + (s.fx === 'ok' ? money(s.usd) : (s.fx === 'stale' ? 'قديم' : '—')));
+    if (s.eur != null && s.fx === 'ok') items.push('يورو ' + money(s.eur));
     items.push('EGX30 ' + (s.index === 'ok' ? money(s.egx, 0) : (s.index === 'stale' ? 'قديم' : '—')));
     el.innerHTML = '<div class="mk-line">' +
       items.map(function (t, i) {
