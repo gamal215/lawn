@@ -112,7 +112,6 @@
   /* ---------- نص الطلب ---------- */
   function orderText(only) {
     var L = ['طلب جديد — ' + shop.name];
-    if (shop.demo) L[0] = 'طلب جديد — ' + shop.name + ' (تجريبي)';
     var n = 0, sum = 0;
     st.items.forEach(function (i) {
       var p = prod(i.pid);
