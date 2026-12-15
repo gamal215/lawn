@@ -44,7 +44,7 @@ var CALC = (function () {
       '<label class="fld">العملة<select id="cCur"><option value="USD">دولار أمريكي</option><option value="EGP">جنيه مصري</option></select></label>' +
       '<label class="fld">سعر الدولار (جنيه)<input id="cRate" type="number" min="0" step="0.01" value="' + (r ? r.toFixed(2) : '') + '" placeholder="54.26"></label>' +
       '<label class="fld">الشحن الدولي (بنفس عملة البضاعة)<input id="cShip" type="number" min="0" step="1" value="150" placeholder="مثال: 150"></label>' +
-      '<label class="fld">التأمين ٪ من قيمة البضاعة<input id="cIns" type="number" min="0" step="0.1" value="1"></label>' +
+      '<label class="fld">التأمين % من قيمة البضاعة<input id="cIns" type="number" min="0" step="0.1" value="1"></label>' +
       '<label class="fld">نسبة الوارد الجمركي<select id="cDuty">' + dutyOpts + '</select></label>' +
       '<label class="fld" id="cDutyWrap" style="display:none">نسبة الوارد اللي عندك ٪<input id="cDutyCustom" type="number" min="0" max="300" step="0.5" placeholder="40"></label>' +
       '<label class="fld">ضريبة القيمة المضافة 14%<select id="cVat"><option value="14">نعم — 14%</option><option value="0">لأ</option></select></label>' +
