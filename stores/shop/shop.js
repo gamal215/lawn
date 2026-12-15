@@ -195,11 +195,13 @@
   });
 
   if (!live) {
-    document.getElementById('fields').hidden = true;
+    /* محل تجريبي: مفيش حقول بيانات في الصفحة أصلاً */
+    var fw = document.getElementById('fields');
+    if (fw) fw.remove();
     document.getElementById('demoNote').hidden = false;
   }
 
-  ['name', 'phone', 'addr', 'note'].forEach(function (f) {
+  if (live) ['name', 'phone', 'addr', 'note'].forEach(function (f) {
     var el = document.getElementById('f' + f[0].toUpperCase() + f.slice(1));
     el.value = st.form[f] || '';
     el.addEventListener('input', function () { st.form[f] = el.value; save(); el.parentNode.classList.remove('bad'); });
