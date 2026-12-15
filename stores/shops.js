@@ -10,7 +10,7 @@
 var SHOPS = [
   {
     id: 'demo',
-    name: 'محل لون — تجريبي',
+    name: 'محل لون',
     demo: true,
     city: 'الجيزة',
     wa: null,
@@ -67,8 +67,8 @@ function shopsCardsHtml() {
     var min = Math.min.apply(null, s.products.map(function (p) { return p.price; }));
     return '<article class="store">' +
       '<div class="store-top"><b>' + shopEsc(s.name) + '</b>' +
-      (s.demo ? '<span class="badge">تجريبي</span>' : '') +
-      '<span class="badge">الدفع عند الاستلام</span></div>' +
+      (s.demo ? '<span class="badge" style="white-space:nowrap">تجريبي</span>' : '') +
+      '<span class="badge" style="white-space:nowrap">الدفع عند الاستلام</span></div>' +
       '<p>' + shopEsc(s.city) + ' · ' + s.products.length + ' منتج · يبدأ من ' +
       '<span dir="ltr" style="unicode-bidi:isolate">' + shopMoney(min) + '</span> جنيه</p>' +
       '<a class="go" href="shop/?s=' + encodeURIComponent(s.id) + '">افتح المحل</a>' +
