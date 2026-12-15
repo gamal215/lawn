@@ -53,13 +53,14 @@ var MARKET = (function () {
   }
 
   var AR = '٠١٢٣٤٥٦٧٨٩';
+  function iso(s) { return '<span dir="ltr" style="unicode-bidi:isolate">' + s + '</span>'; }
   function ar(x) { return String(x).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
   function money(n, dec) {
     if (n == null || isNaN(n)) return '—';
     var v = Number(n).toFixed(dec == null ? 2 : dec);
     var p = v.split('.');
     p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '٬');
-    return ar(p.join('.'));
+    return iso(ar(p.join('٫')));
   }
   function clock(d) {
     if (!d || isNaN(d.getTime())) return '—';
@@ -109,14 +110,12 @@ var MARKET = (function () {
     if (!el) return;
     var usd = s.fx === 'ok' ? money(s.usd) : (s.fx === 'stale' ? 'قديم' : '—');
     var egx = s.index === 'ok' ? money(s.egx, 0) : (s.index === 'stale' ? 'قديم' : '—');
-    el.innerHTML =
-      '<div class="mk">' +
-        '<div class="mk-grid">' +
-          '<div class="mk-cell"><span class="mk-lbl">دولار</span><b>' + usd + '</b></div>' +
-          '<div class="mk-cell"><span class="mk-lbl">EGX30</span><b>' + egx + '</b></div>' +
-        '</div>' +
-        '<div class="mk-body">' + fxLine() + indexLine() + '</div>' +
-      '</div>';
+    var line = [];
+    line.push('الدولار ' + (s.fx === 'ok' ? money(s.usd) : (s.fx === 'stale' ? 'قديم' : '—')));
+    if (s.eur != null && s.fx === 'ok') line.push('اليورو ' + money(s.eur));
+    line.push('EGX30 ' + (s.index === 'ok' ? money(s.egx, 0) : (s.index === 'stale' ? 'قديم' : '—')));
+    el.innerHTML = '<p class="mk-line">' + line.join(' · ') +
+      ' <span class="mk-src">— التفاصيل ووقت القراءة في قسم «السوق والدولار»</span></p>';
 
     var full = document.getElementById('marketFull');
     if (full) full.innerHTML = fxLine() + indexLine() + impact();

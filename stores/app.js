@@ -13,6 +13,7 @@
     return ar(v.join('.'));
   }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function iso(s) { return '<span dir="ltr" style="unicode-bidi:isolate">' + s + '</span>'; }
   function txt(o) { return o && (o.ar || o.en) ? (o.ar || o.en) : ''; }
 
   var HEALTH = null;
@@ -73,7 +74,7 @@
   function rateLine(store) {
     var r = rateOf(store);
     var ex = Math.round(5000 * r.pct) / 100;
-    return '<p class="rate"><b>نسبة الموقع: ' + ar(r.pct) + '٪</b> <span class="usd">— على صفقة ٥٬٠٠٠ ج = ' + n(ex) + ' ج</span>' +
+    return '<p class="rate"><b>نسبة الموقع: ' + iso(ar(r.pct) + '٪') + '</b> <span class="usd">— على صفقة ' + iso('٥٬٠٠٠') + ' ج = ' + iso(n(ex)) + ' ج</span>' +
       (r.rep.confirmed ? ' <span class="badge no">−' + ar(r.rep.confirmed * LAWN.complaints.ratePenaltyPct) + '٪ شكاوى</span>' : '') + '</p>';
   }
   function ratingLine(store) {
@@ -105,7 +106,7 @@
     var h = '<article class="store">' +
       '<div class="store-top"><div class="store-name">' + esc(s.name) + '</div><div class="badges">' + used + shipBadge(s.ships) +
       ' <button class="cmp" data-cmp="' + esc(s.id) + '" aria-pressed="' + (CMP.indexOf(s.id) !== -1) + '">' + (CMP.indexOf(s.id) !== -1 ? '✓ مقارنة' : 'قارن') + '</button></div></div>';
-    if (s.egp) h += '<p class="price"><b>من ' + n(s.egp[0]) + ' لـ ' + n(s.egp[1]) + ' جنيه</b> <span class="usd">(حوالي ' + n(s.usd[0]) + ' لـ ' + n(s.usd[1]) + ' دولار)</span></p>';
+    if (s.egp) h += '<p class="price"><b>من ' + iso(n(s.egp[0])) + ' لـ ' + iso(n(s.egp[1])) + ' جنيه</b> <span class="usd">(حوالي ' + iso(n(s.usd[0])) + ' لـ ' + iso(n(s.usd[1])) + ' دولار)</span></p>';
     if (cats || styles) h += '<p class="cats">' + esc(cats) + (styles ? ' — ' + esc(styles) : '') + '</p>';
     h += rateLine(s);
     h += editorLine(s);
@@ -163,8 +164,9 @@
     if (!CMP.length) { bar.hidden = true; bar.innerHTML = ''; document.body.style.paddingBottom = ''; return; }
     bar.hidden = false;
     document.body.style.paddingBottom = '56px';
-    bar.innerHTML = '<span class="cmp-n">مقارنة: ' + n(CMP.length) + ' من ٣</span>' +
-      '<button class="chip" id="cmpShow">اعرض المقارنة</button>' +
+    var dis = CMP.length < 2;
+    bar.innerHTML = '<span class="cmp-n">مقارنة: ' + iso(n(CMP.length)) + ' من ٣</span>' +
+      '<button class="chip" id="cmpShow"' + (dis ? ' disabled style="opacity:.45"' : '') + '>اعرض المقارنة</button>' +
       '<button class="chip" id="cmpClear">مسح</button>';
   }
   function cmpToggle(id) {
@@ -256,7 +258,7 @@
     });
     var h = '<table class="tbl"><thead><tr><th>الفئة</th><th>أرخص بداية</th><th>أعلى نهاية</th><th>عدد المتاجر</th></tr></thead><tbody>';
     rows.forEach(function (r) {
-      h += '<tr><td>' + r.cat + '</td><td>' + esc(r.lo.name) + '<br><b>' + n(r.lo.egp[0]) + ' ج</b></td><td>' + esc(r.hi.name) + '<br><b>' + n(r.hi.egp[1]) + ' ج</b></td><td>' + n(r.n) + '</td></tr>';
+      h += '<tr><td>' + r.cat + '</td><td>' + esc(r.lo.name) + '<br><b>' + iso(n(r.lo.egp[0])) + ' ج</b></td><td>' + esc(r.hi.name) + '<br><b>' + iso(n(r.hi.egp[1])) + ' ج</b></td><td>' + iso(n(r.n)) + '</td></tr>';
     });
     h += '</tbody></table><p class="mk-src">الأرقام دي مدى السعر المعتاد لكل متجر (مش سعر قطعة واحدة)، وآخر مراجعة: ' +
       ((typeof PRICES_CHECKED !== 'undefined') ? PRICES_CHECKED.ar : '—') + '. للمقارنة الحقيقية افتح المتجرين وشوف نفس القطعة.</p>';
@@ -289,7 +291,7 @@
     var h = '<table class="tbl"><thead><tr><th>نوع الصفقة</th><th>نسبة الموقع</th><th>على صفقة ٥٬٠٠٠ ج</th></tr></thead><tbody>';
     Object.keys(LAWN.rates).forEach(function (k) {
       var r = LAWN.rates[k];
-      h += '<tr><td>' + r.ar + '</td><td><b>' + ar(r.pct) + '٪</b></td><td>' + n(Math.round(5000 * r.pct) / 100) + ' ج</td></tr>';
+      h += '<tr><td>' + r.ar + '</td><td><b>' + iso(ar(r.pct) + '٪') + '</b></td><td>' + iso(n(Math.round(5000 * r.pct) / 100)) + ' ج</td></tr>';
     });
     h += '</tbody></table>';
     document.getElementById('rateCard').innerHTML = h;
@@ -328,7 +330,7 @@
     if (!out) return;
     if (!isFinite(amt) || amt <= 0) { out.textContent = ''; return; }
     var pct = LAWN.rates[kind].pct;
-    out.innerHTML = 'نسبة الموقع: <b>' + ar(pct) + '٪</b> = <b>' + n(Math.round(amt * pct) / 100, 2) + ' جنيه</b>' +
+    out.innerHTML = 'نسبة الموقع: <b>' + iso(ar(pct) + '٪') + '</b> = <b>' + iso(n(Math.round(amt * pct) / 100, 2)) + ' جنيه</b>' +
       '<br><span class="mk-src">التحصيل بيتفق عليه بعد تأكيد الصفقة من الطرفين. الباقي للبايع: ' +
       n(Math.round(amt * (100 - pct)) / 100, 2) + ' جنيه.</span>';
   }
