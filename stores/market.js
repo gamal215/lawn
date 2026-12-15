@@ -121,6 +121,8 @@ var MARKET = (function () {
       }).join('') +
       '</div><p class="mk-src" style="margin:2px 0 10px">التفاصيل ووقت القراءة والمصدر في قسم «السوق والدولار».</p>';
 
+    if (typeof CALC !== 'undefined' && CALC.fillRate) CALC.fillRate(s.fx === 'ok' ? s.usd : null);
+
     var full = document.getElementById('marketFull');
     if (full) full.innerHTML = fxLine() + indexLine() + impact();
   }

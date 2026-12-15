@@ -163,8 +163,18 @@ var CALC = (function () {
     });
   }
 
+  /* سعر الدولار بيوصل بعد رسم الحاسبة — بنملا الخانة لو فاضية */
+  function fillRate(rate) {
+    var el = document.getElementById('cRate');
+    if (!el || el.value) return;
+    if (!(rate > 0)) return;
+    el.value = Number(rate).toFixed(2);
+    render();
+  }
+
   var started = false;
   return {
+    fillRate: fillRate,
     start: function (host) {
       if (!host) return;
       host.innerHTML = html();
