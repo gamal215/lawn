@@ -488,7 +488,7 @@
   }
 
   /* ---------- التابات ---------- */
-  var TABS = ['retail', 'b2b', 'companies', 'market', 'import', 'trade', 'deals', 'terms'];
+  var TABS = ['retail', 'b2b', 'companies', 'market', 'import', 'calc', 'trade', 'deals', 'terms'];
   function show(tab) {
     TABS.forEach(function (t) {
       var el = document.getElementById('sec-' + t);
@@ -555,6 +555,7 @@
     DEALS.start(document.getElementById('dealsApp'));
     CUSTOMERS.start(document.getElementById('customersApp'));
     renderImport();
+    if (typeof CALC !== 'undefined') CALC.start(document.getElementById('calcApp'));
     renderTrade();
     renderProtection();
     renderLocalMarkets();
