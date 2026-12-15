@@ -110,12 +110,16 @@ var MARKET = (function () {
     if (!el) return;
     var usd = s.fx === 'ok' ? money(s.usd) : (s.fx === 'stale' ? 'قديم' : '—');
     var egx = s.index === 'ok' ? money(s.egx, 0) : (s.index === 'stale' ? 'قديم' : '—');
-    var line = [];
-    line.push('الدولار ' + (s.fx === 'ok' ? money(s.usd) : (s.fx === 'stale' ? 'قديم' : '—')));
-    if (s.eur != null && s.fx === 'ok') line.push('اليورو ' + money(s.eur));
-    line.push('EGX30 ' + (s.index === 'ok' ? money(s.egx, 0) : (s.index === 'stale' ? 'قديم' : '—')));
-    el.innerHTML = '<p class="mk-line">' + line.join(' · ') +
-      ' <span class="mk-src">— التفاصيل ووقت القراءة في قسم «السوق والدولار»</span></p>';
+    var items = [];
+    items.push('الدولار ' + (s.fx === 'ok' ? money(s.usd) : (s.fx === 'stale' ? 'قديم' : '—')));
+    if (s.eur != null && s.fx === 'ok') items.push('اليورو ' + money(s.eur));
+    items.push('EGX30 ' + (s.index === 'ok' ? money(s.egx, 0) : (s.index === 'stale' ? 'قديم' : '—')));
+    el.innerHTML = '<div class="mk-line">' +
+      items.map(function (t, i) {
+        return (i ? '<span class="mk-sep" aria-hidden="true">·</span>' : '') +
+          '<span class="mk-item" dir="rtl" style="unicode-bidi:isolate">' + t + '</span>';
+      }).join('') +
+      '</div><p class="mk-src" style="margin:2px 0 10px">التفاصيل ووقت القراءة والمصدر في قسم «السوق والدولار».</p>';
 
     var full = document.getElementById('marketFull');
     if (full) full.innerHTML = fxLine() + indexLine() + impact();
