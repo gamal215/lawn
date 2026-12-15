@@ -13,9 +13,9 @@ const marketPath = path.join(root, 'stores', 'market.json');
 
 const UA = 'Mozilla/5.0 (compatible; lawn-link-check/1.0; +https://gamal215.github.io/lawn/)';
 
-async function check(url) {
+async function once(url, ms) {
   const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), 20000);
+  const t = setTimeout(() => ctrl.abort(), ms);
   try {
     const r = await fetch(url, { redirect: 'follow', signal: ctrl.signal, headers: { 'user-agent': UA } });
     const code = r.status;
@@ -27,6 +27,15 @@ async function check(url) {
   } finally {
     clearTimeout(t);
   }
+}
+
+/* محاولتين: لو الاتنين فشلوا من غير رد خالص، الحالة «غير محسومة» مش «مش راد» */
+async function check(url) {
+  let r = await once(url, 8000);
+  if (r.code !== 0) return r;
+  r = await once(url, 12000);
+  if (r.code !== 0) return r;
+  return { ok: false, code: 0, inconclusive: true, error: r.error || 'timeout' };
 }
 
 async function market() {

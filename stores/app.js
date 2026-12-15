@@ -69,6 +69,7 @@
     if (!h) return '<span class="hb">لسه ماتفحصش آليًا</span>';
     var when = new Date(h.checkedAt);
     var d = ar(when.getDate()) + '/' + ar(when.getMonth() + 1) + '/' + ar(when.getFullYear());
+    if (h.inconclusive) return '<span class="hb">الفحص الآلي مأكدش (' + d + ') — جرّب تفتحه بنفسك</span>';
     return '<span class="hb ' + (h.ok ? 'ok' : 'no') + '">' + (h.ok ? 'شغال' : 'مش راد') + ' — فحص آلي ' + d + '</span>';
   }
   function rateLine(store) {
