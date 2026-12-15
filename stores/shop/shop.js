@@ -49,6 +49,7 @@
         '<div class="in">' +
           '<h3>' + shopEsc(p.name) + '</h3>' +
           '<div class="pr" dir="ltr" style="unicode-bidi:isolate">' + money(p.price) + ' <small>جنيه</small></div>' +
+          '<div><span class="codline">الدفع عند الاستلام</span></div>' +
           '<div class="note">' + shopEsc(p.note) + ' · ' + shopEsc(p.color) + '</div>' +
           '<div class="sizes">' + p.sizes.map(function (s) {
             return '<button class="sz" data-sz="' + shopEsc(s) + '" aria-pressed="' + (sel === s) + '">' + shopEsc(s) + '</button>';
@@ -62,7 +63,11 @@
     }).join('');
   }
 
-  function hint(t) { var h = document.getElementById('hint'); h.textContent = t || ''; }
+  function hint(t, ok) {
+    var h = document.getElementById('hint');
+    h.textContent = t || '';
+    h.className = ok ? 'ok' : '';
+  }
   function needSize(p) { return p.sizes.length && !st.sel[p.id]; }
 
   /* ---------- السلة ---------- */
@@ -153,7 +158,7 @@
     }
     if (b.hasAttribute('data-add')) {
       if (needSize(p)) { hint('اختار المقاس الأول.'); return; }
-      add(pid); hint('اتضاف للسلة.');
+      add(pid); hint('اتضاف للسلة.', true);
       return;
     }
     if (b.hasAttribute('data-wa1')) {
