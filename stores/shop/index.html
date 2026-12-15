@@ -52,6 +52,7 @@ body>main.wrap{padding-bottom:92px}
 .fld input:focus,.fld textarea:focus{border-color:#C9B89A;outline:none}
 .fld.bad input,.fld.bad textarea{border-color:#D9A9A9;background:#FBEFEF}
 .fine2{font-size:11.5px;color:var(--muted);line-height:1.6}
+.note-demo{border:1px solid var(--line);background:#FBF7EE;border-radius:14px;padding:10px 12px;font-size:12.5px;line-height:1.65;color:var(--muted);margin:10px 0}
 .codbox{border:1px solid #CFDFC9;background:#EEF4EC;border-radius:14px;padding:10px 12px;font-size:12.5px;font-weight:700;color:#3E5C43;line-height:1.6;margin:10px 0 14px}
 .ft{padding:26px 0 40px;text-align:center;font-size:11.5px;color:var(--muted);line-height:1.7}
 </style>
@@ -75,12 +76,15 @@ body>main.wrap{padding-bottom:92px}
     <p class="fine2" style="margin:0 0 8px">السلة على جهازك انت. الطلب مش بيتم ولا بيتدفع لحد ما المحل يرد عليك على واتساب ويأكد التوفر.</p>
     <div id="cartItems"></div>
     <div class="tot"><span>الإجمالي</span><span id="cartTotal" dir="ltr" style="unicode-bidi:isolate"></span></div>
+    <div id="fields">
     <div class="fld"><label for="fName">الاسم</label><input id="fName" autocomplete="name" placeholder="اسمك"></div>
     <div class="fld"><label for="fPhone">الموبايل</label><input id="fPhone" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
     <div class="fld"><label for="fAddr">العنوان (المحافظة + الشارع + علامة)</label><input id="fAddr" autocomplete="street-address" placeholder="الجيزة، فيصل، …"></div>
     <div class="fld"><label for="fNote">ملاحظات (اختياري)</label><textarea id="fNote" rows="2" placeholder="وقت التسليم، لون تاني، أي حاجة"></textarea></div>
+    </div>
+    <div class="note-demo" id="demoNote" hidden>المحل ده <b>تجريبي</b>: مفيش محل حقيقي بيستقبل الطلب، ومفيش بيانات بتتاخد منك. الرسالة بتتفتح جاهزة في واتساب، و<b>انت اللي بتختار المحل</b> اللي تبعتها له من عندك.</div>
     <div class="acts" style="margin:12px 0 6px">
-      <button class="btn wa" id="waOrder">ابعته على واتساب</button>
+      <button class="btn wa" id="waOrder">ابعته على واتساب (تجريبي)</button>
       <button class="btn" id="copyOrder">انسخ الطلب</button>
       <a class="btn" href="#products" id="backShop">كمّل اختيار</a>
     </div>
@@ -97,6 +101,6 @@ body>main.wrap{padding-bottom:92px}
 <div id="cartBar"><span class="sum" id="cartSum"></span><button class="btn solid" id="openCart">راجع الطلب</button></div>
 
 <script src="../shops.js?v=63"></script>
-<script src="shop.js?v=61"></script>
+<script src="shop.js?v=64"></script>
 </body>
 </html>

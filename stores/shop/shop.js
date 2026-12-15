@@ -5,6 +5,7 @@
 (function () {
   var shop = shopById(new URLSearchParams(location.search).get('s') || 'demo') || SHOPS[0];
   var KEY = 'lawn.shop.' + shop.id;
+  var live = !!shop.wa; /* محل حقيقي برقم = بياخد بيانات. تجريبي = مفيش جمع بيانات */
   var st = { items: [], form: { name: '', phone: '', addr: '', note: '' }, sel: {} };
 
   try {
@@ -56,7 +57,7 @@
           }).join('') + '</div>' +
           '<div class="acts">' +
             '<button class="btn solid" data-add="' + p.id + '">أضف للسلة</button>' +
-            '<button class="btn wa" data-wa1="' + p.id + '">اطلب على واتساب</button>' +
+            '<button class="btn wa" data-wa1="' + p.id + '">اطلب على واتساب' + (live ? '' : ' (تجريبي)') + '</button>' +
           '</div>' +
         '</div>' +
       '</article>';
@@ -128,18 +129,26 @@
     L.push('');
     L.push('الإجمالي: ' + money(sum) + ' جنيه');
     L.push('الدفع: عند الاستلام');
-    if (st.form.name) L.push('الاسم: ' + st.form.name);
-    if (st.form.phone) L.push('الموبايل: ' + st.form.phone);
-    if (st.form.addr) L.push('العنوان: ' + st.form.addr);
-    if (st.form.note) L.push('ملاحظات: ' + st.form.note);
+    if (live) {
+      if (st.form.name) L.push('الاسم: ' + st.form.name);
+      if (st.form.phone) L.push('الموبايل: ' + st.form.phone);
+      if (st.form.addr) L.push('العنوان: ' + st.form.addr);
+      if (st.form.note) L.push('ملاحظات: ' + st.form.note);
+    } else {
+      L.push('');
+      L.push('نسخة تجريبية: مفيش محل حقيقي بيستقبل الطلب ده، ومفيش بيانات اتاخدت من الزبون.');
+      L.push('الزبون بيختار المحل اللي بيبعت له الرسالة من واتساب بتاعه.');
+    }
     return L.join('\n');
   }
 
   function open(link) {
     var w = window.open(link, '_blank', 'noopener');
     document.getElementById('sendNote').textContent = w
-      ? 'واتساب اتفتح والرسالة جاهزة — دوس إرسال. الطلب مش متم ولا محجوز لحد ما المحل يرد عليك ويأكد.'
-      : 'المتصفح منع فتح واتساب. اضغط «انسخ الطلب» وابعته للمحل من واتساب بتاعك.';
+      ? (live
+        ? 'واتساب اتفتح والرسالة جاهزة — دوس إرسال. الطلب مش متم ولا محجوز لحد ما المحل يرد عليك ويأكد.'
+        : 'واتساب اتفتح والرسالة جاهزة — اختار المحل اللي هتبعت له من عندك. ده محل تجريبي، مفيش حد مستلم الطلب.')
+      : 'المتصفح منع فتح واتساب. اضغط «انسخ الطلب» وابعته من واتساب بتاعك.';
   }
 
   /* ---------- الأحداث ---------- */
@@ -185,6 +194,11 @@
     save(); renderCart();
   });
 
+  if (!live) {
+    document.getElementById('fields').hidden = true;
+    document.getElementById('demoNote').hidden = false;
+  }
+
   ['name', 'phone', 'addr', 'note'].forEach(function (f) {
     var el = document.getElementById('f' + f[0].toUpperCase() + f.slice(1));
     el.value = st.form[f] || '';
@@ -193,6 +207,7 @@
 
   document.getElementById('waOrder').addEventListener('click', function () {
     if (!st.items.length) { document.getElementById('sendNote').textContent = 'السلة فاضية.'; return; }
+    if (!live) { open(shopWaLink(shop, orderText(null))); return; }
     var bad = [];
     ['name', 'phone', 'addr'].forEach(function (f) {
       var el = document.getElementById('f' + f[0].toUpperCase() + f.slice(1));
