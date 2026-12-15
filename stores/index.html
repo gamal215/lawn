@@ -115,6 +115,7 @@
   <div id="marketStrip"></div>
 
   <nav id="tabbar" aria-label="أقسام الكنز">
+    <button class="chip" data-tab="shops" aria-pressed="false">محلات المنصة</button>
     <button class="chip" data-tab="retail" aria-pressed="true">المتاجر</button>
     <button class="chip" data-tab="b2b" aria-pressed="false">الجملة والمصانع</button>
     <button class="chip" data-tab="companies" aria-pressed="false">الشركات والشحن</button>
@@ -125,6 +126,13 @@
     <button class="chip" data-tab="deals" aria-pressed="false">الصفقات</button>
     <button class="chip" data-tab="terms" aria-pressed="false">العمولة والإعلان</button>
   </nav>
+
+  <!-- محلات على المنصة -->
+  <section id="sec-shops" hidden>
+    <p class="sec-lead">محلات على المنصة نفسها: تختار المنتج والمقاس، تحط الطلب في سلة، وتبعته على واتساب المحل. الدفع عند الاستلام — مفيش دفع أونلاين على الصفحة.</p>
+    <div id="shopsList"></div>
+    <div class="note-ok">الطلب بيتبعت على واتساب المحل ومش بيتدفع على الصفحة. المحل بيأكد التوفر والسعر، وبعدها بتدفع كاش للمندوب عند الاستلام.</div>
+  </section>
 
   <!-- المتاجر -->
   <section id="sec-retail">
@@ -288,6 +296,7 @@
 <script src="../stores.js?v=58"></script>
 <script src="../stores-global.js?v=58"></script>
 <script src="config.js?v=58"></script>
+<script src="shops.js?v=59"></script>
 <script src="content.js?v=58"></script>
 <script src="data-b2b.js?v=58"></script>
 <script src="import.js?v=58"></script>

@@ -104,7 +104,7 @@ var CALC = (function () {
       ['قيمة البضاعة', money(r.valueEgp) + ' جنيه'],
       ['الشحن', money(r.shipEgp) + ' جنيه'],
       ['التأمين', money(r.insEgp) + ' جنيه'],
-      ['قيمة CIF (الأساس الجمركي)', money(r.cif) + ' جنيه'],
+      ['CIF (الأساس الجمركي)', money(r.cif) + ' جنيه'],
       ['الوارد الجمركي (' + pct(r.dutyPct) + ')', money(r.duty) + ' جنيه'],
       ['ضريبة القيمة المضافة (' + pct(r.vatPct) + ')', money(r.vat) + ' جنيه'],
       ['تخليص وميناء', money(r.port) + ' جنيه'],

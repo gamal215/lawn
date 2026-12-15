@@ -488,7 +488,7 @@
   }
 
   /* ---------- التابات ---------- */
-  var TABS = ['retail', 'b2b', 'companies', 'market', 'import', 'calc', 'trade', 'deals', 'terms'];
+  var TABS = ['shops', 'retail', 'b2b', 'companies', 'market', 'import', 'calc', 'trade', 'deals', 'terms'];
   function show(tab) {
     TABS.forEach(function (t) {
       var el = document.getElementById('sec-' + t);
