@@ -1,6 +1,6 @@
 /* كاش بسيط: الملفات الثابتة بتتخدم من الكاش، وملفات السوق بتتحدث من الشبكة الأول.
    أي طلب خارج الموقع (زي سعر الدولار) بيعدي للشبكة عادي. */
-var CACHE = 'lawn-v3';
+var CACHE = 'lawn-v4';
 var SHELL = ['./', './stores/', './style.css', './stores/config.js', './stores/app.js', './stores/content.js', './stores/trade.js', './stores/import.js', './stores/data-b2b.js', './stores/market.js', './stores/deals.js', './stores/shops.js', './stores/shop/', './stores/customers.js', './stores/reputation.js', './stores.js', './stores-global.js', './manifest.webmanifest'];
 
 self.addEventListener('install', function (e) {
