@@ -98,7 +98,7 @@ var DEALS = (function () {
       '<div class="store-top"><div class="store-name">' + esc(d.id) + ' — ' + esc(d.item || 'صفقة') + '</div>' +
         '<div class="badges">' + statusChip(d.status) + '</div></div>' +
       '<p class="price"><b>' + n2(d.total) + ' جنيه</b> <span class="usd">— نسبة الموقع ' + ar(c.pct) + '٪ = ' + n2(c.amount) + ' جنيه</span></p>' +
-      '<p class="cats">' + esc(d.storeName || 'من غير متجر') + ' · ' + (d.qty || 1) + ' قطعة · ' + new Date(d.createdAt).toLocaleDateString('ar-EG') + '</p>' +
+      '<p class="cats">' + esc(d.storeName || 'من غير متجر') + ' · ' + ar(d.qty || 1) + ' قطعة · ' + new Date(d.createdAt).toLocaleDateString('ar-EG') + '</p>' +
       '<div class="store-foot"><span class="dom">' + (d.confirmA ? '✓' : '○') + ' ' + (d.confirmB ? '✓' : '○') + ' تأكيد الطرفين</span>' +
         '<button class="go" data-act="toggle">' + (open ? 'اقفل' : 'افتح الصفقة') + '</button></div>';
 

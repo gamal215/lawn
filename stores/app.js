@@ -160,8 +160,9 @@
   function cmpBar() {
     var bar = document.getElementById('cmpBar');
     if (!bar) return;
-    if (!CMP.length) { bar.hidden = true; bar.innerHTML = ''; return; }
+    if (!CMP.length) { bar.hidden = true; bar.innerHTML = ''; document.body.style.paddingBottom = ''; return; }
     bar.hidden = false;
+    document.body.style.paddingBottom = '56px';
     bar.innerHTML = '<span class="cmp-n">مقارنة: ' + n(CMP.length) + ' من ٣</span>' +
       '<button class="chip" id="cmpShow">اعرض المقارنة</button>' +
       '<button class="chip" id="cmpClear">مسح</button>';
@@ -225,7 +226,14 @@
     });
     document.getElementById('retailFilters').innerHTML = chipsHtml();
     document.getElementById('retailCount').textContent = list.length ? n(list.length) + ' متجر' : 'مفيش متجر بالفلتر ده';
-    document.getElementById('retailList').innerHTML = list.map(retailCard).join('') || '<p class="none">جرّب تشيل فلتر.</p>';
+    var empty = '<p class="none">جرّب تشيل فلتر.</p>';
+    if (!list.length && f.q) {
+      var others = B2B_LIST.filter(function (b) { return (b.name + ' ' + b.what).toLowerCase().indexOf(f.q.toLowerCase()) !== -1; });
+      empty = '<p class="none">مفيش متجر تجزئة بالبحث ده.' +
+        (others.length ? ' بس فيه <b>' + n(others.length) + '</b> جهة في «الجملة والمصانع» و«الشركات والشحن» بنفس الكلمة.' : '') + '</p>' +
+        (others.length ? '<div class="deal-acts"><button class="chip" id="jumpB2B">افتح قسم الجملة والمصانع</button></div>' : '');
+    }
+    document.getElementById('retailList').innerHTML = list.map(retailCard).join('') || empty;
     cmpBar();
   }
 
@@ -504,6 +512,7 @@
     document.addEventListener('click', function (e) {
       var c = e.target.closest('[data-cmp]');
       if (c) { cmpToggle(c.getAttribute('data-cmp')); return; }
+      if (e.target.id === 'jumpB2B') { show('b2b'); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
       if (e.target.id === 'cmpShow') { cmpSheet(); return; }
       if (e.target.id === 'cmpClear') { CMP = []; renderRetail(); return; }
       if (e.target.closest('[data-cmp-close]')) { var sh = document.getElementById('cmpSheet'); if (sh) sh.remove(); }

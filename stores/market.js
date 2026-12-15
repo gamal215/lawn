@@ -96,7 +96,7 @@ var MARKET = (function () {
         '<p class="mk-src">التغير: <span class="' + cls + '">' + (chg > 0 ? '+' : '') + money(chg) + '٪</span> — قراءة: ' + day(s.indexAt) + ' ' + clock(s.indexAt) + ' — المصدر: ' + INDEX_SOURCE + '</p>';
     }
     if (s.index === 'stale') {
-      return '<p class="mk-bad">المؤشر المصري مش متاح دلوقتي: آخر قراءة أقدم من ' + ar(INDEX_MAX_AGE_H) + ' ساعات. مفيش رقم معروض.</p>';
+      return '<p class="mk-bad">المؤشر المصري مش محدث: آخر قراءة ' + ar(Math.round(hoursAgo(s.indexAt))) + ' ساعة فاتت (الحد ' + ar(INDEX_MAX_AGE_H) + ' ساعات). الرقم مش معروض على إنه حالي — بيتحدث آليًا من المصدر.</p>';
     }
     if (s.index === 'fail') {
       return '<p class="mk-bad">المؤشر المصري مش متاح دلوقتي — آخر قراءة آلية مش موجودة. مفيش رقم معروض.</p>';
@@ -107,8 +107,8 @@ var MARKET = (function () {
   function paint() {
     var el = document.getElementById('marketStrip');
     if (!el) return;
-    var usd = s.fx === 'ok' ? money(s.usd) : '—';
-    var egx = s.index === 'ok' ? money(s.egx, 0) : '—';
+    var usd = s.fx === 'ok' ? money(s.usd) : (s.fx === 'stale' ? 'قديم' : '—');
+    var egx = s.index === 'ok' ? money(s.egx, 0) : (s.index === 'stale' ? 'قديم' : '—');
     el.innerHTML =
       '<div class="mk">' +
         '<div class="mk-grid">' +
