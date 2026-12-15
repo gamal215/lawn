@@ -492,7 +492,11 @@
       if (el) el.hidden = (t !== tab);
     });
     document.querySelectorAll('#tabbar .chip').forEach(function (b) {
-      b.setAttribute('aria-pressed', String(b.getAttribute('data-tab') === tab));
+      var on = b.getAttribute('data-tab') === tab;
+      b.setAttribute('aria-pressed', String(on));
+      if (on && b.scrollIntoView) {
+        try { b.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {}
+      }
     });
     if (tab === 'market') MARKET.repaint();
     if (location.hash !== '#' + tab) history.replaceState(null, '', '#' + tab);
