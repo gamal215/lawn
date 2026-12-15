@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة التاجر | كنز الملابس</title>
+<meta name="description" content="لوحة التاجر: سجّل محلك، حط منتجاتك بأسعارها، وشوف طلباتك. بتشتغل على جهازك لحد ما الباك إند يتفتح.">
+<link rel="canonical" href="https://gamal215.github.io/lawn/stores/merchant/">
+<meta name="theme-color" content="#F6F1E7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231F2A44'/%3E%3Ccircle cx='24' cy='24' r='9' fill='%23C4646A'/%3E%3Ccircle cx='42' cy='30' r='9' fill='%232F8C86'/%3E%3Ccircle cx='30' cy='43' r='9' fill='%23EFE3CE'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../style.css?v=33">
+<style>
+.store{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:12px 13px;margin-bottom:10px;box-shadow:var(--shadow)}
+.store-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.store-name{font-size:16px;font-weight:800}
+.badge{font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 9px;border:1px solid var(--line);color:var(--sage);background:#F2F5EF}
+.badge.ok{color:#2C5E3A;background:#EDF5EC;border-color:#CFE3CD}
+.store p{margin:0 0 4px;font-size:13px;color:#3F3830;line-height:1.6}
+.price b{font-weight:800}
+.cats{color:#8C8272 !important;font-size:12px !important}
+.ship{font-size:12.8px !important}
+.mk-src{font-size:11px;color:#8C8272;margin:6px 0 0;line-height:1.5}
+.mk-bad{font-size:12.5px;color:#7A3A3A;background:#F9EFEF;border:1px solid #EBD5D5;border-radius:10px;padding:8px 10px;margin:6px 0 12px}
+.note-ok{font-size:12.5px;background:#EDF5EC;border:1px solid #CFE3CD;border-radius:12px;padding:9px 11px;margin:8px 0}
+.fld{display:block;font-size:12.5px;font-weight:700;color:#3F3830;margin:8px 0}
+.fld input,.fld select{display:block;width:100%;margin-top:5px;border:1px solid var(--line);border-radius:12px;background:#FBF7EE;padding:9px 11px;font-size:14px;color:var(--ink);font-family:inherit}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}
+.count{font-size:12.5px;font-weight:700}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0 10px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right}
+.tbl th{background:#F2F5EF;font-size:11.5px}
+.deal-acts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.deal-acts .chip{font-size:12px;padding:6px 10px;background:#FBF7EE;border:1px solid var(--line);border-radius:999px}
+.mono{font-family:ui-monospace,Menlo,monospace;font-weight:700}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap top-in">
+  <a class="brand" href="../">لون<span class="dot"></span></a>
+  <nav class="jump"><a href="../">كنز الملابس</a><a href="../#deals">الصفقات</a></nav>
+</div></header>
+<main class="wrap">
+  <section class="hero" style="padding-bottom:0">
+    <h1 style="font-size:30px">لوحة التاجر</h1>
+    <p class="lead">سجّل محلك، حط منتجاتك بأسعارها، وشوف الطلبات اللي جاية من قسم الصفقات.</p>
+  </section>
+  <div id="shopApp"></div>
+</main>
+<footer class="wrap foot"><p>© جمال أيمن</p></footer>
+<script src="../../stores.js?v=33"></script>
+<script src="../config.js?v=43"></script>
+<script src="../merchant.js?v=43"></script>
+<script>
+(function(){ if (window.MERCHANT) MERCHANT.start(document.getElementById('shopApp')); })();
+</script>
+</body></html>

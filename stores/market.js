@@ -75,8 +75,8 @@ var MARKET = (function () {
 
   function fxLine() {
     if (s.fx === 'ok') {
-      return '<div class="mk-row"><span class="mk-k">الدولار الأمريكي</span><span class="mk-v">' + money(s.usd) + ' ج</span></div>' +
-        (s.eur != null ? '<div class="mk-row"><span class="mk-k">اليورو</span><span class="mk-v">' + money(s.eur) + ' ج</span></div>' : '') +
+      return '<div class="mk-row"><span class="mk-k">١ دولار أمريكي</span><span class="mk-v">= ' + money(s.usd) + ' جنيه</span></div>' +
+        (s.eur != null ? '<div class="mk-row"><span class="mk-k">١ يورو</span><span class="mk-v">= ' + money(s.eur) + ' جنيه</span></div>' : '') +
         '<p class="mk-src">المصدر: ' + FX_SOURCE + ' — آخر تحديث عند المصدر: ' + day(s.fxAt) + ' ' + clock(s.fxAt) + '</p>';
     }
     if (s.fx === 'stale') {
