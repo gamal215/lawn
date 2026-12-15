@@ -41,7 +41,7 @@ var MERCHANT = (function () {
       '<label class="fld">اسم المحل<input id="shName" type="text" value="' + esc(s.name || '') + '" placeholder="مثال: محل النور للملابس"></label>' +
       '<label class="fld">نوع النشاط<select id="shKind">' + kinds + '</select></label>' +
       '<label class="fld">المدينة<input id="shCity" type="text" value="' + esc(s.city || '') + '" placeholder="القاهرة"></label>' +
-      '<label class="fld">رقم التواصل (بيتحفظ على جهازك ومبيظهرش مقنّع غير ' + esc(mask(s.phone)) + ')<input id="shPhone" type="tel" value="' + esc(s.phone || '') + '" placeholder="01xxxxxxxxx"></label>' +
+      '<label class="fld">رقم التواصل (بيتحفظ على جهازك، وبيظهر مقنّع في البطاقة' + (s.phone ? ': ' + esc(mask(s.phone)) : '') + ')<input id="shPhone" type="tel" value="' + esc(s.phone || '') + '" placeholder="01xxxxxxxxx"></label>' +
       '<div class="deal-acts"><button class="chip" id="shSave">احفظ المحل</button>' +
       (s.name ? '<button class="chip" id="shShare">انسخ بطاقة المحل</button>' : '') + '</div>' +
       '<p class="mk-src">النسبة اللي هتظهر في بطاقتك: ' + ar((LAWN.rates[s.kind] || LAWN.rates.retail).pct) + '٪ من قيمة الصفقة. الرقم مقنّع في العرض، ومش بيتبعت لأي مكان.</p>' +
