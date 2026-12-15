@@ -38,7 +38,7 @@ var CALC = (function () {
     }).join('');
     return '' +
       '<article class="store"><div class="store-top"><div class="store-name">بيانات الشحنة</div>' +
-      (r ? '<div class="badges"><span class="badge ok">سعر الدولار من المصدر: ' + money(r) + '</span></div>' : '<div class="badges"><span class="badge no">سعر الدولار مش متاح — اكتبه بنفسك</span></div>') +
+      '<div class="badges"><span class="badge ' + (r ? 'ok' : 'no') + '" id="cRateBadge">' + (r ? 'سعر الدولار من المصدر: ' + money(r) : 'سعر الدولار مش متاح — اكتبه بنفسك') + '</span></div>' +
       '</div>' +
       '<label class="fld">قيمة البضاعة<input id="cValue" type="number" min="0" step="1" placeholder="مثال: 2000"></label>' +
       '<label class="fld">العملة<select id="cCur"><option value="USD">دولار أمريكي</option><option value="EGP">جنيه مصري</option></select></label>' +
@@ -169,6 +169,8 @@ var CALC = (function () {
     if (!el || el.value) return;
     if (!(rate > 0)) return;
     el.value = Number(rate).toFixed(2);
+    var b = document.getElementById('cRateBadge');
+    if (b) { b.className = 'badge ok'; b.innerHTML = 'سعر الدولار من المصدر: ' + money(rate); }
     render();
   }
 
