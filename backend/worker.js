@@ -20,8 +20,16 @@ const SHOPS = {
   }
 };
 
+/* CORS لازم يكون على كل رد، مش على OPTIONS بس */
+const CORS = {
+  'access-control-allow-origin': 'https://gamal215.github.io',
+  'access-control-allow-headers': 'content-type, authorization, x-admin-token',
+  'access-control-allow-methods': 'GET, POST, PATCH, OPTIONS',
+  'access-control-max-age': '86400'
+};
+
 const json = (o, s = 200) =>
-  new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+  new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...CORS } });
 
 const bad = (msg, s = 400) => json({ error: msg }, s);
 
@@ -59,7 +67,7 @@ export default {
     const method = request.method;
 
     if (method === 'OPTIONS') {
-      return new Response(null, { status: 204, headers: cors() });
+      return new Response(null, { status: 204, headers: CORS });
     }
 
     try {
