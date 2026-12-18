@@ -44,9 +44,10 @@
     var list = orders();
     wrap.hidden = !list.length;
     box.innerHTML = list.slice(0, 5).map(function (o) {
-      return '<div class="citem"><div class="nm"><b dir="ltr" style="unicode-bidi:isolate">' + shopEsc(o.code) + '</b>' +
-        '<span><span dir="ltr" style="unicode-bidi:isolate">' + shopEsc(o.at) + '</span> · <span dir="ltr" style="unicode-bidi:isolate">' + money(o.total) + '</span> جنيه</span>' +
-        '<span>' + shopEsc(o.items.join(' · ')).slice(0, 90) + '</span></div></div>';
+      return '<div class="citem"><div class="nm">' +
+        '<b dir="ltr" style="unicode-bidi:isolate;font-size:13px">' + shopEsc(o.code) + '</b>' +
+        '<span style="white-space:nowrap"><span dir="ltr" style="unicode-bidi:isolate">' + shopEsc(o.at) + '</span> · <span dir="ltr" style="unicode-bidi:isolate">' + money(o.total) + '</span> جنيه</span>' +
+        '<span style="white-space:normal">' + shopEsc(o.items.join(' · ')).slice(0, 90) + '</span></div></div>';
     }).join('');
   }
   function prod(pid) { for (var i = 0; i < shop.products.length; i++) if (shop.products[i].id === pid) return shop.products[i]; return null; }
