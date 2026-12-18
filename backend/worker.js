@@ -94,6 +94,12 @@ export default {
 
       if (path === '/api/login' && method === 'POST') {
         const { email, password } = await request.json();
+        /* حد لمحاولات الدخول: ١٠ محاولات لكل IP كل ربع ساعة */
+        const ip = request.headers.get('cf-connecting-ip') || 'x';
+        const rlKey = 'rl:login:' + ip;
+        const tries = Number((await env.SESSIONS.get(rlKey)) || 0);
+        if (tries >= 10) return bad('محاولات كتير — استنى ربع ساعة', 429);
+        await env.SESSIONS.put(rlKey, String(tries + 1), { expirationTtl: 900 });
         const u = await env.DB.prepare('SELECT * FROM users WHERE email = ?').bind((email || '').toLowerCase()).first();
         if (!u) return bad('بيانات الدخول غلط', 401);
         const h = await hash(password, u.salt);
@@ -147,75 +153,132 @@ export default {
         return json({ order_id: id, status: 'reference_submitted' });
       }
 
-      /* ---------- المتجر: كتالوج + طلبات ---------- */
-      const cat = path.match(/^\/api\/shop\/([a-z0-9_-]+)$/);
+      /* ---------- المتجر: محلات ومنتجات وطلبات ---------- */
+      /* المحل بتاع التاجر: من جدول shops، والملكية بالـuser_id */
+      async function myShop(uid) {
+        return await env.DB.prepare('SELECT * FROM shops WHERE owner_id = ? ORDER BY id LIMIT 1').bind(uid).first();
+      }
+
+      if (path === '/api/shops' && method === 'POST') {
+        const uid = await session(env, request);
+        if (!uid) return bad('لازم تسجيل دخول', 401);
+        const have = await myShop(uid);
+        if (have) return json({ shop: have.id, name: have.name, kind: have.kind, existed: true });
+        const b = await request.json();
+        const name = String(b.name || '').trim().slice(0, 60);
+        if (name.length < 2) return bad('اسم المحل قصير');
+        const kind = RATES[b.kind] ? b.kind : 'retail';
+        let id = String(b.shop_id || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 24);
+        if (id.length < 3) id = 's' + Date.now().toString(36);
+        const taken = await env.DB.prepare('SELECT id FROM shops WHERE id = ?').bind(id).first();
+        if (taken) return bad('الاسم ده محجوز، جرّب غيره', 409);
+        await env.DB.prepare('INSERT INTO shops (id, owner_id, name, kind, city, created_at) VALUES (?, ?, ?, ?, ?, ?)')
+          .bind(id, uid, name, kind, String(b.city || '').slice(0, 40), new Date().toISOString()).run();
+        return json({ shop: id, name, kind, link: '/stores/shop/?s=' + id });
+      }
+
+      if (path === '/api/shops/mine' && method === 'GET') {
+        const uid = await session(env, request);
+        if (!uid) return bad('لازم تسجيل دخول', 401);
+        const sh = await myShop(uid);
+        if (!sh) return json({ shop: null });
+        const ps = await env.DB.prepare('SELECT id, name, price, sizes, note, active FROM products WHERE shop = ? AND active = 1 ORDER BY id').bind(sh.id).all();
+        return json({ shop: sh.id, name: sh.name, kind: sh.kind, city: sh.city, link: '/stores/shop/?s=' + sh.id, products: ps.results });
+      }
+
+      if (path === '/api/products' && method === 'POST') {
+        const uid = await session(env, request);
+        if (!uid) return bad('لازم تسجيل دخول', 401);
+        const sh = await myShop(uid);
+        if (!sh) return bad('اعمل محل الأول', 409);
+        const b = await request.json();
+        const name = String(b.name || '').trim().slice(0, 60);
+        const price = Math.round(Number(b.price) * 100) / 100;
+        if (name.length < 2) return bad('اسم المنتج قصير');
+        if (!isFinite(price) || price <= 0 || price > 1000000) return bad('السعر غلط');
+        const pid = 'p' + Date.now().toString(36);
+        await env.DB.prepare('INSERT INTO products (id, shop, name, price, sizes, note, active, created_at) VALUES (?, ?, ?, ?, ?, ?, 1, ?)')
+          .bind(pid, sh.id, name, price, String(b.sizes || '').slice(0, 40), String(b.note || '').slice(0, 120), new Date().toISOString()).run();
+        return json({ id: pid, shop: sh.id, name, price });
+      }
+
+      const cat = path.match(/^\/api\/shop\/([a-z0-9-]+)$/);
       if (cat && method === 'GET') {
-        const sh = SHOPS[cat[1]];
+        const sh = await env.DB.prepare('SELECT id, name, kind, city FROM shops WHERE id = ?').bind(cat[1]).first();
         if (!sh) return bad('المحل مش موجود', 404);
-        return json({ shop: cat[1], name: sh.name, kind: sh.kind, items: sh.items });
+        const ps = await env.DB.prepare('SELECT id, name, price, sizes, note FROM products WHERE shop = ? AND active = 1 ORDER BY id').bind(sh.id).all();
+        return json({ shop: sh.id, name: sh.name, kind: sh.kind, city: sh.city, products: ps.results });
       }
 
       if (path === '/api/shop-orders' && method === 'POST') {
         const b = await request.json();
-        const sh = SHOPS[String(b.shop || '')];
+        const shopId = String(b.shop || '');
+        const sh = await env.DB.prepare('SELECT * FROM shops WHERE id = ?').bind(shopId).first();
         if (!sh) return bad('المحل مش موجود', 404);
         const items = Array.isArray(b.items) ? b.items : [];
         if (!items.length || items.length > 30) return bad('الطلب فاضي');
         let total = 0;
         const clean = [];
         for (const it of items) {
-          const p = sh.items[String(it.id || '')];
+          const p = await env.DB.prepare('SELECT * FROM products WHERE id = ? AND shop = ? AND active = 1').bind(String(it.id || ''), shopId).first();
           if (!p) return bad('منتج مش موجود');
           const qty = Math.floor(Number(it.qty));
           if (!isFinite(qty) || qty < 1 || qty > 20) return bad('كمية غلط');
           const line = Math.round(p.price * qty * 100) / 100;
           total += line;
-          clean.push({ id: it.id, name: p.name, size: String(it.size || '').slice(0, 8), qty, price: p.price, line });
+          clean.push({ id: p.id, name: p.name, size: String(it.size || '').slice(0, 8), qty, price: p.price, line });
         }
         total = Math.round(total * 100) / 100;
         if (total <= 0) return bad('الإجمالي غلط');
         const code = 'LN' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
-        const buyer = b.buyer || {};
         await env.DB.prepare(
           `INSERT INTO shop_orders (shop, ref_code, items, total, kind, status, buyer_name, buyer_phone, buyer_addr, note, created_at)
-           VALUES (?, ?, ?, ?, ?, 'new', ?, ?, ?, ?, ?)`
-        ).bind(String(b.shop), code, JSON.stringify(clean), total, sh.kind,
-          String(buyer.name || '').slice(0, 60), String(buyer.phone || '').slice(0, 30),
-          String(buyer.addr || '').slice(0, 200), String(buyer.note || '').slice(0, 200),
-          new Date().toISOString()).run();
-        return json({ ref_code: code, total, currency: 'EGP', status: 'new', items: clean, shop: String(b.shop), shop_name: sh.name });
+           VALUES (?, ?, ?, ?, ?, 'new', '', '', '', '', ?)`
+        ).bind(shopId, code, JSON.stringify(clean), total, sh.kind, new Date().toISOString()).run();
+        return json({ ref_code: code, total, currency: 'EGP', status: 'new', items: clean, shop: shopId, shop_name: sh.name });
       }
 
       if (path === '/api/shop-orders' && method === 'GET') {
         const uid = await session(env, request);
         if (!uid) return bad('لازم تسجيل دخول', 401);
-        const u = await env.DB.prepare('SELECT shop FROM users WHERE id = ?').bind(uid).first();
-        const shop = (u && u.shop) || 'demo';
+        const sh = await myShop(uid);
+        if (!sh) return json({ shop: null, pct: 0, orders: [], totals: { count: 0, sum: 0, delivered: 0, commission: 0 } });
         const rows = await env.DB.prepare(
-          'SELECT ref_code, items, total, kind, status, buyer_name, buyer_phone, buyer_addr, note, created_at, delivered_at FROM shop_orders WHERE shop = ? ORDER BY id DESC LIMIT 200'
-        ).bind(shop).all();
+          'SELECT ref_code, items, total, kind, status, created_at, delivered_at FROM shop_orders WHERE shop = ? ORDER BY id DESC LIMIT 200'
+        ).bind(sh.id).all();
         const list = rows.results.map((r) => ({ ...r, items: JSON.parse(r.items || '[]') }));
-        const pct = commissionPct(SHOPS[shop] ? SHOPS[shop].kind : 'retail', 0);
+        const pct = commissionPct(sh.kind, 0);
         let sum = 0, delivered = 0;
         list.forEach((r) => { sum += r.total; if (r.status === 'delivered') delivered += r.total; });
-        return json({ shop, pct, orders: list, totals: { count: list.length, sum: Math.round(sum * 100) / 100, delivered: Math.round(delivered * 100) / 100, commission: Math.round(delivered * pct) / 100 } });
+        return json({ shop: sh.id, shop_name: sh.name, pct, orders: list, totals: { count: list.length, sum: Math.round(sum * 100) / 100, delivered: Math.round(delivered * 100) / 100, commission: Math.round(delivered * pct) / 100 } });
       }
 
       const st = path.match(/^\/api\/shop-orders\/([A-Z0-9]+)\/status$/);
       if (st && method === 'POST') {
         const uid = await session(env, request);
         if (!uid) return bad('لازم تسجيل دخول', 401);
-        const u = await env.DB.prepare('SELECT shop FROM users WHERE id = ?').bind(uid).first();
-        const shop = (u && u.shop) || 'demo';
+        const sh = await myShop(uid);
+        if (!sh) return bad('مفيش محل على الحساب ده', 403);
         const { status } = await request.json();
         if (!['confirmed', 'delivered', 'canceled'].includes(status)) return bad('حالة غلط');
-        const o = await env.DB.prepare('SELECT * FROM shop_orders WHERE ref_code = ? AND shop = ?').bind(st[1], shop).first();
+        /* العزل: الطلب لازم يكون بتاع محل التاجر ده */
+        const o = await env.DB.prepare('SELECT * FROM shop_orders WHERE ref_code = ? AND shop = ?').bind(st[1], sh.id).first();
         if (!o) return bad('الطلب مش موجود', 404);
         const now = new Date().toISOString();
         await env.DB.prepare('UPDATE shop_orders SET status = ?, delivered_at = ? WHERE id = ?')
           .bind(status, status === 'delivered' ? now : o.delivered_at, o.id).run();
         const pct = commissionPct(o.kind, 0);
         return json({ ref_code: st[1], status, total: o.total, pct, commission: status === 'delivered' ? Math.round(o.total * pct) / 100 : 0 });
+      }
+
+      /* تتبع الطلب بالكود — من غير تسجيل دخول، ومن غير أي بيانات شخصية */
+      const tr = path.match(/^\/api\/track\/([A-Z0-9]+)$/);
+      if (tr && method === 'GET') {
+        const o = await env.DB.prepare(
+          'SELECT o.ref_code, o.total, o.status, o.created_at, o.delivered_at, s.name AS shop_name FROM shop_orders o JOIN shops s ON s.id = o.shop WHERE o.ref_code = ?'
+        ).bind(tr[1]).first();
+        if (!o) return bad('مفيش طلب بالكود ده', 404);
+        return json({ ref_code: o.ref_code, total: o.total, status: o.status, created_at: o.created_at, delivered_at: o.delivered_at, shop_name: o.shop_name });
       }
 
       /* ---------- الأدمن ---------- */

@@ -52,3 +52,24 @@ CREATE TABLE IF NOT EXISTS shop_orders (
   delivered_at TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_shop_orders_shop ON shop_orders(shop);
+
+-- محلات التاجر ومنتجاتها
+CREATE TABLE IF NOT EXISTS shops (
+  id TEXT PRIMARY KEY,
+  owner_id INTEGER NOT NULL,
+  name TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'retail',
+  city TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS products (
+  id TEXT PRIMARY KEY,
+  shop TEXT NOT NULL,
+  name TEXT NOT NULL,
+  price REAL NOT NULL,
+  sizes TEXT,
+  note TEXT,
+  active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_products_shop ON products(shop);
