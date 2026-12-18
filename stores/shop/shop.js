@@ -19,6 +19,36 @@
   } catch (e) {}
 
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+
+  /* كود الطلب: ثابت لحد ما السلة تتغير، وبيتسجل عند الزبون عشان يفتكره ويقوله للمحل */
+  var ORDERS_KEY = 'lawn.orders.' + shop.id;
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function newCode() {
+    var d = new Date(), A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = '';
+    for (var i = 0; i < 4; i++) r += A.charAt(Math.floor(Math.random() * A.length));
+    return 'LW-' + pad(d.getDate()) + pad(d.getMonth() + 1) + '-' + r;
+  }
+  function getCode() { if (!st.code) { st.code = newCode(); st.saved = false; save(); } return st.code; }
+  function orders() { try { return JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]'); } catch (e) { return []; } }
+  function recordOrder(code, items, sum) {
+    if (st.saved) return;
+    st.saved = true; save();
+    var list = orders();
+    list.unshift({ code: code, at: new Date().toISOString().slice(0, 16).replace('T', ' '), total: sum, items: items.map(function (i) { var p = prod(i.pid); return p ? p.name + ' (' + i.size + ') ×' + i.qty : ''; }).filter(Boolean) });
+    try { localStorage.setItem(ORDERS_KEY, JSON.stringify(list.slice(0, 20))); } catch (e) {}
+    renderOrders();
+  }
+  function renderOrders() {
+    var wrap = document.getElementById('ordersWrap'), box = document.getElementById('orders');
+    if (!wrap || !box) return;
+    var list = orders();
+    wrap.hidden = !list.length;
+    box.innerHTML = list.slice(0, 5).map(function (o) {
+      return '<div class="citem"><div class="nm"><b dir="ltr" style="unicode-bidi:isolate">' + shopEsc(o.code) + '</b>' +
+        '<span><span dir="ltr" style="unicode-bidi:isolate">' + shopEsc(o.at) + '</span> · <span dir="ltr" style="unicode-bidi:isolate">' + money(o.total) + '</span> جنيه</span>' +
+        '<span>' + shopEsc(o.items.join(' · ')).slice(0, 90) + '</span></div></div>';
+    }).join('');
+  }
   function prod(pid) { for (var i = 0; i < shop.products.length; i++) if (shop.products[i].id === pid) return shop.products[i]; return null; }
   function money(n) { return shopMoney(n); }
   function qty() { return st.items.reduce(function (a, i) { return a + i.qty; }, 0); }
@@ -107,11 +137,11 @@
     for (var i = 0; i < st.items.length; i++) if (st.items[i].pid === pid && st.items[i].size === s) found = st.items[i];
     if (found) found.qty++;
     else st.items.push({ pid: pid, size: s, qty: 1 });
-    save(); bar(); renderCart(); hint('');
+    st.code = null; st.saved = false; save(); bar(); renderCart(); hint('');
   }
 
   /* ---------- نص الطلب ---------- */
-  function orderText(only) {
+  function orderText(only, code) {
     var L = ['طلب جديد — ' + shop.name];
     var n = 0, sum = 0;
     st.items.forEach(function (i) {
@@ -128,6 +158,7 @@
     }
     L.push('');
     L.push('الإجمالي: ' + money(sum) + ' جنيه');
+    if (code) L.push('كود الطلب: ' + code);
     L.push('الدفع: عند الاستلام');
     if (live) {
       if (st.form.name) L.push('الاسم: ' + st.form.name);
@@ -142,11 +173,20 @@
     return L.join('\n');
   }
 
+  function sendOrder(only) {
+    var code = getCode();
+    var items = only ? [{ pid: only.pid, size: only.size, qty: 1 }] : st.items.slice();
+    var sum = only ? prod(only.pid).price : total();
+    var t = orderText(only, code);
+    recordOrder(code, items, sum);
+    open(shopWaLink(shop, t));
+  }
+
   function open(link) {
     var w = window.open(link, '_blank', 'noopener');
     document.getElementById('sendNote').textContent = w
       ? (live
-        ? 'واتساب اتفتح والرسالة جاهزة — دوس إرسال. الطلب مش متم ولا محجوز لحد ما المحل يرد عليك ويأكد.'
+        ? 'واتساب اتفتح والرسالة جاهزة — دوس إرسال. كود طلبك ' + getCode() + ' — اذكره للمحل، وهتلاقيه في «طلباتي» تحت. الطلب مش متم ولا محجوز لحد ما المحل يرد ويأكد.'
         : 'واتساب اتفتح والرسالة جاهزة — اختار المحل اللي هتبعت له من عندك. ده محل تجريبي، مفيش حد مستلم الطلب.')
       : 'المتصفح منع فتح واتساب. اضغط «انسخ الطلب» وابعته من واتساب بتاعك.';
   }
@@ -171,7 +211,7 @@
     }
     if (b.hasAttribute('data-wa1')) {
       if (needSize(p)) { hint('اختار المقاس الأول.'); return; }
-      open(shopWaLink(shop, orderText({ pid: pid, size: st.sel[pid] || p.sizes[0] || '—' })));
+      sendOrder({ pid: pid, size: st.sel[pid] || p.sizes[0] || '—' });
     }
   });
 
@@ -191,7 +231,7 @@
     if (b.hasAttribute('data-inc')) { k = +b.getAttribute('data-inc'); st.items[k].qty++; }
     else if (b.hasAttribute('data-dec')) { k = +b.getAttribute('data-dec'); st.items[k].qty--; if (st.items[k].qty < 1) st.items.splice(k, 1); }
     else if (b.hasAttribute('data-rm')) { k = +b.getAttribute('data-rm'); st.items.splice(k, 1); }
-    save(); renderCart();
+    st.code = null; st.saved = false; save(); renderCart();
   });
 
   if (!live) {
@@ -209,7 +249,7 @@
 
   document.getElementById('waOrder').addEventListener('click', function () {
     if (!st.items.length) { document.getElementById('sendNote').textContent = 'السلة فاضية.'; return; }
-    if (!live) { open(shopWaLink(shop, orderText(null))); return; }
+    if (!live) { sendOrder(null); return; }
     var bad = [];
     ['name', 'phone', 'addr'].forEach(function (f) {
       var el = document.getElementById('f' + f[0].toUpperCase() + f.slice(1));
@@ -221,11 +261,13 @@
       document.getElementById('sendNote').textContent = 'ناقص: الاسم والموبايل والعنوان — المحل محتاجهم عشان يبعت الطلب.';
       return;
     }
-    open(shopWaLink(shop, orderText(null)));
+    sendOrder(null);
   });
 
   document.getElementById('copyOrder').addEventListener('click', function () {
-    var t = orderText(null);
+    var code = getCode();
+    var t = orderText(null, code);
+    recordOrder(code, st.items.slice(), total());
     var done = function () { document.getElementById('sendNote').textContent = 'الطلب اتنسخ — ابعته للمحل من واتساب بتاعك.'; };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, done);
     else {
@@ -235,5 +277,5 @@
     }
   });
 
-  renderProducts(); renderCart();
+  renderProducts(); renderCart(); renderOrders();
 })();
