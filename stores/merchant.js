@@ -10,11 +10,17 @@ var MERCHANT = (function () {
   function ar(x) { return String(x).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
   function money(n) {
     var v = Number(n || 0).toFixed(2).split('.');
-    v[0] = v[0].replace(/\B(?=(\d{3})+(?!\d))/g, '٬');
-    return ar(v.join('.'));
+    v[0] = v[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return v.join('.');
   }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function mask(p) { var d = String(p || '').replace(/\D/g, ''); return d.length < 7 ? '' : d.slice(0, 4) + '•••' + d.slice(-3); }
+
+  var ORD_KEY = 'lawn.merchant.orders.v1';
+  var OST = { new: 'جديد', confirmed: 'اتأكد', delivered: 'اتسلم', canceled: 'اتلغى' };
+
+  function morders() { try { return JSON.parse(localStorage.getItem(ORD_KEY) || '[]'); } catch (e) { return []; } }
+  function saveMorders(l) { localStorage.setItem(ORD_KEY, JSON.stringify(l)); }
 
   function shop() { try { return JSON.parse(localStorage.getItem(SHOP_KEY) || 'null'); } catch (e) { return null; } }
   function saveShop(s) { localStorage.setItem(SHOP_KEY, JSON.stringify(s)); }
@@ -44,7 +50,7 @@ var MERCHANT = (function () {
       '<label class="fld">رقم التواصل (بيتحفظ على جهازك، وبيظهر مقنّع في البطاقة' + (s.phone ? ': ' + esc(mask(s.phone)) : '') + ')<input id="shPhone" type="tel" value="' + esc(s.phone || '') + '" placeholder="01xxxxxxxxx"></label>' +
       '<div class="deal-acts"><button class="chip" id="shSave">احفظ المحل</button>' +
       (s.name ? '<button class="chip" id="shShare">انسخ بطاقة المحل</button>' : '') + '</div>' +
-      '<p class="mk-src">النسبة اللي هتظهر في بطاقتك: ' + ar((LAWN.rates[s.kind] || LAWN.rates.retail).pct) + '٪ من قيمة الصفقة. الرقم مقنّع في العرض، ومش بيتبعت لأي مكان.</p>' +
+      '<p class="mk-src">النسبة اللي هتظهر في بطاقتك: ' + (LAWN.rates[s.kind] || LAWN.rates.retail).pct + '٪ من قيمة الصفقة. الرقم مقنّع في العرض، ومش بيتبعت لأي مكان.</p>' +
       '</article>';
   }
 
@@ -77,11 +83,40 @@ var MERCHANT = (function () {
     if (!ds.length) return '<p class="note-ok">مفيش طلبات مربوطة بالمحل ده لسه. الطلب بيتسجل في قسم «الصفقات» في صفحة المتاجر، ولما تكتب اسم المحل في خانة «اسم المتجر» بيظهر هنا.</p>';
     var total = 0, paid = 0;
     ds.forEach(function (d) { total += Number(d.total) || 0; if (d.status === 'done') paid += Number(d.total) || 0; });
-    return '<p class="ship">عدد الطلبات: <b>' + ar(ds.length) + '</b> — إجمالي القيمة: <b>' + money(total) + ' جنيه</b> — المكتمل: <b>' + money(paid) + ' جنيه</b></p>' +
+    return '<p class="ship">عدد الطلبات: <b>' + ds.length + '</b> — إجمالي القيمة: <b>' + money(total) + ' جنيه</b> — المكتمل: <b>' + money(paid) + ' جنيه</b></p>' +
       '<table class="tbl"><thead><tr><th>الطلب</th><th>القطعة</th><th>القيمة</th><th>الحالة</th></tr></thead><tbody>' +
       ds.map(function (d) {
         var st = LAWN.dealStatus[d.status] || LAWN.dealStatus.draft;
         return '<tr><td class="mono" dir="ltr">' + esc(d.id) + '</td><td>' + esc(d.item || '') + '</td><td>' + money(d.total) + ' ج</td><td>' + st.ar + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+
+  function orderForm() {
+    return '<article class="store"><div class="store-top"><div class="store-name">سجّل طلب بكوده</div><span class="badge">من رسالة الواتساب</span></div>' +
+      '<p class="mk-src">الزبون بيبعت لك رسالة فيها سطر «كود الطلب: LW-…». حط الكود والإجمالي هنا، والطلب يتحفظ عندك على الجهاز.</p>' +
+      '<label class="fld">كود الطلب<input id="oCod" type="text" dir="ltr" placeholder="LW-1812-W6XG" style="unicode-bidi:isolate"></label>' +
+      '<label class="fld">الإجمالي (جنيه)<input id="oTot" type="number" inputmode="decimal" min="0" step="0.01" placeholder="1900"></label>' +
+      '<label class="fld">القطعة (اختياري)<input id="oItem" type="text" placeholder="تيشيرت L ×2 + جاكيت XL"></label>' +
+      '<label class="fld">اسم الزبون (اختياري)<input id="oWho" type="text" placeholder="زي ما هو في الرسالة"></label>' +
+      '<div class="deal-acts"><button class="chip" id="oAdd">سجّل الطلب</button></div></article>';
+  }
+
+  function ordersList(s) {
+    var os = morders();
+    var pct = (LAWN.rates[(s && s.kind) || 'retail'] || { pct: 0 }).pct;
+    if (!os.length) return '<p class="note-ok">مفيش طلبات متسجلة لسه. أول كود تجيلك في رسالة، سجّله فوق.</p>';
+    var sum = 0, done = 0;
+    os.forEach(function (o) { sum += Number(o.total) || 0; if (o.st === 'delivered') done += Number(o.total) || 0; });
+    var fee = done * pct / 100;
+    return '<p class="ship">عدد الطلبات: <b>' + os.length + '</b> — الإجمالي: <b>' + money(sum) + ' جنيه</b> — المسلَّم: <b>' + money(done) + ' جنيه</b></p>' +
+      '<div class="note-ok">نسبة الموقع على المسلَّم (' + pct + '٪): <b>' + money(fee) + ' جنيه</b> — مستحقة تتسدد بعد تأكيد الاستلام. مفيش تحصيل تلقائي على الموقع.</div>' +
+      '<table class="tbl"><thead><tr><th>الكود</th><th>القطعة</th><th>الإجمالي</th><th>الحالة</th><th></th></tr></thead><tbody>' +
+      os.map(function (o) {
+        var acts = '';
+        if (o.st === 'new') acts = '<button class="chip" data-ost="confirmed" data-oid="' + esc(o.code) + '">اتأكد</button>';
+        else if (o.st === 'confirmed') acts = '<button class="chip" data-ost="delivered" data-oid="' + esc(o.code) + '">اتسلم</button>';
+        if (o.st === 'new' || o.st === 'confirmed') acts += '<button class="chip" data-ost="canceled" data-oid="' + esc(o.code) + '">اتلغى</button>';
+        return '<tr><td class="mono" dir="ltr">' + esc(o.code) + '</td><td>' + esc(o.item || '—') + (o.who ? '<br><span class="mk-src">' + esc(o.who) + '</span>' : '') + '</td><td dir="ltr">' + money(o.total) + '</td><td>' + (OST[o.st] || o.st) + '</td><td class="deal-acts" style="margin:0">' + acts + '</td></tr>';
       }).join('') + '</tbody></table>';
   }
 
@@ -105,14 +140,17 @@ var MERCHANT = (function () {
     root.innerHTML =
       '<div class="mk-bad" style="font-size:12.5px">اللوحة دي بتشتغل على جهازك انت: المحل والمنتجات والطلبات محفوظين في المتصفح، ومفيش سيرفر لسه. خد نسخة JSON أو ابعت بطاقة المحل، وأول ما الباك إند يتفتح نفس الشاشة هتقرأ من السيرفر.</div>' +
       shopForm() +
-      '<div class="toolbar"><span class="count">' + (ps.length ? ar(ps.length) + ' منتج' : 'مفيش منتجات') + '</span>' +
+      '<div class="toolbar"><span class="count">' + (ps.length ? ps.length + ' منتج' : 'مفيش منتجات') + '</span>' +
       '<span class="deal-acts" style="margin:0">' +
       '<button class="chip" id="pExport">نزّل نسخة JSON</button>' +
       (ps.length ? '<button class="chip" id="pCopyAll">انسخ كل المنتجات</button>' : '') +
       '</span></div>' +
       productForm() +
       ps.map(productCard).join('') +
-      '<h2 style="font-size:17px;margin:16px 0 6px">طلباتي</h2>' +
+      '<h2 style="font-size:17px;margin:16px 0 6px">طلبات المحل (بالكود)</h2>' +
+      orderForm() +
+      ordersList(s) +
+      '<h2 style="font-size:17px;margin:16px 0 6px">صفقات من سجل الصفقات</h2>' +
       ordersBlock(s);
   }
 
@@ -151,6 +189,24 @@ var MERCHANT = (function () {
       if (del) {
         if (!confirm('تمسح المنتج؟')) return;
         saveProducts(products().filter(function (p) { return p.id !== del; })); render();
+      }
+      if (t.id === 'oAdd') {
+        var code = ((document.getElementById('oCod') || {}).value || '').trim().toUpperCase();
+        var tot = Number((document.getElementById('oTot') || {}).value);
+        if (!/^LW-\d{4}-[A-Z0-9]{4}$/.test(code)) { alert('الكود بالشكل ده: LW-1812-W6XG'); return; }
+        if (!isFinite(tot) || tot <= 0) { alert('اكتب إجمالي الطلب بالجنيه.'); return; }
+        var l = morders();
+        if (l.some(function (o) { return o.code === code; })) { alert('الكود ده متسجل قبل كده.'); return; }
+        l.unshift({ code: code, total: tot, st: 'new', at: new Date().toISOString(),
+          item: ((document.getElementById('oItem') || {}).value || '').slice(0, 80),
+          who: ((document.getElementById('oWho') || {}).value || '').slice(0, 40) });
+        saveMorders(l); render();
+      }
+      var ost = t.getAttribute && t.getAttribute('data-ost');
+      if (ost) {
+        var oid = t.getAttribute('data-oid');
+        saveMorders(morders().map(function (o) { return o.code === oid ? { code: o.code, total: o.total, st: ost, at: o.at, item: o.item, who: o.who } : o; }));
+        render();
       }
       if (t.id === 'pExport') {
         var blob = new Blob([JSON.stringify({ shop: shop(), products: products() }, null, 1)], { type: 'application/json' });
