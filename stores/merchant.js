@@ -50,7 +50,7 @@ var MERCHANT = (function () {
       '<label class="fld">رقم التواصل (بيتحفظ على جهازك، وبيظهر مقنّع في البطاقة' + (s.phone ? ': ' + esc(mask(s.phone)) : '') + ')<input id="shPhone" type="tel" value="' + esc(s.phone || '') + '" placeholder="01xxxxxxxxx"></label>' +
       '<div class="deal-acts"><button class="chip" id="shSave">احفظ المحل</button>' +
       (s.name ? '<button class="chip" id="shShare">انسخ بطاقة المحل</button>' : '') + '</div>' +
-      '<p class="mk-src">النسبة اللي هتظهر في بطاقتك: ' + (LAWN.rates[s.kind] || LAWN.rates.retail).pct + '٪ من قيمة الصفقة. الرقم مقنّع في العرض، ومش بيتبعت لأي مكان.</p>' +
+      '<p class="mk-src">النسبة اللي هتظهر في بطاقتك: ' + (LAWN.rates[s.kind] || LAWN.rates.retail).pct + '% من قيمة الصفقة. الرقم مقنّع في العرض، ومش بيتبعت لأي مكان.</p>' +
       '</article>';
   }
 
@@ -63,7 +63,7 @@ var MERCHANT = (function () {
       '<label class="fld">السعر بالجنيه<input id="pPrice" type="number" min="0" step="0.5" placeholder="350"></label>' +
       '<label class="fld">الفئة<select id="pCat">' + cats + '</select></label>' +
       '<label class="fld">المقاسات (بفاصلة)<input id="pSizes" type="text" placeholder="S, M, L, XL"></label>' +
-      '<label class="fld">ملاحظة قصيرة<input id="pNote" type="text" placeholder="قطن ١٠٠٪ — متوفر ٢٠ قطعة"></label>' +
+      '<label class="fld">ملاحظة قصيرة<input id="pNote" type="text" placeholder="قطن ١٠٠% — متوفر ٢٠ قطعة"></label>' +
       '<div class="deal-acts"><button class="chip" id="pAdd">أضف المنتج</button></div></article>';
   }
 
@@ -109,7 +109,7 @@ var MERCHANT = (function () {
     os.forEach(function (o) { sum += Number(o.total) || 0; if (o.st === 'delivered') done += Number(o.total) || 0; });
     var fee = done * pct / 100;
     return '<p class="ship">عدد الطلبات: <b>' + os.length + '</b> — الإجمالي: <b>' + money(sum) + ' جنيه</b> — المسلَّم: <b>' + money(done) + ' جنيه</b></p>' +
-      '<div class="note-ok">نسبة الموقع على المسلَّم (' + pct + '٪): <b>' + money(fee) + ' جنيه</b> — مستحقة تتسدد بعد تأكيد الاستلام. مفيش تحصيل تلقائي على الموقع.</div>' +
+      '<div class="note-ok">نسبة الموقع على المسلَّم (' + pct + '%): <b>' + money(fee) + ' جنيه</b> — مستحقة تتسدد بعد تأكيد الاستلام. مفيش تحصيل تلقائي على الموقع.</div>' +
       '<table class="tbl"><thead><tr><th>الكود</th><th>القطعة</th><th>الإجمالي</th><th>الحالة</th><th></th></tr></thead><tbody>' +
       os.map(function (o) {
         var acts = '';
