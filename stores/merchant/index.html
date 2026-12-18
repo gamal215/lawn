@@ -31,6 +31,10 @@
 .tbl th{background:#F2F5EF;font-size:11.5px}
 .deal-acts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .deal-acts .chip{font-size:12px;padding:6px 10px;background:#FBF7EE;border:1px solid var(--line);border-radius:999px}
+.oitem{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:9px 11px;margin:0 0 8px}
+.oinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:12px;line-height:1.5}
+.oinfo>span{color:var(--muted);font-size:11.5px}
+.oinfo>span>span{display:inline}
 .mono{font-family:ui-monospace,Menlo,monospace;font-weight:700}
 </style>
 </head>
@@ -49,7 +53,7 @@
 <footer class="wrap foot"><p>© جمال أيمن</p></footer>
 <script src="../../stores.js?v=70"></script>
 <script src="../config.js?v=70"></script>
-<script src="../merchant.js?v=72"></script>
+<script src="../merchant.js?v=73"></script>
 <script>
 (function(){ if (window.MERCHANT) MERCHANT.start(document.getElementById('shopApp')); })();
 </script>

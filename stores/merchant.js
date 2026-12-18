@@ -126,15 +126,19 @@ var MERCHANT = (function () {
       var head = '<p class="ship">عدد الطلبات: <b>' + d.totals.count + '</b> — الإجمالي: <b>' + money(d.totals.sum) + ' جنيه</b> — المسلَّم: <b>' + money(d.totals.delivered) + ' جنيه</b></p>' +
         '<div class="note-ok">نسبة الموقع (' + d.pct + '%): <b>' + money(d.totals.commission) + ' جنيه</b> على المسلَّم — مستحقة تتسدد بعد التسليم، ومفيش تحصيل تلقائي على الموقع.</div>';
       if (!rows.length) { box.innerHTML = head + '<p class="note-ok">مفيش طلبات لسه. أول طلب من صفحة المحل بيظهر هنا على طول.</p>'; return; }
-      box.innerHTML = head + '<table class="tbl"><thead><tr><th>الكود</th><th>الطلب</th><th>الإجمالي</th><th>الحالة</th><th></th></tr></thead><tbody>' +
-        rows.map(function (o) {
-          var items = (o.items || []).map(function (i) { return i.name + (i.size ? ' (' + i.size + ')' : '') + ' ×' + i.qty; }).join(' · ');
-          var acts = '';
-          if (o.status === 'new') acts = '<button class="chip" data-ost="confirmed" data-code="' + esc(o.ref_code) + '">اتأكد</button>';
-          else if (o.status === 'confirmed') acts = '<button class="chip" data-ost="delivered" data-code="' + esc(o.ref_code) + '">اتسلم</button>';
-          if (o.status === 'new' || o.status === 'confirmed') acts += '<button class="chip" data-ost="canceled" data-code="' + esc(o.ref_code) + '">اتلغى</button>';
-          return '<tr><td class="mono" dir="ltr">' + esc(o.ref_code) + '</td><td>' + esc(items) + '</td><td dir="ltr">' + money(o.total) + '</td><td>' + (STATUS[o.status] || o.status) + '</td><td class="deal-acts" style="margin:0">' + acts + '</td></tr>';
-        }).join('') + '</tbody></table>';
+      box.innerHTML = head + rows.map(function (o) {
+        var items = (o.items || []).map(function (i) { return i.name + (i.size ? ' (' + i.size + ')' : '') + ' ×' + i.qty; }).join(' · ');
+        var acts = '';
+        if (o.status === 'new') acts = '<button class="chip" data-ost="confirmed" data-code="' + esc(o.ref_code) + '">اتأكد</button>';
+        else if (o.status === 'confirmed') acts = '<button class="chip" data-ost="delivered" data-code="' + esc(o.ref_code) + '">اتسلم</button>';
+        if (o.status === 'new' || o.status === 'confirmed') acts += '<button class="chip" data-ost="canceled" data-code="' + esc(o.ref_code) + '">اتلغى</button>';
+        return '<div class="oitem"><div class="oinfo">' +
+          '<b dir="ltr" style="unicode-bidi:isolate;font-size:12.5px">' + esc(o.ref_code) + '</b>' +
+          '<span><span dir="ltr" style="unicode-bidi:isolate">' + money(o.total) + '</span> جنيه · ' + (STATUS[o.status] || o.status) + '</span>' +
+          '<span>' + esc(items) + '</span>' +
+          (o.buyer_name ? '<span>' + esc(o.buyer_name) + (o.buyer_phone ? ' · ' + esc(o.buyer_phone) : '') + '</span>' : '') +
+        '</div><div class="deal-acts" style="margin:0">' + acts + '</div></div>';
+      }).join('');
     }).catch(function () {
       box.innerHTML = '<p class="mk-bad">مش قادر أوصل للسيرفر دلوقتي. جرّب تحديث الصفحة.</p>';
     });
