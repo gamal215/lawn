@@ -40,7 +40,8 @@ body>main.wrap{padding-bottom:92px}
 .citem{display:flex;gap:9px;align-items:center;border-bottom:1px dashed var(--line);padding:9px 0}
 .citem img{width:46px;height:58px;object-fit:cover;border-radius:8px;flex:0 0 46px}
 .citem .nm{flex:1;min-width:0;font-size:13px;font-weight:700;line-height:1.35}
-.citem .nm span{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+.citem .nm>span{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+.citem .nm>span>span{display:inline}
 .qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#FBF7EE}
 .qty button{width:34px;height:34px;border:0;background:transparent;font-weight:800;font-size:16px}
 .qty b{min-width:26px;text-align:center;font-weight:800;font-size:13px}
@@ -107,6 +108,6 @@ body>main.wrap{padding-bottom:92px}
 <div id="cartBar"><span class="sum" id="cartSum"></span><button class="btn solid" id="openCart">راجع الطلب</button></div>
 
 <script src="../shops.js?v=63"></script>
-<script src="shop.js?v=68"></script>
+<script src="shop.js?v=69"></script>
 </body>
 </html>
