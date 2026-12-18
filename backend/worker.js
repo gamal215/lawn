@@ -1,6 +1,6 @@
 /* ------------------------------------------------------------------
    lawn-api — باك إند كنز الملابس (Cloudflare Worker + D1 + KV)
-   الحالة: مكتوب ومتراجع، ومش متشرش. النشر مستني توكن Cloudflare من جيمي.
+   الحالة: متشر لايف على https://lawn-api.becky-assistant.workers.dev (D1 + KV).
    مفيش أي مفتاح دفع هنا: الدفع بيتفتح لما الحساب يتعمل.
    القواعد: كل مبلغ بيتحسب على السيرفر، ومفيش مبلغ جاي من المتصفح.
 ------------------------------------------------------------------ */
@@ -17,7 +17,7 @@ async function hash(password, saltHex) {
   const enc = new TextEncoder();
   const salt = saltHex ? hexToBuf(saltHex) : crypto.getRandomValues(new Uint8Array(16));
   const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
-  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' }, key, 256);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, key, 256);
   return { salt: bufToHex(salt), hash: bufToHex(new Uint8Array(bits)) };
 }
 const bufToHex = (b) => [...b].map((x) => x.toString(16).padStart(2, '0')).join('');

@@ -2,15 +2,17 @@ name = "lawn-api"
 main = "worker.js"
 compatibility_date = "2026-12-01"
 
-# بيتظبط لما التوكن يوصل: معرّف قاعدة D1 ومساحة KV
-# [[d1_databases]]
-# binding = "DB"
-# database_name = "lawn"
-# database_id = ""
+# متشر على https://lawn-api.becky-assistant.workers.dev
+[[d1_databases]]
+binding = "DB"
+database_name = "lawn"
+database_id = "d78be8bc-daec-4da5-a1ce-7b6ec93f1329"
 
-# [[kv_namespaces]]
-# binding = "SESSIONS"
-# id = ""
+[[kv_namespaces]]
+binding = "SESSIONS"
+id = "863a903aa716466896c0e344fdcafe9c"
 
 [vars]
-# ADMIN_TOKEN بيتحط كـ secret مش هنا: wrangler secret put ADMIN_TOKEN
+# ADMIN_TOKEN متسجل كـ secret على الـWorker (مش هنا)
+
+# ملاحظة: PBKDF2 على Workers أقصى عدد تكرارات 100000 — أي رقم أكبر بيرجع خطأ.
