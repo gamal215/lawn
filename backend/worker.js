@@ -8,6 +8,18 @@
 /* نسبة الموقع — نفس أرقام الصفحة المعلنة. السيرفر هو المرجع. */
 const RATES = { retail: 5, wholesale: 3, factory: 2, brand: 4, logistics: 2 };
 
+/* كتالوج المحلات على السيرفر — الأسعار مرجعها هنا، مش من المتصفح */
+const SHOPS = {
+  demo: {
+    name: 'محل لون', kind: 'retail',
+    items: {
+      'tee-white': { name: 'تيشيرت قطن تقيل', price: 450 },
+      'shirt-linen': { name: 'قميص كتان', price: 720 },
+      'denim-jacket': { name: 'جاكيت جينز', price: 1450 }
+    }
+  }
+};
+
 const json = (o, s = 200) =>
   new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 
@@ -127,6 +139,77 @@ export default {
         return json({ order_id: id, status: 'reference_submitted' });
       }
 
+      /* ---------- المتجر: كتالوج + طلبات ---------- */
+      const cat = path.match(/^\/api\/shop\/([a-z0-9_-]+)$/);
+      if (cat && method === 'GET') {
+        const sh = SHOPS[cat[1]];
+        if (!sh) return bad('المحل مش موجود', 404);
+        return json({ shop: cat[1], name: sh.name, kind: sh.kind, items: sh.items });
+      }
+
+      if (path === '/api/shop-orders' && method === 'POST') {
+        const b = await request.json();
+        const sh = SHOPS[String(b.shop || '')];
+        if (!sh) return bad('المحل مش موجود', 404);
+        const items = Array.isArray(b.items) ? b.items : [];
+        if (!items.length || items.length > 30) return bad('الطلب فاضي');
+        let total = 0;
+        const clean = [];
+        for (const it of items) {
+          const p = sh.items[String(it.id || '')];
+          if (!p) return bad('منتج مش موجود');
+          const qty = Math.floor(Number(it.qty));
+          if (!isFinite(qty) || qty < 1 || qty > 20) return bad('كمية غلط');
+          const line = Math.round(p.price * qty * 100) / 100;
+          total += line;
+          clean.push({ id: it.id, name: p.name, size: String(it.size || '').slice(0, 8), qty, price: p.price, line });
+        }
+        total = Math.round(total * 100) / 100;
+        if (total <= 0) return bad('الإجمالي غلط');
+        const code = 'LN' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
+        const buyer = b.buyer || {};
+        await env.DB.prepare(
+          `INSERT INTO shop_orders (shop, ref_code, items, total, kind, status, buyer_name, buyer_phone, buyer_addr, note, created_at)
+           VALUES (?, ?, ?, ?, ?, 'new', ?, ?, ?, ?, ?)`
+        ).bind(String(b.shop), code, JSON.stringify(clean), total, sh.kind,
+          String(buyer.name || '').slice(0, 60), String(buyer.phone || '').slice(0, 30),
+          String(buyer.addr || '').slice(0, 200), String(buyer.note || '').slice(0, 200),
+          new Date().toISOString()).run();
+        return json({ ref_code: code, total, currency: 'EGP', status: 'new', items: clean, shop: String(b.shop), shop_name: sh.name });
+      }
+
+      if (path === '/api/shop-orders' && method === 'GET') {
+        const uid = await session(env, request);
+        if (!uid) return bad('لازم تسجيل دخول', 401);
+        const u = await env.DB.prepare('SELECT shop FROM users WHERE id = ?').bind(uid).first();
+        const shop = (u && u.shop) || 'demo';
+        const rows = await env.DB.prepare(
+          'SELECT ref_code, items, total, kind, status, buyer_name, buyer_phone, buyer_addr, note, created_at, delivered_at FROM shop_orders WHERE shop = ? ORDER BY id DESC LIMIT 200'
+        ).bind(shop).all();
+        const list = rows.results.map((r) => ({ ...r, items: JSON.parse(r.items || '[]') }));
+        const pct = commissionPct(SHOPS[shop] ? SHOPS[shop].kind : 'retail', 0);
+        let sum = 0, delivered = 0;
+        list.forEach((r) => { sum += r.total; if (r.status === 'delivered') delivered += r.total; });
+        return json({ shop, pct, orders: list, totals: { count: list.length, sum: Math.round(sum * 100) / 100, delivered: Math.round(delivered * 100) / 100, commission: Math.round(delivered * pct) / 100 } });
+      }
+
+      const st = path.match(/^\/api\/shop-orders\/([A-Z0-9]+)\/status$/);
+      if (st && method === 'POST') {
+        const uid = await session(env, request);
+        if (!uid) return bad('لازم تسجيل دخول', 401);
+        const u = await env.DB.prepare('SELECT shop FROM users WHERE id = ?').bind(uid).first();
+        const shop = (u && u.shop) || 'demo';
+        const { status } = await request.json();
+        if (!['confirmed', 'delivered', 'canceled'].includes(status)) return bad('حالة غلط');
+        const o = await env.DB.prepare('SELECT * FROM shop_orders WHERE ref_code = ? AND shop = ?').bind(st[1], shop).first();
+        if (!o) return bad('الطلب مش موجود', 404);
+        const now = new Date().toISOString();
+        await env.DB.prepare('UPDATE shop_orders SET status = ?, delivered_at = ? WHERE id = ?')
+          .bind(status, status === 'delivered' ? now : o.delivered_at, o.id).run();
+        const pct = commissionPct(o.kind, 0);
+        return json({ ref_code: st[1], status, total: o.total, pct, commission: status === 'delivered' ? Math.round(o.total * pct) / 100 : 0 });
+      }
+
       /* ---------- الأدمن ---------- */
       if (path.startsWith('/api/admin/')) {
         const admin = request.headers.get('x-admin-token') || '';
@@ -182,6 +265,6 @@ function cors() {
   return {
     'access-control-allow-origin': 'https://gamal215.github.io',
     'access-control-allow-headers': 'content-type, authorization, x-admin-token',
-    'access-control-allow-methods': 'GET, POST, OPTIONS'
+    'access-control-allow-methods': 'GET, POST, PATCH, OPTIONS'
   };
 }

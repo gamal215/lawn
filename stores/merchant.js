@@ -16,11 +16,20 @@ var MERCHANT = (function () {
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function mask(p) { var d = String(p || '').replace(/\D/g, ''); return d.length < 7 ? '' : d.slice(0, 4) + '•••' + d.slice(-3); }
 
-  var ORD_KEY = 'lawn.merchant.orders.v1';
-  var OST = { new: 'جديد', confirmed: 'اتأكد', delivered: 'اتسلم', canceled: 'اتلغى' };
-
-  function morders() { try { return JSON.parse(localStorage.getItem(ORD_KEY) || '[]'); } catch (e) { return []; } }
-  function saveMorders(l) { localStorage.setItem(ORD_KEY, JSON.stringify(l)); }
+  /* ---------- الاتصال بالسيرفر الحقيقي ---------- */
+  var API = 'https://lawn-api.becky-assistant.workers.dev';
+  var TKEY = 'lawn.api.token';
+  function tok() { try { return localStorage.getItem(TKEY) || ''; } catch (e) { return ''; } }
+  function setTok(t) { try { t ? localStorage.setItem(TKEY, t) : localStorage.removeItem(TKEY); } catch (e) {} }
+  function api(path, opts) {
+    opts = opts || {};
+    var h = { 'content-type': 'application/json' };
+    if (tok()) h.authorization = 'Bearer ' + tok();
+    opts.headers = h;
+    return fetch(API + path, opts).then(function (r) {
+      return r.json().then(function (j) { return { ok: r.ok, j: j }; });
+    });
+  }
 
   function shop() { try { return JSON.parse(localStorage.getItem(SHOP_KEY) || 'null'); } catch (e) { return null; } }
   function saveShop(s) { localStorage.setItem(SHOP_KEY, JSON.stringify(s)); }
@@ -91,33 +100,44 @@ var MERCHANT = (function () {
       }).join('') + '</tbody></table>';
   }
 
-  function orderForm() {
-    return '<article class="store"><div class="store-top"><div class="store-name">سجّل طلب بكوده</div><span class="badge">من رسالة الواتساب</span></div>' +
-      '<p class="mk-src">الزبون بيبعت لك رسالة فيها سطر «كود الطلب: LW-…». حط الكود والإجمالي هنا، والطلب يتحفظ عندك على الجهاز.</p>' +
-      '<label class="fld">كود الطلب<input id="oCod" type="text" dir="ltr" placeholder="LW-1812-W6XG" style="unicode-bidi:isolate"></label>' +
-      '<label class="fld">الإجمالي (جنيه)<input id="oTot" type="number" inputmode="decimal" min="0" step="0.01" placeholder="1900"></label>' +
-      '<label class="fld">القطعة (اختياري)<input id="oItem" type="text" placeholder="تيشيرت L ×2 + جاكيت XL"></label>' +
-      '<label class="fld">اسم الزبون (اختياري)<input id="oWho" type="text" placeholder="زي ما هو في الرسالة"></label>' +
-      '<div class="deal-acts"><button class="chip" id="oAdd">سجّل الطلب</button></div></article>';
+  function authBlock() {
+    if (tok()) {
+      return '<div class="toolbar"><span class="count">متصل بالسيرفر — الطلبات بتتقرا وتتحدث عليه</span>' +
+        '<span class="deal-acts" style="margin:0"><button class="chip" id="apiOut">خروج</button></span></div>';
+    }
+    return '<article class="store"><div class="store-top"><div class="store-name">دخول التاجر</div><span class="badge">لازم للطلبات</span></div>' +
+      '<p class="mk-src">الطلبات محفوظة على السيرفر. سجّل دخول بنفس إيميل المحل عشان تشوف طلباتك وتغيّر حالتها.</p>' +
+      '<label class="fld">الإيميل<input id="aEmail" type="email" dir="ltr" autocomplete="username"></label>' +
+      '<label class="fld">كلمة السر (٨ حروف على الأقل)<input id="aPass" type="password" autocomplete="current-password"></label>' +
+      '<div class="deal-acts"><button class="chip" id="aLogin">دخول</button><button class="chip" id="aReg">حساب جديد</button></div>' +
+      '<p class="mk-src" id="aMsg"></p></article>';
   }
 
-  function ordersList(s) {
-    var os = morders();
-    var pct = (LAWN.rates[(s && s.kind) || 'retail'] || { pct: 0 }).pct;
-    if (!os.length) return '<p class="note-ok">مفيش طلبات متسجلة لسه. أول كود تجيلك في رسالة، سجّله فوق.</p>';
-    var sum = 0, done = 0;
-    os.forEach(function (o) { sum += Number(o.total) || 0; if (o.st === 'delivered') done += Number(o.total) || 0; });
-    var fee = done * pct / 100;
-    return '<p class="ship">عدد الطلبات: <b>' + os.length + '</b> — الإجمالي: <b>' + money(sum) + ' جنيه</b> — المسلَّم: <b>' + money(done) + ' جنيه</b></p>' +
-      '<div class="note-ok">نسبة الموقع على المسلَّم (' + pct + '%): <b>' + money(fee) + ' جنيه</b> — مستحقة تتسدد بعد تأكيد الاستلام. مفيش تحصيل تلقائي على الموقع.</div>' +
-      '<table class="tbl"><thead><tr><th>الكود</th><th>القطعة</th><th>الإجمالي</th><th>الحالة</th><th></th></tr></thead><tbody>' +
-      os.map(function (o) {
-        var acts = '';
-        if (o.st === 'new') acts = '<button class="chip" data-ost="confirmed" data-oid="' + esc(o.code) + '">اتأكد</button>';
-        else if (o.st === 'confirmed') acts = '<button class="chip" data-ost="delivered" data-oid="' + esc(o.code) + '">اتسلم</button>';
-        if (o.st === 'new' || o.st === 'confirmed') acts += '<button class="chip" data-ost="canceled" data-oid="' + esc(o.code) + '">اتلغى</button>';
-        return '<tr><td class="mono" dir="ltr">' + esc(o.code) + '</td><td>' + esc(o.item || '—') + (o.who ? '<br><span class="mk-src">' + esc(o.who) + '</span>' : '') + '</td><td dir="ltr">' + money(o.total) + '</td><td>' + (OST[o.st] || o.st) + '</td><td class="deal-acts" style="margin:0">' + acts + '</td></tr>';
-      }).join('') + '</tbody></table>';
+  var STATUS = { new: 'جديد', confirmed: 'اتأكد', delivered: 'اتسلم', canceled: 'اتلغى' };
+
+  function loadOrders() {
+    var box = document.getElementById('apiOrders');
+    if (!box) return;
+    if (!tok()) { box.innerHTML = '<p class="note-ok">سجّل دخول عشان تشوف طلبات المحل من السيرفر.</p>'; return; }
+    box.innerHTML = '<p class="mk-src">بجيب الطلبات…</p>';
+    api('/api/shop-orders').then(function (r) {
+      if (!r.ok) { box.innerHTML = '<p class="mk-bad">' + esc(r.j.error || 'مش قادر أجيب الطلبات') + '</p>'; return; }
+      var d = r.j, rows = d.orders || [];
+      var head = '<p class="ship">عدد الطلبات: <b>' + d.totals.count + '</b> — الإجمالي: <b>' + money(d.totals.sum) + ' جنيه</b> — المسلَّم: <b>' + money(d.totals.delivered) + ' جنيه</b></p>' +
+        '<div class="note-ok">نسبة الموقع (' + d.pct + '%): <b>' + money(d.totals.commission) + ' جنيه</b> على المسلَّم — مستحقة تتسدد بعد التسليم، ومفيش تحصيل تلقائي على الموقع.</div>';
+      if (!rows.length) { box.innerHTML = head + '<p class="note-ok">مفيش طلبات لسه. أول طلب من صفحة المحل بيظهر هنا على طول.</p>'; return; }
+      box.innerHTML = head + '<table class="tbl"><thead><tr><th>الكود</th><th>الطلب</th><th>الإجمالي</th><th>الحالة</th><th></th></tr></thead><tbody>' +
+        rows.map(function (o) {
+          var items = (o.items || []).map(function (i) { return i.name + (i.size ? ' (' + i.size + ')' : '') + ' ×' + i.qty; }).join(' · ');
+          var acts = '';
+          if (o.status === 'new') acts = '<button class="chip" data-ost="confirmed" data-code="' + esc(o.ref_code) + '">اتأكد</button>';
+          else if (o.status === 'confirmed') acts = '<button class="chip" data-ost="delivered" data-code="' + esc(o.ref_code) + '">اتسلم</button>';
+          if (o.status === 'new' || o.status === 'confirmed') acts += '<button class="chip" data-ost="canceled" data-code="' + esc(o.ref_code) + '">اتلغى</button>';
+          return '<tr><td class="mono" dir="ltr">' + esc(o.ref_code) + '</td><td>' + esc(items) + '</td><td dir="ltr">' + money(o.total) + '</td><td>' + (STATUS[o.status] || o.status) + '</td><td class="deal-acts" style="margin:0">' + acts + '</td></tr>';
+        }).join('') + '</tbody></table>';
+    }).catch(function () {
+      box.innerHTML = '<p class="mk-bad">مش قادر أوصل للسيرفر دلوقتي. جرّب تحديث الصفحة.</p>';
+    });
   }
 
   function shareText(s) {
@@ -147,11 +167,12 @@ var MERCHANT = (function () {
       '</span></div>' +
       productForm() +
       ps.map(productCard).join('') +
-      '<h2 style="font-size:17px;margin:16px 0 6px">طلبات المحل (بالكود)</h2>' +
-      orderForm() +
-      ordersList(s) +
+      '<h2 style="font-size:17px;margin:16px 0 6px">طلبات المحل (من السيرفر)</h2>' +
+      authBlock() +
+      '<div id="apiOrders"></div>' +
       '<h2 style="font-size:17px;margin:16px 0 6px">صفقات من سجل الصفقات</h2>' +
       ordersBlock(s);
+    loadOrders();
   }
 
   function bind() {
@@ -190,23 +211,23 @@ var MERCHANT = (function () {
         if (!confirm('تمسح المنتج؟')) return;
         saveProducts(products().filter(function (p) { return p.id !== del; })); render();
       }
-      if (t.id === 'oAdd') {
-        var code = ((document.getElementById('oCod') || {}).value || '').trim().toUpperCase();
-        var tot = Number((document.getElementById('oTot') || {}).value);
-        if (!/^LW-\d{4}-[A-Z0-9]{4}$/.test(code)) { alert('الكود بالشكل ده: LW-1812-W6XG'); return; }
-        if (!isFinite(tot) || tot <= 0) { alert('اكتب إجمالي الطلب بالجنيه.'); return; }
-        var l = morders();
-        if (l.some(function (o) { return o.code === code; })) { alert('الكود ده متسجل قبل كده.'); return; }
-        l.unshift({ code: code, total: tot, st: 'new', at: new Date().toISOString(),
-          item: ((document.getElementById('oItem') || {}).value || '').slice(0, 80),
-          who: ((document.getElementById('oWho') || {}).value || '').slice(0, 40) });
-        saveMorders(l); render();
+      if (t.id === 'aLogin' || t.id === 'aReg') {
+        var em = ((document.getElementById('aEmail') || {}).value || '').trim();
+        var pw = ((document.getElementById('aPass') || {}).value || '');
+        var msg = document.getElementById('aMsg');
+        if (!em || pw.length < 8) { msg.textContent = 'اكتب الإيميل وكلمة سر ٨ حروف على الأقل.'; return; }
+        api(t.id === 'aReg' ? '/api/register' : '/api/login', { method: 'POST', body: JSON.stringify({ email: em, password: pw }) })
+          .then(function (r) {
+            if (!r.ok || !r.j.token) { msg.textContent = r.j.error || 'مش قادر أسجل الدخول'; return; }
+            setTok(r.j.token); render();
+          }).catch(function () { msg.textContent = 'مش قادر أوصل للسيرفر.'; });
       }
+      if (t.id === 'apiOut') { setTok(''); render(); }
       var ost = t.getAttribute && t.getAttribute('data-ost');
       if (ost) {
-        var oid = t.getAttribute('data-oid');
-        saveMorders(morders().map(function (o) { return o.code === oid ? { code: o.code, total: o.total, st: ost, at: o.at, item: o.item, who: o.who } : o; }));
-        render();
+        var code = t.getAttribute('data-code');
+        api('/api/shop-orders/' + encodeURIComponent(code) + '/status', { method: 'POST', body: JSON.stringify({ status: ost }) })
+          .then(function () { loadOrders(); });
       }
       if (t.id === 'pExport') {
         var blob = new Blob([JSON.stringify({ shop: shop(), products: products() }, null, 1)], { type: 'application/json' });

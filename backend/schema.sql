@@ -37,3 +37,18 @@ CREATE TABLE IF NOT EXISTS audit (
 
 CREATE INDEX IF NOT EXISTS idx_orders_user ON orders(user_id);
 CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
+
+-- طلبات المتجر (من صفحة المحل للوحة التاجر)
+CREATE TABLE IF NOT EXISTS shop_orders (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  shop TEXT NOT NULL,
+  ref_code TEXT UNIQUE NOT NULL,
+  items TEXT NOT NULL,
+  total REAL NOT NULL,
+  kind TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'new',
+  buyer_name TEXT, buyer_phone TEXT, buyer_addr TEXT, note TEXT,
+  created_at TEXT NOT NULL,
+  delivered_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_shop_orders_shop ON shop_orders(shop);
