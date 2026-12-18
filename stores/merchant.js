@@ -7,6 +7,7 @@ var MERCHANT = (function () {
   var API = 'https://lawn-api.becky-assistant.workers.dev';
   var TKEY = 'lawn.api.token';
 
+  var ST = { new: 'جديد', confirmed: 'اتأكد', delivered: 'اتسلم', canceled: 'اتلغى' };
   var ME = { loaded: false, shop: null, name: '', kind: '', link: '', products: [], error: '' };
   var ORDERS = { loading: false, data: null, error: '' };
   var EDIT = null;   /* معرّف المنتج اللي بيتعدّل، أو null */
@@ -121,6 +122,13 @@ var MERCHANT = (function () {
       }).join('');
   }
 
+  function waMsg(o, stTxt) {
+    var track = 'https://gamal215.github.io/lawn/stores/track/?code=' + encodeURIComponent(o.ref_code);
+    return 'طلبك ' + o.ref_code + ' من ' + ME.name + '\n' +
+      'الحالة: ' + stTxt + '\n' +
+      'تابع الطلب من هنا: ' + track;
+  }
+
   function renderOrders() {
     var box = document.getElementById('apiOrders');
     if (!box) return;
@@ -133,13 +141,14 @@ var MERCHANT = (function () {
     var head = '<p class="ship">عدد الطلبات: <b>' + d.totals.count + '</b> — الإجمالي: <b>' + money(d.totals.sum) + ' جنيه</b> — المسلَّم: <b>' + money(d.totals.delivered) + ' جنيه</b></p>' +
       '<div class="note-ok">نسبة الموقع (' + d.pct + '%): <b>' + money(d.totals.commission) + ' جنيه</b> على المسلَّم — مستحقة تتسدد بعد التسليم، ومفيش تحصيل تلقائي على الموقع.</div>';
     if (!d.orders.length) { box.innerHTML = head + '<p class="note-ok">مفيش طلبات لسه. أول طلب من لينك محلك بيظهر هنا على طول.</p>'; return; }
-    var ST = { new: 'جديد', confirmed: 'اتأكد', delivered: 'اتسلم', canceled: 'اتلغى' };
     box.innerHTML = head + d.orders.map(function (o) {
       var items = (o.items || []).map(function (i) { return i.name + (i.size ? ' (' + i.size + ')' : '') + ' ×' + i.qty; }).join(' · ');
       var acts = '';
       if (o.status === 'new') acts = '<button class="chip" data-ost="confirmed" data-code="' + esc(o.ref_code) + '">اتأكد</button>';
       else if (o.status === 'confirmed') acts = '<button class="chip" data-ost="delivered" data-code="' + esc(o.ref_code) + '">اتسلم</button>';
       if (o.status === 'new' || o.status === 'confirmed') acts += '<button class="chip" data-ost="canceled" data-code="' + esc(o.ref_code) + '">اتلغى</button>';
+      acts += '<button class="chip" data-wa="' + esc(o.ref_code) + '">واتساب للزبون</button>' +
+        '<button class="chip" data-copy="' + esc(o.ref_code) + '">انسخ الرسالة</button>';
       return '<div class="oitem"><div class="oinfo">' +
         '<b dir="ltr" style="unicode-bidi:isolate;font-size:12.5px">' + esc(o.ref_code) + '</b>' +
         '<span><span dir="ltr" style="unicode-bidi:isolate">' + money(o.total) + '</span> جنيه · ' + (ST[o.status] || o.status) + '</span>' +
@@ -240,9 +249,16 @@ var MERCHANT = (function () {
         api('/api/shop-orders/' + encodeURIComponent(code) + '/status', { method: 'POST', body: JSON.stringify({ status: ost }) })
           .then(function () { loadOrders(); });
       }
+      var wa = t.getAttribute && t.getAttribute('data-wa');
+      if (wa) {
+        var ord = ((ORDERS.data && ORDERS.data.orders) || []).filter(function (x) { return x.ref_code === wa; })[0];
+        if (ord) window.open('https://wa.me/?text=' + encodeURIComponent(waMsg(ord, ST[ord.status] || ord.status)), '_blank');
+      }
       var cp = t.getAttribute && t.getAttribute('data-copy');
       if (cp && navigator.clipboard) {
-        navigator.clipboard.writeText(cp).then(function () { t.textContent = 'اتنسخ ✓'; }, function () {});
+        var o2 = ((ORDERS.data && ORDERS.data.orders) || []).filter(function (x) { return x.ref_code === cp; })[0];
+        var txt = o2 ? waMsg(o2, ST[o2.status] || o2.status) : cp;
+        navigator.clipboard.writeText(txt).then(function () { t.textContent = 'اتنسخ ✓'; }, function () {});
       }
     });
   }
