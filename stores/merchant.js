@@ -101,7 +101,7 @@ var MERCHANT = (function () {
       '<label class="fld">اسم المنتج<input id="pName" type="text" placeholder="تيشيرت قطن"></label>' +
       '<label class="fld">السعر (جنيه)<input id="pPrice" type="number" inputmode="decimal" min="1" step="0.01" placeholder="450"></label>' +
       '<label class="fld">المقاسات (بفاصلة، اختياري)<input id="pSizes" type="text" dir="ltr" placeholder="S,M,L,XL"></label>' +
-      '<label class="fld">ملاحظة قصيرة<input id="pNote" type="text" placeholder="قطن ١٠٠٪ — متوفر 20 قطعة"></label>' +
+      '<label class="fld">ملاحظة قصيرة<input id="pNote" type="text" placeholder="قطن 100% — متوفر 20 قطعة"></label>' +
       '<div class="deal-acts"><button class="chip" id="pAdd">أضف المنتج</button></div>' +
       '<p class="mk-src" id="pMsg"></p></article>' +
       '<div class="toolbar"><span class="count">' + (ps.length ? ps.length + ' منتج في المحل' : 'مفيش منتجات لسه') + '</span></div>' +
