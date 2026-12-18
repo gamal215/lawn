@@ -83,7 +83,7 @@
           return {
             id: p.id, name: p.name, price: Number(p.price),
             sizes: String(p.sizes || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean),
-            color: '', note: p.note || '', img: p.id
+            color: '', note: p.note || '', img: p.img ? 'api' : p.id
           };
         });
         document.title = shop.name + ' | كنز الملابس';

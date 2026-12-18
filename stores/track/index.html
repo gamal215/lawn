@@ -19,9 +19,12 @@
 .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .row b{font-weight:800}
 .steps{display:flex;gap:6px;margin:12px 0 4px}
-.step{flex:1;text-align:center;font-size:11px;font-weight:800;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:7px 4px;background:#FBF7EE}
-.step.on{background:#EDF5EC;border-color:#CFE3CD;color:#2C5E3A}
-.step.bad{background:#F9EFEF;border-color:#EBD5D5;color:#7A3A3A}
+.steps-line{display:flex;align-items:center;gap:4px;margin:14px 0 2px}
+.dot{flex:1;height:4px;border-radius:999px;background:var(--line)}
+.dot.on{background:#2F8C86}
+.step{flex:1;text-align:center;font-size:11px;font-weight:700;color:#B4A995;padding:4px 2px;background:none;border:0}
+.step.on{color:#2C5E3A;font-weight:800}
+.step.bad{color:#7A3A3A}
 </style>
 </head>
 <body>
@@ -63,18 +66,24 @@
         if (!r.ok) { msg.textContent = r.j.error || 'مفيش طلب بالكود ده'; res.innerHTML = ''; return; }
         msg.textContent = '';
         var d = r.j;
-        var steps = ['new', 'confirmed', 'delivered'].map(function (k) {
-          var on = k === d.status || (k === 'new') || (k === 'confirmed' && d.status === 'delivered');
-          var cls = d.status === 'canceled' ? 'bad' : (on ? 'on' : '');
-          return '<div class="step ' + cls + '">' + ST[k] + '</div>';
+        var order = ['new', 'confirmed', 'delivered'];
+        var idx = order.indexOf(d.status);
+        var line = order.map(function (k, i) {
+          return '<div class="dot' + (idx >= i && idx >= 0 ? ' on' : '') + '"></div>';
+        }).join('');
+        var steps = order.map(function (k, i) {
+          var cls = d.status === 'canceled' ? 'bad' : (idx === i ? 'on' : '');
+          var mark = (idx > i && d.status !== 'canceled') ? '✓ ' : '';
+          return '<div class="step ' + cls + '">' + mark + ST[k] + '</div>';
         }).join('');
         res.innerHTML = '<div class="card">' +
           '<div class="row"><span>المحل</span><b>' + esc(d.shop_name) + '</b></div>' +
           '<div class="row"><span>الكود</span><b dir="ltr" style="unicode-bidi:isolate">' + esc(d.ref_code) + '</b></div>' +
           '<div class="row"><span>الإجمالي</span><b><span dir="ltr" style="unicode-bidi:isolate">' + money(d.total) + '</span> جنيه</b></div>' +
           '<div class="row"><span>الحالة</span><b>' + (ST[d.status] || esc(d.status)) + '</b></div>' +
+          '<div class="steps-line">' + line + '</div>' +
           '<div class="steps">' + steps + '</div>' +
-          '<p style="font-size:11.5px;color:var(--muted);margin:10px 0 0">الدفع عند الاستلام. الحالة دي بيتحدّثها صاحب المحل من لوحته، والسيرفر هو اللي بيقولها.</p>' +
+          '<p style="font-size:11.5px;color:var(--muted);margin:10px 0 0">الحالة دي للعرض بس — بيتحدّثها صاحب المحل من لوحته، ومش بتتغير من هنا. الدفع عند الاستلام.</p>' +
         '</div>';
       })
       .catch(function () { msg.textContent = 'مش قادر أوصل للسيرفر دلوقتي — جرّب تاني.'; });

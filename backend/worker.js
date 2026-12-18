@@ -33,6 +33,20 @@ const json = (o, s = 200) =>
 
 const bad = (msg, s = 400) => json({ error: msg }, s);
 
+/* صورة المنتج في KV (مجاني، ومحتاجش كارت): أقصى ٤٠٠ كيلو، JPEG بعد التصغير من المتصفح */
+async function saveImage(env, shop, pid, dataUrl) {
+  try {
+    const m = String(dataUrl).match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
+    if (!m) return '';
+    const bin = atob(m[2]);
+    if (bin.length > 400 * 1024) return '';
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    await env.MEDIA.put('img:' + shop + ':' + pid, bytes, { metadata: { type: m[1] } });
+    return '1';
+  } catch (e) { return ''; }
+}
+
 async function hash(password, saltHex) {
   const enc = new TextEncoder();
   const salt = saltHex ? hexToBuf(saltHex) : crypto.getRandomValues(new Uint8Array(16));
@@ -182,7 +196,8 @@ export default {
         if (!uid) return bad('لازم تسجيل دخول', 401);
         const sh = await myShop(uid);
         if (!sh) return json({ shop: null });
-        const ps = await env.DB.prepare('SELECT id, name, price, sizes, note, active FROM products WHERE shop = ? AND active = 1 ORDER BY id').bind(sh.id).all();
+        const ps = await env.DB.prepare('SELECT id, name, price, sizes, note, img, active FROM products WHERE shop = ? AND active = 1 ORDER BY id').bind(sh.id).all();
+        ps.results.forEach((p) => { p.img = !!p.img; });
         return json({ shop: sh.id, name: sh.name, kind: sh.kind, city: sh.city, link: '/stores/shop/?s=' + sh.id, products: ps.results });
       }
 
@@ -197,16 +212,53 @@ export default {
         if (name.length < 2) return bad('اسم المنتج قصير');
         if (!isFinite(price) || price <= 0 || price > 1000000) return bad('السعر غلط');
         const pid = 'p' + Date.now().toString(36);
-        await env.DB.prepare('INSERT INTO products (id, shop, name, price, sizes, note, active, created_at) VALUES (?, ?, ?, ?, ?, ?, 1, ?)')
-          .bind(pid, sh.id, name, price, String(b.sizes || '').slice(0, 40), String(b.note || '').slice(0, 120), new Date().toISOString()).run();
-        return json({ id: pid, shop: sh.id, name, price });
+        let img = '';
+        if (b.image) {
+          img = await saveImage(env, sh.id, pid, b.image);
+          if (!img) return bad('الصورة كبيرة أو مش صورة — أقصى حجم ٤٠٠ كيلو');
+        }
+        await env.DB.prepare('INSERT INTO products (id, shop, name, price, sizes, note, img, active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)')
+          .bind(pid, sh.id, name, price, String(b.sizes || '').slice(0, 40), String(b.note || '').slice(0, 120), img, new Date().toISOString()).run();
+        return json({ id: pid, shop: sh.id, name, price, img: !!img });
+      }
+
+      const pEdit = path.match(/^\/api\/products\/([a-z0-9]+)$/);
+      if (pEdit && (method === 'POST' || method === 'DELETE')) {
+        const uid = await session(env, request);
+        if (!uid) return bad('لازم تسجيل دخول', 401);
+        const sh = await myShop(uid);
+        if (!sh) return bad('مفيش محل على الحساب', 403);
+        const row = await env.DB.prepare('SELECT * FROM products WHERE id = ? AND shop = ?').bind(pEdit[1], sh.id).first();
+        if (!row) return bad('المنتج مش موجود', 404);
+        if (method === 'DELETE') {
+          await env.DB.prepare('UPDATE products SET active = 0 WHERE id = ?').bind(row.id).run();
+          return json({ id: row.id, deleted: true });
+        }
+        const b = await request.json();
+        const name = b.name != null ? String(b.name).trim().slice(0, 60) : row.name;
+        const price = b.price != null ? Math.round(Number(b.price) * 100) / 100 : row.price;
+        if (name.length < 2) return bad('اسم المنتج قصير');
+        if (!isFinite(price) || price <= 0 || price > 1000000) return bad('السعر غلط');
+        let img = row.img || '';
+        if (b.image) { const ni = await saveImage(env, sh.id, row.id, b.image); if (ni) img = ni; }
+        await env.DB.prepare('UPDATE products SET name = ?, price = ?, sizes = ?, note = ?, img = ? WHERE id = ?')
+          .bind(name, price, b.sizes != null ? String(b.sizes).slice(0, 40) : row.sizes, b.note != null ? String(b.note).slice(0, 120) : row.note, img, row.id).run();
+        return json({ id: row.id, name, price, img: !!img });
+      }
+
+      const imgGet = path.match(/^\/api\/img\/([a-z0-9-]+)\/([a-z0-9]+)$/);
+      if (imgGet && method === 'GET') {
+        const v = await env.MEDIA.get('img:' + imgGet[1] + ':' + imgGet[2], { type: 'arrayBuffer' });
+        if (!v) return bad('مفيش صورة', 404);
+        return new Response(v, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=31536000, immutable', ...CORS } });
       }
 
       const cat = path.match(/^\/api\/shop\/([a-z0-9-]+)$/);
       if (cat && method === 'GET') {
         const sh = await env.DB.prepare('SELECT id, name, kind, city FROM shops WHERE id = ?').bind(cat[1]).first();
         if (!sh) return bad('المحل مش موجود', 404);
-        const ps = await env.DB.prepare('SELECT id, name, price, sizes, note FROM products WHERE shop = ? AND active = 1 ORDER BY id').bind(sh.id).all();
+        const ps = await env.DB.prepare('SELECT id, name, price, sizes, note, img FROM products WHERE shop = ? AND active = 1 ORDER BY id').bind(sh.id).all();
+        ps.results.forEach((p) => { p.img = !!p.img; });
         return json({ shop: sh.id, name: sh.name, kind: sh.kind, city: sh.city, products: ps.results });
       }
 

@@ -9,6 +9,8 @@ var MERCHANT = (function () {
 
   var ME = { loaded: false, shop: null, name: '', kind: '', link: '', products: [], error: '' };
   var ORDERS = { loading: false, data: null, error: '' };
+  var EDIT = null;   /* معرّف المنتج اللي بيتعدّل، أو null */
+  var IMG = '';      /* صورة المنتج بعد التصغير (data URL) */
   var root;
 
   function tok() { try { return localStorage.getItem(TKEY) || ''; } catch (e) { return ''; } }
@@ -97,18 +99,25 @@ var MERCHANT = (function () {
   function productBlock() {
     if (!ME.shop) return '';
     var ps = ME.products || [];
-    return '<article class="store"><div class="store-top"><div class="store-name">أضف منتج</div><span class="badge">بيظهر في المحل</span></div>' +
-      '<label class="fld">اسم المنتج<input id="pName" type="text" placeholder="تيشيرت قطن"></label>' +
-      '<label class="fld">السعر (جنيه)<input id="pPrice" type="number" inputmode="decimal" min="1" step="0.01" placeholder="450"></label>' +
-      '<label class="fld">المقاسات (بفاصلة، اختياري)<input id="pSizes" type="text" dir="ltr" placeholder="S,M,L,XL"></label>' +
-      '<label class="fld">ملاحظة قصيرة<input id="pNote" type="text" placeholder="قطن 100% — متوفر 20 قطعة"></label>' +
-      '<div class="deal-acts"><button class="chip" id="pAdd">أضف المنتج</button></div>' +
+    var ed = EDIT ? (ps.filter(function (x) { return x.id === EDIT; })[0] || null) : null;
+    return '<article class="store"><div class="store-top"><div class="store-name">' + (ed ? 'عدّل المنتج' : 'أضف منتج') + '</div><span class="badge">' + (ed ? 'تعديل' : 'بيظهر في المحل') + '</span></div>' +
+      '<label class="fld">اسم المنتج<input id="pName" type="text" placeholder="تيشيرت قطن" value="' + (ed ? esc(ed.name) : '') + '"></label>' +
+      '<label class="fld">السعر (جنيه)<input id="pPrice" type="number" inputmode="decimal" min="1" step="0.01" placeholder="450" value="' + (ed ? ed.price : '') + '"></label>' +
+      '<label class="fld">المقاسات (بفاصلة، اختياري)<input id="pSizes" type="text" dir="ltr" placeholder="S,M,L,XL" value="' + (ed ? esc(ed.sizes || '') : '') + '"></label>' +
+      '<label class="fld">ملاحظة قصيرة<input id="pNote" type="text" placeholder="قطن 100% — متوفر 20 قطعة" value="' + (ed ? esc(ed.note || '') : '') + '"></label>' +
+      '<label class="fld">صورة المنتج (اختياري — بتتصغر تلقائي)<input id="pImg" type="file" accept="image/*"></label>' +
+      '<div id="pPrev"></div>' +
+      '<div class="deal-acts"><button class="chip" id="pSave">' + (ed ? 'احفظ التعديل' : 'أضف المنتج') + '</button>' +
+      (ed ? '<button class="chip" id="pCancel">إلغاء</button>' : '') + '</div>' +
       '<p class="mk-src" id="pMsg"></p></article>' +
       '<div class="toolbar"><span class="count">' + (ps.length ? ps.length + ' منتج في المحل' : 'مفيش منتجات لسه') + '</span></div>' +
       ps.map(function (p) {
-        return '<div class="oitem"><div class="oinfo"><b>' + esc(p.name) + '</b>' +
+        var img = p.img ? '<img class="pimg" src="' + API + '/api/img/' + encodeURIComponent(ME.shop) + '/' + encodeURIComponent(p.id) + '" alt="">' : '';
+        return '<div class="oitem">' + img + '<div class="oinfo"><b>' + esc(p.name) + '</b>' +
           '<span><span dir="ltr" style="unicode-bidi:isolate">' + money(p.price) + '</span> جنيه' + (p.sizes ? ' · مقاسات ' + esc(p.sizes) : '') + '</span>' +
-          (p.note ? '<span>' + esc(p.note) + '</span>' : '') + '</div></div>';
+          (p.note ? '<span>' + esc(p.note) + '</span>' : '') + '</div>' +
+          '<div class="deal-acts" style="margin:0"><button class="chip" data-pedit="' + esc(p.id) + '">عدّل</button>' +
+          '<button class="chip" data-pdel="' + esc(p.id) + '">امسح</button></div></div>';
       }).join('');
   }
 
@@ -151,7 +160,33 @@ var MERCHANT = (function () {
     renderOrders();
   }
 
+  /* تصغير الصورة في المتصفح قبل الرفع: أقصى ضلع ٨٠٠ بكسل وJPEG */
+  function shrink(file, cb) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      var im = new Image();
+      im.onload = function () {
+        var max = 800, w = im.width, h = im.height;
+        if (w > max || h > max) { var s = max / Math.max(w, h); w = Math.round(w * s); h = Math.round(h * s); }
+        var c = document.createElement('canvas'); c.width = w; c.height = h;
+        c.getContext('2d').drawImage(im, 0, 0, w, h);
+        cb(c.toDataURL('image/jpeg', 0.82));
+      };
+      im.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  }
+
   function bind() {
+    document.addEventListener('change', function (e) {
+      if (e.target && e.target.id === 'pImg' && e.target.files && e.target.files[0]) {
+        shrink(e.target.files[0], function (data) {
+          IMG = data;
+          var box = document.getElementById('pPrev');
+          if (box) box.innerHTML = '<img class="pimg" src="' + data + '" alt="">';
+        });
+      }
+    });
     document.addEventListener('click', function (e) {
       var t = e.target;
       if (t.id === 'aLogin' || t.id === 'aReg') {
@@ -177,16 +212,27 @@ var MERCHANT = (function () {
             loadMe();
           });
       }
-      if (t.id === 'pAdd') {
+      if (t.id === 'pCancel') { EDIT = null; IMG = ''; render(); }
+      if (t.id === 'pSave') {
         var pn = ((document.getElementById('pName') || {}).value || '').trim();
         var pp = Number((document.getElementById('pPrice') || {}).value);
         var pm = document.getElementById('pMsg');
         if (pn.length < 2 || !isFinite(pp) || pp <= 0) { pm.textContent = 'اكتب اسم المنتج وسعره.'; return; }
-        api('/api/products', { method: 'POST', body: JSON.stringify({ name: pn, price: pp, sizes: (document.getElementById('pSizes') || {}).value || '', note: (document.getElementById('pNote') || {}).value || '' }) })
+        var body = { name: pn, price: pp, sizes: (document.getElementById('pSizes') || {}).value || '', note: (document.getElementById('pNote') || {}).value || '' };
+        if (IMG) body.image = IMG;
+        var url = EDIT ? '/api/products/' + encodeURIComponent(EDIT) : '/api/products';
+        api(url, { method: 'POST', body: JSON.stringify(body) })
           .then(function (r) {
-            if (!r.ok) { pm.textContent = r.j.error || 'مش قادر أضيف المنتج'; return; }
-            loadMe();
+            if (!r.ok) { pm.textContent = r.j.error || 'مش قادر أحفظ المنتج'; return; }
+            EDIT = null; IMG = ''; loadMe();
           });
+      }
+      var pe = t.getAttribute && t.getAttribute('data-pedit');
+      if (pe) { EDIT = pe; IMG = ''; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      var pd = t.getAttribute && t.getAttribute('data-pdel');
+      if (pd) {
+        if (!confirm('تمسح المنتج من المحل؟')) return;
+        api('/api/products/' + encodeURIComponent(pd), { method: 'DELETE' }).then(function () { loadMe(); });
       }
       var ost = t.getAttribute && t.getAttribute('data-ost');
       if (ost) {
