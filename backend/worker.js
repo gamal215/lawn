@@ -94,9 +94,9 @@ export default {
 
       if (path === '/api/login' && method === 'POST') {
         const { email, password } = await request.json();
-        /* حد لمحاولات الدخول: ١٠ محاولات لكل IP كل ربع ساعة */
+        /* حد لمحاولات الدخول: ١٠ محاولات لكل (IP + إيميل) كل ربع ساعة — عشان محاولات حد ما تقفلش حساب حد تاني */
         const ip = request.headers.get('cf-connecting-ip') || 'x';
-        const rlKey = 'rl:login:' + ip;
+        const rlKey = 'rl:login:' + ip + ':' + String(email || '').toLowerCase().slice(0, 60);
         const tries = Number((await env.SESSIONS.get(rlKey)) || 0);
         if (tries >= 10) return bad('محاولات كتير — استنى ربع ساعة', 429);
         await env.SESSIONS.put(rlKey, String(tries + 1), { expirationTtl: 900 });
