@@ -103,7 +103,7 @@
     document.getElementById('products').innerHTML = shop.products.map(function (p) {
       var sel = st.sel[p.id] || '';
       return '<article class="prod" data-p="' + p.id + '">' +
-        '<div class="ph"><img src="../../img/' + shopEsc(p.img) + '.webp?v=58" alt="' + shopEsc(p.name) + '" width="104" height="130" loading="lazy" decoding="async" onerror="this.style.display=\'none\';this.parentNode.classList.add(\'noimg\')"></div>' +
+        '<div class="ph"><img src="' + imgSrc(p) + '" alt="' + shopEsc(p.name) + '" width="104" height="130" loading="lazy" decoding="async" onerror="this.style.display=\'none\';this.parentNode.classList.add(\'noimg\')"></div>' +
         '<div class="in">' +
           '<h3>' + shopEsc(p.name) + '</h3>' +
           '<div class="pr" dir="ltr" style="unicode-bidi:isolate">' + money(p.price) + ' <small>جنيه</small></div>' +
@@ -152,7 +152,7 @@
     box.innerHTML = st.items.map(function (i, k) {
       var p = prod(i.pid);
       return '<div class="citem">' +
-        '<img src="../../img/' + p.img + '.webp?v=58" alt="' + shopEsc(p.name) + '" width="46" height="58" loading="lazy" decoding="async">' +
+        '<img src="' + imgSrc(p) + '" alt="' + shopEsc(p.name) + '" width="46" height="58" loading="lazy" decoding="async">' +
         '<div class="nm">' + shopEsc(p.name) + '<span>مقاس ' + shopEsc(i.size) + ' · <span dir="ltr" style="unicode-bidi:isolate">' + money(line(i)) + '</span> جنيه</span></div>' +
         '<div class="qty"><button data-dec="' + k + '" aria-label="أقل">−</button><b dir="ltr">' + i.qty + '</b><button data-inc="' + k + '" aria-label="أكتر">+</button></div>' +
         '<button class="rm" data-rm="' + k + '">شيل</button>' +
