@@ -149,7 +149,7 @@ var MERCHANT = (function () {
       if (o.status === 'new' || o.status === 'confirmed') acts += '<button class="chip" data-ost="canceled" data-code="' + esc(o.ref_code) + '">اتلغى</button>';
       acts += '<button class="chip" data-wa="' + esc(o.ref_code) + '">واتساب للزبون</button>' +
         '<button class="chip" data-copy="' + esc(o.ref_code) + '">انسخ الرسالة</button>';
-      return '<div class="oitem"><div class="oinfo">' +
+      return '<div class="oitem ord"><div class="oinfo">' +
         '<b dir="ltr" style="unicode-bidi:isolate;font-size:12.5px">' + esc(o.ref_code) + '</b>' +
         '<span><span dir="ltr" style="unicode-bidi:isolate">' + money(o.total) + '</span> جنيه · ' + (ST[o.status] || o.status) + '</span>' +
         '<span>' + esc(items) + '</span></div><div class="deal-acts" style="margin:0">' + acts + '</div></div>';
