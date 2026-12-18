@@ -211,6 +211,8 @@ export default {
         const price = Math.round(Number(b.price) * 100) / 100;
         if (name.length < 2) return bad('اسم المنتج قصير');
         if (!isFinite(price) || price <= 0 || price > 1000000) return bad('السعر غلط');
+        const cnt = await env.DB.prepare('SELECT COUNT(*) AS n FROM products WHERE shop = ? AND active = 1').bind(sh.id).first();
+        if (cnt && cnt.n >= 50) return bad('المحل وصل لأقصى ٥٠ منتج — امسح منتج قديم عشان تضيف جديد');
         const pid = 'p' + Date.now().toString(36);
         let img = '';
         if (b.image) {

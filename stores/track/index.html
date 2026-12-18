@@ -21,9 +21,11 @@
 .steps{display:flex;gap:6px;margin:12px 0 4px}
 .steps-line{display:flex;align-items:center;gap:4px;margin:14px 0 2px}
 .dot{flex:1;height:4px;border-radius:999px;background:var(--line)}
-.dot.on{background:#2F8C86}
+.dot.past{background:#A9CFCB}
+.dot.on{background:#1F5F5B}
 .step{flex:1;text-align:center;font-size:11px;font-weight:700;color:#B4A995;padding:4px 2px;background:none;border:0}
-.step.on{color:#2C5E3A;font-weight:800}
+.step.past{color:#8C8272;font-weight:700}
+.step.on{color:#1F5F5B;font-weight:800}
 .step.bad{color:#7A3A3A}
 </style>
 </head>
@@ -69,10 +71,11 @@
         var order = ['new', 'confirmed', 'delivered'];
         var idx = order.indexOf(d.status);
         var line = order.map(function (k, i) {
-          return '<div class="dot' + (idx >= i && idx >= 0 ? ' on' : '') + '"></div>';
+          var dc = d.status === 'canceled' ? '' : (idx > i ? ' past' : (idx === i ? ' on' : ''));
+          return '<div class="dot' + dc + '"></div>';
         }).join('');
         var steps = order.map(function (k, i) {
-          var cls = d.status === 'canceled' ? 'bad' : (idx === i ? 'on' : '');
+          var cls = d.status === 'canceled' ? 'bad' : (idx > i ? 'past' : (idx === i ? 'on' : ''));
           var mark = (idx > i && d.status !== 'canceled') ? '✓ ' : '';
           return '<div class="step ' + cls + '">' + mark + ST[k] + '</div>';
         }).join('');

@@ -71,6 +71,19 @@ body>main.wrap{padding-bottom:92px}
   <div class="codbox" id="payNote"></div>
 
   <div id="hint"></div>
+
+  <section id="confirm" hidden style="border:1px solid #CFE3CD;background:#EDF5EC;border-radius:16px;padding:12px 13px;margin:10px 0">
+    <h2 style="font-size:16px;margin:0 0 6px">تم تسجيل الطلب عند المحل</h2>
+    <p class="fine2" style="margin:0 0 6px">كود الطلب: <b id="cCode" class="ccode" style="font-size:15px;color:var(--ink)" dir="ltr"></b></p>
+    <div class="fld"><label for="cLink">لينك المتابعة</label><input id="cLink" readonly dir="ltr"></div>
+    <div class="acts" style="margin:4px 0 6px">
+      <button class="btn" id="cCopyCode">انسخ الكود</button>
+      <button class="btn" id="cCopyLink">انسخ اللينك</button>
+      <a class="btn solid" id="cTrack" target="_blank" rel="noopener">تابع الطلب</a>
+    </div>
+    <p class="fine2" style="margin:0">احفظ اللينك ده — منه تشوف حالة طلبك في أي وقت من غير تسجيل، ومفيش بيانات شخصية بتتاخد منك.</p>
+  </section>
+
   <section id="products"></section>
 
   <section id="cartView" hidden>
@@ -109,6 +122,6 @@ body>main.wrap{padding-bottom:92px}
 <div id="cartBar"><span class="sum" id="cartSum"></span><button class="btn solid" id="openCart">راجع الطلب</button></div>
 
 <script src="../shops.js?v=63"></script>
-<script src="shop.js?v=79"></script>
+<script src="shop.js?v=81"></script>
 </body>
 </html>

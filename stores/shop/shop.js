@@ -219,11 +219,34 @@
       if (!j || !j.ref_code) throw new Error((j && j.error) || 'no code');
       var t = orderText(only, j.ref_code, j.total);
       recordOrder(j.ref_code, only ? [{ pid: only.pid, size: only.size, qty: 1 }] : st.items.slice(), j.total);
+      showConfirm(j.ref_code);
       open(shopWaLink(shop, t));
     }).catch(function () {
       open(shopWaLink(shop, orderText(only, null, null)));
       note.textContent = 'السيرفر مأكدش الطلب دلوقتي، فالرسالة هتتفتح من غير كود طلب. جرّب تاني بعد شوية.';
     });
+  }
+
+  function showConfirm(code) {
+    var box = document.getElementById('confirm');
+    if (!box) return;
+    var link = 'https://gamal215.github.io/lawn/stores/track/?code=' + encodeURIComponent(code);
+    document.getElementById('cCode').textContent = code;
+    var inp = document.getElementById('cLink');
+    inp.value = link;
+    var tr = document.getElementById('cTrack');
+    tr.href = link;
+    box.hidden = false;
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    function copy(text, btn, label) {
+      function done() { var o = btn.textContent; btn.textContent = 'اتنسخ ✓'; setTimeout(function () { btn.textContent = o; }, 1800); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+      } else { fallback(); }
+      function fallback() { inp.focus(); inp.select(); try { document.execCommand('copy'); done(); } catch (e) {} }
+    }
+    document.getElementById('cCopyCode').onclick = function () { copy(code, this); };
+    document.getElementById('cCopyLink').onclick = function () { copy(link, this); };
   }
 
   function open(link) {
