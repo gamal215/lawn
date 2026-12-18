@@ -3,7 +3,8 @@
    مفيش دفع أونلاين. كل حاجة على جهاز الزائر.
    ------------------------------------------------------------------ */
 (function () {
-  var shop = shopById(new URLSearchParams(location.search).get('s') || 'demo') || SHOPS[0];
+  var shopId = (new URLSearchParams(location.search).get('s') || 'demo').toLowerCase().replace(/[^a-z0-9-]/g, '');
+  var shop = { id: shopId, name: '…', kind: 'retail', city: '', products: [], wa: null, demo: true, lead: '' };
   var KEY = 'lawn.shop.' + shop.id;
   var live = !!shop.wa; /* محل حقيقي برقم = بياخد بيانات. تجريبي = مفيش جمع بيانات */
   var st = { items: [], form: { name: '', phone: '', addr: '', note: '' }, sel: {} };
@@ -49,9 +50,8 @@
   function line(i) { var p = prod(i.pid); return p.price * i.qty; }
 
   /* ---------- رأس الصفحة ---------- */
-  document.title = shop.name + ' | كنز الملابس';
-  document.getElementById('head').innerHTML =
-    '<h1>' + shopEsc(shop.name) + '</h1>' +
+  function headHtml() {
+    return '<h1>' + shopEsc(shop.name) + '</h1>' +
     '<div class="badges">' +
       '<span class="bdg cod">الدفع عند الاستلام</span>' +
       (shop.demo ? '<span class="bdg">محل تجريبي</span>' : '') +
@@ -59,17 +59,51 @@
       '<span class="bdg">' + shop.products.length + ' منتج</span>' +
     '</div>' +
     '<p>' + shopEsc(shop.lead) + '</p>';
+  }
 
-  document.getElementById('payNote').innerHTML = shop.wa
+  function payNoteHtml() {
+    return shop.wa
     ? 'اطلب من غير ما تدفع حاجة دلوقتي: بتختار، وتبعته على واتساب المحل، وبتدفع كاش للمندوب عند الاستلام. المحل بيأكد التوفر والسعر قبل الشحن.'
     : 'اطلب من غير ما تدفع حاجة دلوقتي: بتختار، وتبعته على واتساب، وبتدفع كاش للمندوب عند الاستلام. المحل ده لسه مش موفّر رقم واتساب، فالرسالة بتتفتح جاهزة وبتختار المحل انت من واتساب بتاعك.';
+  }
+
+  function loadShop() {
+    fetch(API + '/api/shop/' + encodeURIComponent(shopId), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.shop) throw new Error('no shop');
+        shop.name = j.name || shop.name;
+        shop.kind = j.kind || shop.kind;
+        shop.city = j.city || '';
+        shop.demo = shopId === 'demo';
+        shop.lead = shop.demo
+          ? 'محل تجريبي عشان تشوف الشكل النهائي: منتجات بصورها ومقاسها وسعرها من السيرفر، سلة، وطلب بيتسجل بكود حقيقي.'
+          : 'منتجات ' + shop.name + ' بأسعارها من المحل نفسه. اختار، وابعته على واتساب، وادفع عند الاستلام.';
+        shop.products = (j.products || []).map(function (p) {
+          return {
+            id: p.id, name: p.name, price: Number(p.price),
+            sizes: String(p.sizes || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean),
+            color: '', note: p.note || '', img: p.id
+          };
+        });
+        document.title = shop.name + ' | كنز الملابس';
+        document.getElementById('head').innerHTML = headHtml();
+        document.getElementById('payNote').innerHTML = payNoteHtml();
+        renderProducts();
+      })
+      .catch(function () {
+        document.getElementById('head').innerHTML = '<h1>المحل مش موجود</h1><p>مفيش محل باللينك ده، أو السيرفر مش راد دلوقتي.</p>';
+        document.getElementById('payNote').innerHTML = '';
+        document.getElementById('products').innerHTML = '';
+      });
+  }
 
   /* ---------- المنتجات ---------- */
   function renderProducts() {
     document.getElementById('products').innerHTML = shop.products.map(function (p) {
       var sel = st.sel[p.id] || '';
       return '<article class="prod" data-p="' + p.id + '">' +
-        '<div class="ph"><img src="../../img/' + p.img + '.webp?v=58" alt="' + shopEsc(p.name) + '" width="104" height="130" loading="lazy" decoding="async"></div>' +
+        '<div class="ph"><img src="../../img/' + shopEsc(p.img) + '.webp?v=58" alt="' + shopEsc(p.name) + '" width="104" height="130" loading="lazy" decoding="async" onerror="this.style.display=\'none\';this.parentNode.classList.add(\'noimg\')"></div>' +
         '<div class="in">' +
           '<h3>' + shopEsc(p.name) + '</h3>' +
           '<div class="pr" dir="ltr" style="unicode-bidi:isolate">' + money(p.price) + ' <small>جنيه</small></div>' +
@@ -279,5 +313,6 @@
     }
   });
 
-  renderProducts(); renderCart(); renderOrders();
+  renderCart(); renderOrders();
+  loadShop();
 })();
