@@ -128,6 +128,12 @@
   }
   function needSize(p) { return p.sizes.length && !st.sel[p.id]; }
 
+  function imgSrc(p) {
+    return p.img === 'api'
+      ? API + '/api/img/' + encodeURIComponent(shopId) + '/' + encodeURIComponent(p.id)
+      : '../../img/' + p.img + '.webp?v=58';
+  }
+
   /* ---------- السلة ---------- */
   function bar() {
     var q = qty(), el = document.getElementById('cartBar');
