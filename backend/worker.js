@@ -286,8 +286,8 @@ export default {
         if (total <= 0) return bad('الإجمالي غلط');
         const code = 'LN' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
         await env.DB.prepare(
-          `INSERT INTO shop_orders (shop, ref_code, items, total, kind, status, buyer_name, buyer_phone, buyer_addr, note, created_at)
-           VALUES (?, ?, ?, ?, ?, 'new', '', '', '', '', ?)`
+          `INSERT INTO shop_orders (shop, ref_code, items, total, kind, status, note, created_at)
+           VALUES (?, ?, ?, ?, ?, 'new', '', ?)`
         ).bind(shopId, code, JSON.stringify(clean), total, sh.kind, new Date().toISOString()).run();
         return json({ ref_code: code, total, currency: 'EGP', status: 'new', items: clean, shop: shopId, shop_name: sh.name });
       }

@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS shop_orders (
   total REAL NOT NULL,
   kind TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'new',
-  buyer_name TEXT, buyer_phone TEXT, buyer_addr TEXT, note TEXT,
+  note TEXT,
   created_at TEXT NOT NULL,
   delivered_at TEXT
 );
