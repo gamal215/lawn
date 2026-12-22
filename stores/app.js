@@ -16,6 +16,16 @@
   function iso(s) { return '<span dir="ltr" style="unicode-bidi:isolate">' + s + '</span>'; }
   function txt(o) { return o && (o.ar || o.en) ? (o.ar || o.en) : ''; }
 
+  /* تاريخ آخر مراجعة سعر لمتجر بعينه، وهل آخر محاولة وصول فشلت */
+  function priceDate(id) {
+    if (typeof PRICE_CHECK === 'undefined') return '';
+    return (PRICE_CHECK.stores && PRICE_CHECK.stores[id]) || PRICE_CHECK.full;
+  }
+  function priceStale(id) {
+    if (typeof PRICE_CHECK === 'undefined') return '';
+    return (PRICE_CHECK.unreachable && PRICE_CHECK.unreachable[id]) || '';
+  }
+
   var HEALTH = null;
 
   /* ---------- المتاجر: التجزئة ---------- */
@@ -38,7 +48,7 @@
         cats: m ? m.cats : [], styles: m ? m.styles : [], egp: m ? m.egp : null, usd: m ? m.usd : null,
         ships: m ? m.ships : 'check',
         strong: txt(s.strong), cheapest: txt(s.cheapest), waste: txt(s.waste), egyptNote: txt(s.egypt && s.egypt.note),
-        verified: (typeof PRICES_CHECKED !== 'undefined' ? PRICES_CHECKED.ar : '')
+        verified: priceDate(s.id), stale: priceStale(s.id)
       });
     });
     RETAIL_EXTRA.forEach(function (s) {
@@ -48,7 +58,7 @@
         domain: m.domain || '', url: m.url || '#', cats: m.cats || [], styles: m.styles || [],
         egp: m.egp || null, usd: m.usd || null, ships: m.ships || 'check',
         strong: s.note, cheapest: '', waste: '', egyptNote: '',
-        verified: (typeof PRICES_CHECKED !== 'undefined' ? PRICES_CHECKED.ar : '')
+        verified: priceDate(s.id), stale: priceStale(s.id)
       });
     });
     return out;
@@ -108,6 +118,7 @@
       '<div class="store-top"><div class="store-name">' + esc(s.name) + '</div><div class="badges">' + used + shipBadge(s.ships) +
       ' <button class="cmp" data-cmp="' + esc(s.id) + '" aria-pressed="' + (CMP.indexOf(s.id) !== -1) + '">' + (CMP.indexOf(s.id) !== -1 ? '✓ مقارنة' : 'قارن') + '</button></div></div>';
     if (s.egp) h += '<p class="price"><b>من ' + iso(n(s.egp[0])) + ' لـ ' + iso(n(s.egp[1])) + ' جنيه</b> <span class="usd">(حوالي ' + iso(n(s.usd[0])) + ' لـ ' + iso(n(s.usd[1])) + ' دولار)</span></p>';
+    if (s.stale) h += '<p class="mk-src">آخر رقم متحقق منه: ' + esc(s.verified) + ' — مش قادرين نوصل للمتجر دلوقتي، فالسعر ده ممكن يكون اتغير.</p>';
     if (cats || styles) h += '<p class="cats">' + esc(cats) + (styles ? ' — ' + esc(styles) : '') + '</p>';
     h += rateLine(s);
     h += editorLine(s);
@@ -196,7 +207,7 @@
       rows.map(function (r) {
         return '<tr><td class="cmp-k">' + r[0] + '</td>' + items.map(function (s) { return '<td>' + esc(r[1](s)) + '</td>'; }).join('') + '</tr>';
       }).join('') + '</tbody></table>' +
-      '<p class="mk-src">المدى السعري والتصنيف من بيانات الصفحة، وآخر مراجعة للأسعار: ' + ((typeof PRICES_CHECKED !== 'undefined') ? PRICES_CHECKED.ar : '—') + '.</p>' +
+      '<p class="mk-src">المدى السعري والتصنيف من بيانات الصفحة، وآخر مراجعة كاملة للأسعار: ' + ((typeof PRICES_CHECKED !== 'undefined') ? PRICES_CHECKED.ar : '—') + '.</p>' +
       '</div></div>';
     var host = document.createElement('div');
     host.innerHTML = h;
