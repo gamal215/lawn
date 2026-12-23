@@ -498,8 +498,42 @@
       }).join('') + '</tbody></table>';
   }
 
+  /* ---------- دعم العلامات المحلية ---------- */
+  function renderSupport() {
+    if (typeof SUPPORT === 'undefined') return;
+    var lead = document.getElementById('supportLead');
+    var dis = document.getElementById('supportDisclaim');
+    var host = document.getElementById('supportList');
+    var upd = document.getElementById('supportUpdated');
+    if (!host) return;
+    if (lead) lead.textContent = SUPPORT.lead || '';
+    if (dis) { dis.textContent = SUPPORT.disclaim || ''; dis.hidden = !SUPPORT.disclaim; }
+    if (upd) upd.textContent = 'آخر تحديث للقسم: ' + (SUPPORT.updated || '—');
+    var ST = {
+      live: { ar: 'نافذ', cls: 'ok' },
+      bill: { ar: 'مشروع في المسار', cls: 'warn' }
+    };
+    host.innerHTML = (SUPPORT.items || []).map(function (it) {
+      var st = ST[it.status] || { ar: it.statusAr || '', cls: '' };
+      var h = '<article class="store"><div class="store-top"><div class="store-name">' + esc(it.t) + '</div>' +
+        '<div class="badges"><span class="badge ' + (st.cls === 'ok' ? 'ok' : '') + '">' + esc(it.statusAr || st.ar) + '</span></div></div>' +
+        '<p class="ship">' + esc(it.what) + '</p>' +
+        (it.forWho ? '<p class="ship"><b>لمين:</b> ' + esc(it.forWho) + '</p>' : '') +
+        '<table class="tbl"><thead><tr><th>البند</th><th>الرقم</th><th>المصدر</th></tr></thead><tbody>' +
+        (it.facts || []).map(function (f) {
+          return '<tr><td>' + esc(f.k) + '</td><td><b>' + esc(f.v) + '</b></td>' +
+            '<td><a class="go" href="' + esc(f.src) + '" target="_blank" rel="noopener">المصدر</a></td></tr>';
+        }).join('') + '</tbody></table>' +
+        '<p class="mk-src">المصدر: ' + esc(it.srcName || '') + ' — ' + esc(it.srcDate || '') + ' · آخر تحديث للبند: ' + esc(it.updated || '') + '</p>' +
+        (it.applyNote ? '<p class="mk-src">' + esc(it.applyNote) + '</p>' : '') +
+        '<div class="store-foot"><span class="dom">رسمي</span>' +
+        '<a class="go" href="' + esc(it.apply.url) + '" target="_blank" rel="noopener">' + esc(it.apply.label) + '</a></div></article>';
+      return h;
+    }).join('');
+  }
+
   /* ---------- التابات ---------- */
-  var TABS = ['shops', 'retail', 'b2b', 'companies', 'market', 'import', 'calc', 'trade', 'deals', 'terms'];
+  var TABS = ['shops', 'retail', 'b2b', 'companies', 'market', 'import', 'calc', 'trade', 'deals', 'support', 'terms'];
   function show(tab) {
     TABS.forEach(function (t) {
       var el = document.getElementById('sec-' + t);
@@ -513,6 +547,7 @@
       }
     });
     if (tab === 'market') MARKET.repaint();
+    if (tab === 'support') renderSupport();
     if (location.hash !== '#' + tab) history.replaceState(null, '', '#' + tab);
   }
 

@@ -124,6 +124,7 @@
     <button class="chip" data-tab="calc" aria-pressed="false">حاسبة الاستيراد</button>
     <button class="chip" data-tab="trade" aria-pressed="false">الدفع والتصدير</button>
     <button class="chip" data-tab="deals" aria-pressed="false">الصفقات</button>
+    <button class="chip" data-tab="support" aria-pressed="false">دعم العلامات المحلية</button>
     <button class="chip" data-tab="terms" aria-pressed="false">العمولة والإعلان</button>
   </nav>
 
@@ -244,6 +245,13 @@
   </section>
 
   <!-- العمولة والإعلان -->
+  <section id="sec-support" hidden>
+    <p class="sec-lead" id="supportLead"></p>
+    <div class="note-demo" id="supportDisclaim"></div>
+    <div id="supportList"></div>
+    <p class="mk-src" id="supportUpdated"></p>
+  </section>
+
   <section id="sec-terms" hidden>
     <h2 style="font-size:18px;margin:6px 0 4px">نسبة الموقع على كل صفقة</h2>
     <div id="rateCard"></div>
@@ -299,13 +307,14 @@
 <script src="shops.js?v=67"></script>
 <script src="content.js?v=69"></script>
 <script src="data-b2b.js?v=68"></script>
-<script src="import.js?v=75"></script>
+<script src="support.js?v=1"></script>
+<script src="import.js?v=76"></script>
 <script src="trade.js?v=67"></script>
 <script src="import-calc.js?v=67"></script>
 <script src="reputation.js?v=67"></script>
 <script src="market.js?v=67"></script>
 <script src="customers.js?v=67"></script>
 <script src="deals.js?v=67"></script>
-<script src="app.js?v=71"></script>
+<script src="app.js?v=72"></script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("../sw.js",{scope:"../"}).catch(function(){});}</script>
 </body></html>
