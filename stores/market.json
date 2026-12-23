@@ -1,14 +1,14 @@
 {
- "fetchedAt": "2026-12-22T23:03:36.189Z",
+ "fetchedAt": "2026-12-23T16:50:59.547Z",
  "fx": {
-  "usdEgp": 53.931851,
-  "eurEgp": 57.70383530630237,
-  "updatedAt": "2026-12-22T00:02:31.000Z",
+  "usdEgp": 53.82674,
+  "eurEgp": 57.6076449535943,
+  "updatedAt": "2026-12-23T00:02:31.000Z",
   "source": "open.er-api.com"
  },
  "egx30": {
-  "close": 50609.3,
-  "changePct": 0.38739239100250505,
+  "close": 50806.1,
+  "changePct": 0.38886133576239074,
   "source": "TradingView EGX:EGX30"
  }
 }

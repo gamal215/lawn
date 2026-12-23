@@ -31,9 +31,9 @@ async function once(url, ms) {
 
 /* محاولتين: لو الاتنين فشلوا من غير رد خالص، الحالة «غير محسومة» مش «مش راد» */
 async function check(url) {
-  let r = await once(url, 8000);
+  let r = await once(url, 5000);
   if (r.code !== 0) return r;
-  r = await once(url, 12000);
+  r = await once(url, 8000);
   if (r.code !== 0) return r;
   return { ok: false, code: 0, inconclusive: true, error: r.error || 'timeout' };
 }
@@ -72,8 +72,8 @@ const links = JSON.parse(fs.readFileSync(linksPath, 'utf8'));
 const now = new Date().toISOString();
 const result = { checkedAt: now, links: {} };
 const ids = Object.keys(links);
-for (let i = 0; i < ids.length; i += 6) {
-  const batch = ids.slice(i, i + 6);
+for (let i = 0; i < ids.length; i += 10) {
+  const batch = ids.slice(i, i + 10);
   const res = await Promise.all(batch.map((id) => check(links[id])));
   batch.forEach((id, k) => { result.links[id] = { ...res[k], checkedAt: now }; });
 }
