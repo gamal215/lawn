@@ -499,6 +499,9 @@
   }
 
   /* ---------- دعم العلامات المحلية ---------- */
+  function dom(u) {
+    return String(u || '').replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0];
+  }
   function renderSupport() {
     if (typeof SUPPORT === 'undefined') return;
     var lead = document.getElementById('supportLead');
@@ -522,7 +525,7 @@
         '<table class="tbl"><thead><tr><th>البند</th><th>الرقم</th><th>المصدر</th></tr></thead><tbody>' +
         (it.facts || []).map(function (f) {
           return '<tr><td>' + esc(f.k) + '</td><td><b>' + esc(f.v) + '</b></td>' +
-            '<td><a class="go" href="' + esc(f.src) + '" target="_blank" rel="noopener">المصدر</a></td></tr>';
+            '<td><a class="go" href="' + esc(f.src) + '" target="_blank" rel="noopener">' + esc(dom(f.src)) + '</a></td></tr>';
         }).join('') + '</tbody></table>' +
         '<p class="mk-src">المصدر: ' + esc(it.srcName || '') + ' — ' + esc(it.srcDate || '') + ' · آخر تحديث للبند: ' + esc(it.updated || '') + '</p>' +
         (it.applyNote ? '<p class="mk-src">' + esc(it.applyNote) + '</p>' : '') +
