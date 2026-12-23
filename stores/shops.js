@@ -76,10 +76,37 @@ function shopsCardsHtml() {
   }).join('');
 }
 
+/* محلات المنصة الحقيقية: بتتجاب من السيرفر، وبس اللي صاحبها فعّل الظهور العلني.
+   اللي بيتعرض: اسم المحل، المدينة، عدد المنتجات، أقل سعر. مفيش أي بيانات عن صاحب المحل. */
+var LAWN_API = 'https://lawn-api.becky-assistant.workers.dev';
+
+function realShopCardsHtml(list) {
+  if (!list.length) return '';
+  return '<p class="sec-lead" style="margin:10px 0 6px">محلات حقيقية على المنصة (' + list.length + ')</p>' +
+    list.map(function (s) {
+      var n = Number(s.n || 0), min = Number(s.min_price || 0);
+      return '<article class="store">' +
+        '<div class="store-top"><b>' + shopEsc(s.name) + '</b>' +
+        '<span class="badge" style="white-space:nowrap">الدفع عند الاستلام</span></div>' +
+        '<p>' + (s.city ? shopEsc(s.city) + ' · ' : '') + n + ' منتج' +
+        (n ? ' · يبدأ من <span dir="ltr" style="unicode-bidi:isolate">' + shopMoney(min) + '</span> جنيه' : '') + '</p>' +
+        '<a class="go" href="shop/?s=' + encodeURIComponent(s.id) + '">افتح المحل</a>' +
+        '</article>';
+    }).join('');
+}
+
 (function () {
   function boot() {
     var el = document.getElementById('shopsList');
-    if (el) el.innerHTML = shopsCardsHtml();
+    if (!el) return;
+    el.innerHTML = shopsCardsHtml();
+    fetch(LAWN_API + '/api/shops', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var html = realShopCardsHtml((j && j.shops) || []);
+        if (html) el.insertAdjacentHTML('afterbegin', html);
+      })
+      .catch(function () {});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

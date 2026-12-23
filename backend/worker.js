@@ -173,6 +173,29 @@ export default {
         return await env.DB.prepare('SELECT * FROM shops WHERE owner_id = ? ORDER BY id LIMIT 1').bind(uid).first();
       }
 
+      if (path === '/api/shops' && method === 'GET') {
+        /* دليل المحلات: بس المحلات اللي صاحبها فعّل الظهور العلني.
+           مفيش أي بيانات مالك ولا إيميل ولا رقم — اسم المحل والمدينة وعدد المنتجات وأقل سعر. */
+        const rows = await env.DB.prepare(
+          `SELECT s.id, s.name, s.kind, s.city, COUNT(p.id) AS n, MIN(p.price) AS min_price
+             FROM shops s LEFT JOIN products p ON p.shop = s.id AND p.active = 1
+            WHERE s.listed = 1
+            GROUP BY s.id ORDER BY s.created_at DESC LIMIT 100`
+        ).all();
+        return json({ shops: rows.results || [], count: (rows.results || []).length });
+      }
+
+      if (path === '/api/shops/listed' && method === 'POST') {
+        const uid = await session(env, request);
+        if (!uid) return bad('لازم تسجيل دخول', 401);
+        const sh = await myShop(uid);
+        if (!sh) return bad('اعمل محل الأول', 409);
+        const b = await request.json();
+        const v = b.listed ? 1 : 0;
+        await env.DB.prepare('UPDATE shops SET listed = ? WHERE id = ?').bind(v, sh.id).run();
+        return json({ shop: sh.id, listed: !!v });
+      }
+
       if (path === '/api/shops' && method === 'POST') {
         const uid = await session(env, request);
         if (!uid) return bad('لازم تسجيل دخول', 401);
@@ -198,7 +221,7 @@ export default {
         if (!sh) return json({ shop: null });
         const ps = await env.DB.prepare('SELECT id, name, price, sizes, note, img, active FROM products WHERE shop = ? AND active = 1 ORDER BY id').bind(sh.id).all();
         ps.results.forEach((p) => { p.img = !!p.img; });
-        return json({ shop: sh.id, name: sh.name, kind: sh.kind, city: sh.city, link: '/stores/shop/?s=' + sh.id, products: ps.results });
+        return json({ shop: sh.id, name: sh.name, kind: sh.kind, city: sh.city, listed: !!sh.listed, link: '/stores/shop/?s=' + sh.id, products: ps.results });
       }
 
       if (path === '/api/products' && method === 'POST') {

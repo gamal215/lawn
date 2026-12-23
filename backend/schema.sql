@@ -60,6 +60,7 @@ CREATE TABLE IF NOT EXISTS shops (
   name TEXT NOT NULL,
   kind TEXT NOT NULL DEFAULT 'retail',
   city TEXT,
+  listed INTEGER NOT NULL DEFAULT 0,   /* 1 = ظاهر في دليل المحلات (بيختاره صاحب المحل) */
   created_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS products (

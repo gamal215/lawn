@@ -8,7 +8,7 @@ var MERCHANT = (function () {
   var TKEY = 'lawn.api.token';
 
   var ST = { new: 'جديد', confirmed: 'اتأكد', delivered: 'اتسلم', canceled: 'اتلغى' };
-  var ME = { loaded: false, shop: null, name: '', kind: '', link: '', products: [], error: '' };
+  var ME = { loaded: false, shop: null, name: '', kind: '', link: '', listed: false, products: [], error: '' };
   var ORDERS = { loading: false, data: null, error: '' };
   var EDIT = null;   /* معرّف المنتج اللي بيتعدّل، أو null */
   var IMG = '';      /* صورة المنتج بعد التصغير (data URL) */
@@ -42,6 +42,7 @@ var MERCHANT = (function () {
       if (!r.ok) { ME.error = r.j.error || 'مش قادر أجيب بيانات المحل'; render(); return; }
       ME.shop = r.j.shop || null;
       ME.name = r.j.name || '';
+      ME.listed = !!r.j.listed;
       ME.kind = r.j.kind || '';
       ME.link = r.j.link || '';
       ME.products = r.j.products || [];
@@ -94,7 +95,11 @@ var MERCHANT = (function () {
       '<p class="ship">لينك المحل: <span class="mono" dir="ltr" style="unicode-bidi:isolate">' + esc(full) + '</span></p>' +
       '<div class="deal-acts"><button class="chip" id="shCopy" data-copy="' + esc(full) + '">انسخ اللينك</button>' +
       '<a class="chip" href="' + esc(full) + '" target="_blank" rel="noopener">افتح المحل</a></div>' +
-      '<p class="mk-src">ابعت اللينك ده لزبائنك. أي طلب يجي منه بيتسجل باسم محلك ويظهر تحت — ومحدش تاني بيشوفه.</p></article>';
+      '<p class="mk-src">ابعت اللينك ده لزبائنك. أي طلب يجي منه بيتسجل باسم محلك ويظهر تحت — ومحدش تاني بيشوفه.</p>' +
+      '<div class="deal-acts"><button class="chip" id="shListed">' + (ME.listed ? 'شيل محلي من دليل المحلات' : 'اعرض محلي في دليل المحلات') + '</button></div>' +
+      '<p class="mk-src">' + (ME.listed
+        ? 'محلك ظاهر دلوقتي في قسم «محلات المنصة» على الصفحة: اسم المحل والمدينة وعدد المنتجات وأقل سعر. مفيش أي بيانات عنك. تقدر تشيله في أي وقت.'
+        : 'لو فعّلت الظهور، محلك هيظهر في قسم «محلات المنصة»: الاسم والمدينة وعدد المنتجات وأقل سعر بس — مفيش إيميل ولا رقم ولا أي بيانات عنك.') + '</p></article>';
   }
 
   function productBlock() {
@@ -242,6 +247,10 @@ var MERCHANT = (function () {
       if (pd) {
         if (!confirm('تمسح المنتج من المحل؟')) return;
         api('/api/products/' + encodeURIComponent(pd), { method: 'DELETE' }).then(function () { loadMe(); });
+      }
+      if (t.id === 'shListed') {
+        api('/api/shops/listed', { method: 'POST', body: JSON.stringify({ listed: ME.listed ? 0 : 1 }) })
+          .then(function (r) { if (r.ok) { ME.listed = !!r.j.listed; render(); } });
       }
       var ost = t.getAttribute && t.getAttribute('data-ost');
       if (ost) {
