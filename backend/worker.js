@@ -40,13 +40,14 @@ function pageOf(url) {
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : 1;
 }
 
-/* صورة المنتج في KV (مجاني، ومحتاجش كارت): أقصى ٤٠٠ كيلو، JPEG بعد التصغير من المتصفح */
+/* صورة المنتج في KV (مجاني، ومحتاجش كارت): أقصى ٢٠٠ كيلو، JPEG بعد الضغط في المتصفح
+   (المتصفح بيستهدف تحت ١٥٠ كيلو، والسيرفر بيرفض أي حاجة فوق ٢٠٠) */
 async function saveImage(env, shop, pid, dataUrl) {
   try {
     const m = String(dataUrl).match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
     if (!m) return '';
     const bin = atob(m[2]);
-    if (bin.length > 400 * 1024) return '';
+    if (bin.length > 200 * 1024) return '';
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     await env.MEDIA.put('img:' + shop + ':' + pid, bytes, { metadata: { type: m[1] } });
@@ -298,7 +299,7 @@ export default {
         let img = '';
         if (b.image) {
           img = await saveImage(env, sh.id, pid, b.image);
-          if (!img) return bad('الصورة كبيرة أو مش صورة — أقصى حجم ٤٠٠ كيلو');
+          if (!img) return bad('الصورة كبيرة أو مش صورة — أقصى حجم ٢٠٠ كيلو');
         }
         await env.DB.prepare('INSERT INTO products (id, shop, name, price, sizes, note, img, active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)')
           .bind(pid, sh.id, name, price, String(b.sizes || '').slice(0, 40), String(b.note || '').slice(0, 120), img, new Date().toISOString()).run();

@@ -189,17 +189,30 @@ var MERCHANT = (function () {
     el.textContent = QN[0] + ' + ' + QN[1] + ' = ؟';
   }
 
-  /* تصغير الصورة في المتصفح قبل الرفع: أقصى ضلع ٨٠٠ بكسل وJPEG */
+  /* تصغير وضغط الصورة في المتصفح قبل الرفع.
+     الهدف: تحت ١٥٠ كيلو. بنبدأ بجودة ٠٫٨٥ وعرض ١٢٠٠، ولو لسه كبيرة بننزّل الجودة
+     وبعدها العرض لحد ما تدخل تحت الحد — عشان التاجر ميحملش صورة تقيلة على نت ضعيف. */
   function shrink(file, cb) {
     var fr = new FileReader();
     fr.onload = function () {
       var im = new Image();
       im.onload = function () {
-        var max = 800, w = im.width, h = im.height;
-        if (w > max || h > max) { var s = max / Math.max(w, h); w = Math.round(w * s); h = Math.round(h * s); }
-        var c = document.createElement('canvas'); c.width = w; c.height = h;
-        c.getContext('2d').drawImage(im, 0, 0, w, h);
-        cb(c.toDataURL('image/jpeg', 0.82));
+        var LIMIT = 150 * 1024;
+        var widths = [1200, 1000, 800, 640, 480];
+        var quals = [0.85, 0.8, 0.72, 0.65];
+        var best = '';
+        for (var i = 0; i < widths.length; i++) {
+          var max = widths[i], w = im.width, h = im.height;
+          if (w > max || h > max) { var s = max / Math.max(w, h); w = Math.round(w * s); h = Math.round(h * s); }
+          var c = document.createElement('canvas'); c.width = w; c.height = h;
+          c.getContext('2d').drawImage(im, 0, 0, w, h);
+          for (var k = 0; k < quals.length; k++) {
+            var out = c.toDataURL('image/jpeg', quals[k]);
+            best = out;
+            if (out.length * 0.75 <= LIMIT) { cb(out); return; }
+          }
+        }
+        cb(best);
       };
       im.src = fr.result;
     };
@@ -212,7 +225,8 @@ var MERCHANT = (function () {
         shrink(e.target.files[0], function (data) {
           IMG = data;
           var box = document.getElementById('pPrev');
-          if (box) box.innerHTML = '<img class="pimg" src="' + data + '" alt="">';
+          var kb = Math.round(data.length * 0.75 / 1024);
+          if (box) box.innerHTML = '<img class="pimg" src="' + data + '" alt=""> <span class="mk-src">' + kb + ' كيلو بعد الضغط</span>';
         });
       }
     });
