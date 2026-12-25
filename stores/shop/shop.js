@@ -67,6 +67,20 @@
     : 'اطلب من غير ما تدفع حاجة دلوقتي: بتختار، وتبعته على واتساب، وبتدفع كاش للمندوب عند الاستلام. المحل ده لسه مش موفّر رقم واتساب، فالرسالة بتتفتح جاهزة وبتختار المحل انت من واتساب بتاعك.';
   }
 
+  /* كتالوج المحل محفوظ على الجهاز (صغير: نص بس) عشان الصفحة تفتح أوفلاين */
+  var CAT_KEY = 'lawn.catalog.' + shopId;
+  function saveCatalog(j) {
+    try {
+      localStorage.setItem(CAT_KEY, JSON.stringify({
+        name: j.name, products: j.products || [],
+        at: new Date().toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' })
+      }));
+    } catch (e) {}
+  }
+  function readCatalog() {
+    try { return JSON.parse(localStorage.getItem(CAT_KEY) || 'null'); } catch (e) { return null; }
+  }
+
   function loadShop() {
     fetch(API + '/api/shop/' + encodeURIComponent(shopId), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -90,11 +104,28 @@
         document.getElementById('head').innerHTML = headHtml();
         document.getElementById('payNote').innerHTML = payNoteHtml();
         renderProducts();
+        saveCatalog(j);
       })
       .catch(function () {
-        document.getElementById('head').innerHTML = '<h1>المحل مش موجود</h1><p>مفيش محل باللينك ده، أو السيرفر مش راد دلوقتي.</p>';
-        document.getElementById('payNote').innerHTML = '';
-        document.getElementById('products').innerHTML = '';
+        /* مفيش نت: بنعرض آخر نسخة اتحفظت على الجهاز، ومكتوب تاريخها */
+        var c = readCatalog();
+        if (!c) {
+          document.getElementById('head').innerHTML = '<h1>محتاج نت</h1><p>مفيش نسخة محفوظة من المحل ده على الجهاز، والنت مش راد دلوقتي.</p>';
+          document.getElementById('payNote').innerHTML = '';
+          document.getElementById('products').innerHTML = '';
+          return;
+        }
+        shop.name = c.name || shop.name;
+        shop.products = (c.products || []).map(function (p) {
+          return {
+            id: p.id, name: p.name, price: Number(p.price),
+            sizes: String(p.sizes || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean),
+            color: '', note: p.note || '', img: p.img ? 'api' : p.id
+          };
+        });
+        document.getElementById('head').innerHTML = headHtml();
+        document.getElementById('payNote').innerHTML = '<b>أوفلاين.</b> دي آخر نسخة محفوظة من المحل على جهازك، بتاريخ ' + shopEsc(c.at) + '. الأسعار ممكن تكون اتغيرت — الطلب نفسه محتاج نت.';
+        renderProducts();
       });
   }
 
@@ -207,6 +238,10 @@
   }
 
   function sendOrder(only) {
+    if (navigator.onLine === false) {
+      document.getElementById('sendNote').textContent = 'مفيش نت دلوقتي — الطلب محتاج اتصال عشان يتسجل بكود. جرّب لما النت يرجع.';
+      return;
+    }
     var payload = only
       ? [{ id: only.pid, size: only.size, qty: 1 }]
       : st.items.map(function (i) { return { id: i.pid, size: i.size, qty: i.qty }; });
