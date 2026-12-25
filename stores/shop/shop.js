@@ -58,7 +58,9 @@
       '<span class="bdg">' + shopEsc(shop.city) + '</span>' +
       '<span class="bdg">' + shop.products.length + ' منتج</span>' +
     '</div>' +
-    '<p>' + shopEsc(shop.lead) + '</p>';
+    '<p>' + shopEsc(shop.lead) + '</p>' +
+    '<div class="acts" style="margin:8px 0 2px"><button class="btn" id="saveOff">احفظ المحل على الجهاز</button></div>' +
+    '<p class="fine2" id="saveOffNote" style="margin:0 0 6px">لو النت بيقطع عندك: دوس هنا مرة واحدة، والصفحة والمنتجات وصورها تتحفظ على جهازك وتفتح من غير نت.</p>';
   }
 
   function payNoteHtml() {
@@ -262,6 +264,25 @@
     });
   }
 
+  function saveOffline() {
+    var note = document.getElementById('saveOffNote');
+    var btn = document.getElementById('saveOff');
+    if (!('caches' in window)) { note.textContent = 'المتصفح ده مش بيدعم الحفظ أوفلاين.'; return; }
+    if (!shop.products.length) { note.textContent = 'مفيش منتجات تتحفظ.'; return; }
+    btn.disabled = true;
+    note.textContent = 'بحفظ الصور…';
+    var jobs = shop.products.map(function (p) {
+      return fetch(imgSrc(p)).catch(function () {});
+    });
+    Promise.all(jobs).then(function () {
+      saveCatalog({ name: shop.name, products: shop.products.map(function (p) {
+        return { id: p.id, name: p.name, price: p.price, sizes: p.sizes.join(','), note: p.note, img: p.img === 'api' };
+      }) });
+      note.textContent = 'المحل اتحفظ على جهازك: المنتجات والأسعار وصورها. افتح نفس اللينك في أي وقت من غير نت — وهتلاقي فوقه تاريخ آخر نسخة.';
+      btn.textContent = 'اتحفظ ✓';
+    });
+  }
+
   function showConfirm(code) {
     var box = document.getElementById('confirm');
     if (!box) return;
@@ -294,6 +315,10 @@
   }
 
   /* ---------- الأحداث ---------- */
+  document.getElementById('head').addEventListener('click', function (e) {
+    if (e.target && e.target.id === 'saveOff') saveOffline();
+  });
+
   document.getElementById('products').addEventListener('click', function (e) {
     var b = e.target.closest('button');
     if (!b) return;

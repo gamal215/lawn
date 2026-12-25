@@ -67,29 +67,45 @@
       .then(function (r) {
         if (!r.ok) { msg.textContent = r.j.error || 'مفيش طلب بالكود ده'; res.innerHTML = ''; return; }
         msg.textContent = '';
-        var d = r.j;
-        var order = ['new', 'confirmed', 'delivered'];
-        var idx = order.indexOf(d.status);
-        var line = order.map(function (k, i) {
-          var dc = d.status === 'canceled' ? '' : (idx > i ? ' past' : (idx === i ? ' on' : ''));
-          return '<div class="dot' + dc + '"></div>';
-        }).join('');
-        var steps = order.map(function (k, i) {
-          var cls = d.status === 'canceled' ? 'bad' : (idx > i ? 'past' : (idx === i ? 'on' : ''));
-          var mark = (idx > i && d.status !== 'canceled') ? '✓ ' : '';
-          return '<div class="step ' + cls + '">' + mark + ST[k] + '</div>';
-        }).join('');
-        res.innerHTML = '<div class="card">' +
-          '<div class="row"><span>المحل</span><b>' + esc(d.shop_name) + '</b></div>' +
-          '<div class="row"><span>الكود</span><b dir="ltr" style="unicode-bidi:isolate">' + esc(d.ref_code) + '</b></div>' +
-          '<div class="row"><span>الإجمالي</span><b><span dir="ltr" style="unicode-bidi:isolate">' + money(d.total) + '</span> جنيه</b></div>' +
-          '<div class="row"><span>الحالة</span><b>' + (ST[d.status] || esc(d.status)) + '</b></div>' +
-          '<div class="steps-line">' + line + '</div>' +
-          '<div class="steps">' + steps + '</div>' +
-          '<p style="font-size:11.5px;color:var(--muted);margin:10px 0 0">الحالة دي للعرض بس — بيتحدّثها صاحب المحل من لوحته، ومش بتتغير من هنا. الدفع عند الاستلام.</p>' +
-        '</div>';
+        try { localStorage.setItem('lawn.track.' + code, JSON.stringify({ d: r.j, at: new Date().toISOString() })); } catch (e) {}
+        render(r.j);
       })
-      .catch(function () { msg.textContent = 'مش قادر أوصل للسيرفر دلوقتي — جرّب تاني.'; });
+      .catch(function () {
+        var cached = null;
+        try { cached = JSON.parse(localStorage.getItem('lawn.track.' + code) || 'null'); } catch (e) {}
+        if (cached && cached.d) {
+          var when = new Date(cached.at).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
+          msg.textContent = 'أوفلاين — دي آخر حالة محفوظة على جهازك من ' + when + '. الحالة الجديدة بتحتاج نت.';
+          render(cached.d);
+        } else {
+          msg.textContent = 'محتاج نت عشان أجيب حالة الطلب — ومعندناش نسخة محفوظة للكود ده.';
+          res.innerHTML = '';
+        }
+      });
+  }
+
+  function render(d) {
+    var msg = document.getElementById('msg'), res = document.getElementById('res');
+    var order = ['new', 'confirmed', 'delivered'];
+    var idx = order.indexOf(d.status);
+    var line = order.map(function (k, i) {
+      var dc = d.status === 'canceled' ? '' : (idx > i ? ' past' : (idx === i ? ' on' : ''));
+      return '<div class="dot' + dc + '"></div>';
+    }).join('');
+    var steps = order.map(function (k, i) {
+      var cls = d.status === 'canceled' ? 'bad' : (idx > i ? 'past' : (idx === i ? 'on' : ''));
+      var mark = (idx > i && d.status !== 'canceled') ? '✓ ' : '';
+      return '<div class="step ' + cls + '">' + mark + ST[k] + '</div>';
+    }).join('');
+    res.innerHTML = '<div class="card">' +
+      '<div class="row"><span>المحل</span><b>' + esc(d.shop_name) + '</b></div>' +
+      '<div class="row"><span>الكود</span><b dir="ltr" style="unicode-bidi:isolate">' + esc(d.ref_code) + '</b></div>' +
+      '<div class="row"><span>الإجمالي</span><b><span dir="ltr" style="unicode-bidi:isolate">' + money(d.total) + '</span> جنيه</b></div>' +
+      '<div class="row"><span>الحالة</span><b>' + (ST[d.status] || esc(d.status)) + '</b></div>' +
+      '<div class="steps-line">' + line + '</div>' +
+      '<div class="steps">' + steps + '</div>' +
+      '<p style="font-size:11.5px;color:var(--muted);margin:10px 0 0">الحالة دي للعرض بس — بيتحدّثها صاحب المحل من لوحته، ومش بتتغير من هنا. الدفع عند الاستلام.</p>' +
+    '</div>';
   }
 
   document.getElementById('go').addEventListener('click', function () { show(document.getElementById('code').value); });

@@ -620,6 +620,24 @@
     show(TABS.indexOf(initial) !== -1 ? initial : 'retail');
   }
 
+  /* شريط أوفلاين: لما النت يقطع بنقول للزائر إن اللي بيقراه آخر نسخة محفوظة */
+  function offlineBar() {
+    var host = document.getElementById('marketStrip');
+    if (!host) return;
+    var old = document.getElementById('offBar');
+    if (navigator.onLine) { if (old) old.remove(); return; }
+    if (old) return;
+    var d = document.createElement('div');
+    d.id = 'offBar';
+    d.className = 'note-demo';
+    d.style.margin = '8px 0';
+    d.innerHTML = 'أوفلاين — بتقرا آخر نسخة محفوظة على جهازك. الأرقام والأخبار بتاريخ آخر تحديث ليها، والطلبات محتاجة نت.';
+    host.parentNode.insertBefore(d, host);
+  }
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
+  window.addEventListener('offline', offlineBar);
+  window.addEventListener('online', offlineBar);
+  setTimeout(offlineBar, 400);
 })();
