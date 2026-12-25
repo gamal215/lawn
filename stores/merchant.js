@@ -51,12 +51,15 @@ var MERCHANT = (function () {
     }).catch(function () { ME.loaded = true; ME.error = 'مش قادر أوصل للسيرفر'; render(); });
   }
 
-  function loadOrders() {
+  function loadOrders(page, append) {
     if (!tok() || !ME.shop) return;
     ORDERS.loading = true; renderOrders();
-    api('/api/shop-orders').then(function (r) {
+    api('/api/shop-orders?page=' + (page || 1)).then(function (r) {
       ORDERS.loading = false;
       if (!r.ok) { ORDERS.error = r.j.error || 'مش قادر أجيب الطلبات'; renderOrders(); return; }
+      if (append && ORDERS.data && ORDERS.data.orders) {
+        r.j.orders = ORDERS.data.orders.concat(r.j.orders || []);
+      }
       ORDERS.data = r.j; ORDERS.error = ''; renderOrders();
     }).catch(function () { ORDERS.loading = false; ORDERS.error = 'مش قادر أوصل للسيرفر'; renderOrders(); });
   }
@@ -158,7 +161,8 @@ var MERCHANT = (function () {
         '<b dir="ltr" style="unicode-bidi:isolate;font-size:12.5px">' + esc(o.ref_code) + '</b>' +
         '<span><span dir="ltr" style="unicode-bidi:isolate">' + money(o.total) + '</span> جنيه · ' + (ST[o.status] || o.status) + '</span>' +
         '<span>' + esc(items) + '</span></div><div class="deal-acts" style="margin:0">' + acts + '</div></div>';
-    }).join('');
+    }).join('') +
+    (d.has_more ? '<div class="deal-acts"><button class="chip" id="ordMore">هات ٢٠ طلب كمان</button></div>' : '');
   }
 
   function render() {
@@ -247,6 +251,11 @@ var MERCHANT = (function () {
       if (pd) {
         if (!confirm('تمسح المنتج من المحل؟')) return;
         api('/api/products/' + encodeURIComponent(pd), { method: 'DELETE' }).then(function () { loadMe(); });
+      }
+      if (t.id === 'ordMore') {
+        var shown = ((ORDERS.data && ORDERS.data.orders) || []).length;
+        loadOrders(Math.floor(shown / 20) + 1, true);
+        return;
       }
       if (t.id === 'shListed') {
         api('/api/shops/listed', { method: 'POST', body: JSON.stringify({ listed: ME.listed ? 0 : 1 }) })

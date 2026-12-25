@@ -80,9 +80,10 @@ function shopsCardsHtml() {
    اللي بيتعرض: اسم المحل، المدينة، عدد المنتجات، أقل سعر. مفيش أي بيانات عن صاحب المحل. */
 var LAWN_API = 'https://lawn-api.becky-assistant.workers.dev';
 
-function realShopCardsHtml(list) {
+function realShopCardsHtml(list, count) {
   if (!list.length) return '';
-  return '<p class="sec-lead" style="margin:10px 0 6px">محلات حقيقية على المنصة (' + list.length + ')</p>' +
+  var head = count ? '<p class="sec-lead" style="margin:10px 0 6px">محلات حقيقية على المنصة (' + count + ')</p>' : '';
+  return head +
     list.map(function (s) {
       var n = Number(s.n || 0), min = Number(s.min_price || 0);
       return '<article class="store">' +
@@ -100,13 +101,27 @@ function realShopCardsHtml(list) {
     var el = document.getElementById('shopsList');
     if (!el) return;
     el.innerHTML = shopsCardsHtml();
-    fetch(LAWN_API + '/api/shops', { cache: 'no-store' })
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        var html = realShopCardsHtml((j && j.shops) || []);
-        if (html) el.insertAdjacentHTML('afterbegin', html);
-      })
-      .catch(function () {});
+    function loadPage(page, append) {
+      fetch(LAWN_API + '/api/shops?page=' + page, { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          var list = (j && j.shops) || [];
+          var html = realShopCardsHtml(list, append ? 0 : list.length);
+          var old = document.getElementById('dirMore');
+          if (old) old.remove();
+          if (html) el.insertAdjacentHTML(append ? 'beforeend' : 'afterbegin', html);
+          if (j && j.has_more) {
+            var b = document.createElement('div');
+            b.id = 'dirMore';
+            b.className = 'deal-acts';
+            b.innerHTML = '<button class="chip" id="dirMoreBtn">محلات أكتر</button>';
+            el.appendChild(b);
+            b.querySelector('button').addEventListener('click', function () { loadPage(page + 1, true); });
+          }
+        })
+        .catch(function () {});
+    }
+    loadPage(1, false);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
