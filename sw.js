@@ -3,8 +3,8 @@
    ولو النت قطع بيرجع لآخر نسخة محفوظة مع تاريخها.
    التخزين محدود: صور المنتجات بيتحفظ منها آخر ٤٠ صورة بس (حوالي ١–٢ ميجا)،
    وأي كاش قديم بيتمسح عند التحديث. */
-var CACHE = 'lawn-v6';
-var IMG_CACHE = 'lawn-img-v1';
+var CACHE = 'lawn-v7';
+var IMG_CACHE = 'lawn-img-v2';
 var IMG_LIMIT = 40;
 var SHELL = [
   './', './stores/', './style.css',
@@ -48,7 +48,8 @@ self.addEventListener('fetch', function (e) {
       return c.match(req).then(function (hit) {
         if (hit) return hit;
         return fetch(req).then(function (r) {
-          if (r && r.ok) { var cp = r.clone(); c.put(req, cp).then(trimImages); }
+          /* صور cross-origin بترجع opaque (status 0)، فبنقبلها بالشرط ده */
+          if (r && (r.ok || r.type === 'opaque')) { var cp = r.clone(); c.put(req, cp).then(trimImages); }
           return r;
         });
       });
