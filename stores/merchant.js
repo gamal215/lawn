@@ -74,6 +74,7 @@ var MERCHANT = (function () {
       '<p class="mk-src">المحل والمنتجات والطلبات كلها على السيرفر. سجّل دخول أو اعمل حساب جديد.</p>' +
       '<label class="fld">الإيميل<input id="aEmail" type="email" dir="ltr" autocomplete="username"></label>' +
       '<label class="fld">كلمة السر (٨ حروف على الأقل)<input id="aPass" type="password" autocomplete="current-password"></label>' +
+      '<label class="fld">تأكيد إنك مش روبوت: <b id="qTxt">…</b><input id="aAns" type="number" inputmode="numeric" placeholder="المجموع"></label>' +
       '<div class="deal-acts"><button class="chip" id="aLogin">دخول</button><button class="chip" id="aReg">حساب جديد</button></div>' +
       '<p class="mk-src" id="aMsg"></p></article>';
   }
@@ -176,6 +177,16 @@ var MERCHANT = (function () {
       '<h2 style="font-size:17px;margin:16px 0 6px">طلبات محلي</h2>' +
       '<div id="apiOrders"></div>';
     renderOrders();
+    makeQuestion();
+  }
+
+  /* سؤال حساب بسيط بدل الكابتشا (مجاني وبيوقف السبام الساذج) */
+  var QN = [0, 0];
+  function makeQuestion() {
+    var el = document.getElementById('qTxt');
+    if (!el) return;
+    QN = [2 + Math.floor(Math.random() * 8), 1 + Math.floor(Math.random() * 8)];
+    el.textContent = QN[0] + ' + ' + QN[1] + ' = ؟';
   }
 
   /* تصغير الصورة في المتصفح قبل الرفع: أقصى ضلع ٨٠٠ بكسل وJPEG */
@@ -212,7 +223,9 @@ var MERCHANT = (function () {
         var pw = ((document.getElementById('aPass') || {}).value || '');
         var msg = document.getElementById('aMsg');
         if (!em || pw.length < 8) { msg.textContent = 'اكتب الإيميل وكلمة سر ٨ حروف على الأقل.'; return; }
-        api(t.id === 'aReg' ? '/api/register' : '/api/login', { method: 'POST', body: JSON.stringify({ email: em, password: pw }) })
+        var body = { email: em, password: pw };
+        if (t.id === 'aReg') { body.q = QN.join(','); body.answer = Number((document.getElementById('aAns') || {}).value); }
+        api(t.id === 'aReg' ? '/api/register' : '/api/login', { method: 'POST', body: JSON.stringify(body) })
           .then(function (r) {
             if (!r.ok || !r.j.token) { msg.textContent = r.j.error || 'مش قادر أسجل الدخول'; return; }
             setTok(r.j.token); ME.loaded = false; render(); loadMe();

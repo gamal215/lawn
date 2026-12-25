@@ -127,16 +127,28 @@ export default {
 
       /* ---------- تسجيل ودخول ---------- */
       if (path === '/api/register' && method === 'POST') {
-        const { email, password, name } = await request.json();
-        /* حد لإنشاء الحسابات من نفس الجهاز: ٥ في الساعة */
+        const b = await request.json();
+        const { email, password, name } = b;
+        /* حدود مجانية بدل الكابتشا: الجهاز ٥ في الساعة، والإيميل ٣ في اليوم، وسؤال حساب بسيط */
         const rip = request.headers.get('cf-connecting-ip') || 'x';
         const rKey = 'rl:reg:' + rip;
         const rTries = Number(await env.SESSIONS.get(rKey) || 0);
         if (rTries >= 5) return bad('حسابات كتير من الجهاز ده — استنى ساعة', 429);
-        await env.SESSIONS.put(rKey, String(rTries + 1), { expirationTtl: 3600 });
+        const mail = String(email || '').toLowerCase().trim();
+        const mKey = 'rl:regmail:' + mail;
+        const mTries = Number(await env.SESSIONS.get(mKey) || 0);
+        if (mail && mTries >= 3) return bad('جرّبت تسجل بالإيميل ده كتير — استنى بكرة', 429);
         if (!email || !password || password.length < 8) return bad('إيميل وكلمة سر ٨ حروف على الأقل');
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(email))) return bad('الإيميل مش صحيح');
         if (password.length > 200) return bad('كلمة السر طويلة');
+        /* سؤال حساب: q = رقمين مفصولين بفاصلة، answer = مجموعهم */
+        const q = String(b.q || ''), ans = Number(b.answer);
+        if (!q || !isFinite(ans)) return bad('جاوب سؤال التحقق', 400);
+        const parts = q.split(',').map(Number);
+        if (parts.length !== 2 || parts.some((n) => !isFinite(n))) return bad('سؤال التحقق غلط', 400);
+        if (parts[0] + parts[1] !== ans) return bad('إجابة سؤال التحقق غلط', 400);
+        await env.SESSIONS.put(rKey, String(rTries + 1), { expirationTtl: 3600 });
+        await env.SESSIONS.put(mKey, String(mTries + 1), { expirationTtl: 86400 });
         const exists = await env.DB.prepare('SELECT id FROM users WHERE email = ?').bind(email.toLowerCase()).first();
         if (exists) return bad('الإيميل مسجل قبل كده', 409);
         const h = await hash(password);
@@ -395,7 +407,7 @@ export default {
         const { status } = await request.json();
         if (!['confirmed', 'delivered', 'canceled'].includes(status)) return bad('حالة غلط');
         /* العزل: الطلب لازم يكون بتاع محل التاجر ده */
-        const o = await env.DB.prepare('SELECT ref_code, total, status, shop FROM shop_orders WHERE ref_code = ? AND shop = ?').bind(st[1], sh.id).first();
+        const o = await env.DB.prepare('SELECT id, ref_code, total, status, shop, kind, delivered_at FROM shop_orders WHERE ref_code = ? AND shop = ?').bind(st[1], sh.id).first();
         if (!o) return bad('الطلب مش موجود', 404);
         const now = new Date().toISOString();
         await env.DB.prepare('UPDATE shop_orders SET status = ?, delivered_at = ? WHERE id = ?')

@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS users (
   salt TEXT NOT NULL,
   hash TEXT NOT NULL,
   role TEXT NOT NULL DEFAULT 'merchant',
+  shop TEXT,
   created_at TEXT NOT NULL
 );
 
@@ -70,6 +71,7 @@ CREATE TABLE IF NOT EXISTS products (
   price REAL NOT NULL,
   sizes TEXT,
   note TEXT,
+  img TEXT,
   active INTEGER NOT NULL DEFAULT 1,
   created_at TEXT NOT NULL
 );
