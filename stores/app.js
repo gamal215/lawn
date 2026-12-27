@@ -277,9 +277,25 @@
     return h;
   }
 
+  function renderCheapMarkets() {
+    var host = document.getElementById('cheapMarkets');
+    if (!host || typeof CHEAP_MARKETS === 'undefined') return;
+    host.innerHTML = CHEAP_MARKETS.items.map(function (m) {
+      return '<article class="store"><div class="store-top"><div class="store-name">' + esc(m.n) + '</div>' +
+        '<div class="badges"><span class="badge">' + esc(m.kind) + '</span></div></div>' +
+        '<p class="cats">' + esc(m.area) + '</p>' +
+        '<p class="ship">' + esc(m.what) + '</p></article>';
+    }).join('');
+    var src = document.getElementById('cheapMarketsSrc');
+    if (src) src.innerHTML = 'الدليل منشور بتاريخ ' + esc(CHEAP_MARKETS.updated) + ' — المصدر: ' +
+      '<a class="go" href="' + esc(CHEAP_MARKETS.src) + '" target="_blank" rel="noopener">' + esc(CHEAP_MARKETS.srcName) + '</a>. ' +
+      'الأسعار بتتغير يوميًا، فاتأكد قبل ما تنزل.';
+  }
+
   function renderMarket() {
     MARKET.repaint();
     MARKET.recalc();
+    renderCheapMarkets();
     document.getElementById('priceGaps').innerHTML = priceGaps();
     document.getElementById('bannedList').innerHTML = BANNED.map(function (b) {
       return '<article class="store"><div class="store-top"><div class="store-name">' + esc(b.t) + '</div></div>' +
