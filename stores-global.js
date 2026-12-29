@@ -1,32 +1,32 @@
 /* Global-store facts for lawn: official domain, categories, approximate price band, shipping to Egypt.
-   Prices are TEXT on purpose (no API, no affiliate). Band = typical range in EGP, USD rounded at 1 USD = 54.09 EGP.
-   Verified 14 December 2026. */
+   Prices are TEXT on purpose (no API, no affiliate). Band = typical range in EGP, USD rounded at 1 USD = 53.88 EGP.
+   Key-store bands re-measured from live listing pages 30 December 2026; others last verified 14 December 2026. */
 
-var RATE = 54.09;
-var PRICES_CHECKED = { ar: '١٤ ديسمبر ٢٠٢٦', en: '14 December 2026' };
+var RATE = 53.88;
+var PRICES_CHECKED = { ar: '٣٠ ديسمبر ٢٠٢٦', en: '30 December 2026' };
 
 var STORE_META = {
-  zara_eg: { domain: 'zara.com/eg', url: 'https://www.zara.com/eg/', cats: ["men", "women", "kids"], styles: ["casual", "formal"], egp: [900, 6500], usd: [17, 120], ships: 'yes' },
+  zara_eg: { domain: 'zara.com/eg', url: 'https://www.zara.com/eg/', cats: ["men", "women", "kids"], styles: ["casual", "formal"], egp: [1000, 7500], usd: [19, 139], ships: 'yes' },
   hm_eg: { domain: 'eg.hm.com', url: 'https://eg.hm.com/en/', cats: ["men", "women", "kids"], styles: ["casual"], egp: [400, 2800], usd: [7, 52], ships: 'yes' },
-  massimodutti_eg: { domain: 'massimodutti.com/eg', url: 'https://www.massimodutti.com/eg/en/', cats: ["men", "women"], styles: ["formal"], egp: [1500, 8500], usd: [28, 157], ships: 'yes' },
+  massimodutti_eg: { domain: 'massimodutti.com/eg', url: 'https://www.massimodutti.com/eg/en/', cats: ["men", "women"], styles: ["formal"], egp: [1500, 8500], usd: [28, 158], ships: 'yes' },
   namshi_eg: { domain: 'namshi.com/eg', url: 'https://www.namshi.com/eg/', cats: ["men", "women", "kids"], styles: ["casual", "sport"], egp: [350, 3200], usd: [6, 59], ships: 'yes' },
-  amazon_eg: { domain: 'amazon.eg', url: 'https://www.amazon.eg/', cats: ["men", "women", "kids"], styles: ["casual", "sport"], egp: [200, 3500], usd: [4, 65], ships: 'yes' },
-  noon_eg: { domain: 'noon.com/egypt-en', url: 'https://www.noon.com/egypt-en/', cats: ["men", "women", "kids"], styles: ["casual", "sport"], egp: [200, 2800], usd: [4, 52], ships: 'yes' },
-  jumia_eg: { domain: 'jumia.com.eg', url: 'https://www.jumia.com.eg/', cats: ["men", "women", "kids"], styles: ["casual"], egp: [150, 1800], usd: [3, 33], ships: 'yes' },
-  decathlon_eg: { domain: 'decathlon.eg', url: 'https://www.decathlon.eg/en/', cats: ["men", "women", "kids"], styles: ["sport"], egp: [250, 4500], usd: [5, 83], ships: 'yes' },
+  amazon_eg: { domain: 'amazon.eg', url: 'https://www.amazon.eg/', cats: ["men", "women", "kids"], styles: ["casual", "sport"], egp: [150, 2400], usd: [3, 45], ships: 'yes' },
+  noon_eg: { domain: 'noon.com/egypt-en', url: 'https://www.noon.com/egypt-en/', cats: ["men", "women", "kids"], styles: ["casual", "sport"], egp: [70, 5600], usd: [1, 104], ships: 'yes' },
+  jumia_eg: { domain: 'jumia.com.eg', url: 'https://www.jumia.com.eg/', cats: ["men", "women", "kids"], styles: ["casual"], egp: [100, 3800], usd: [2, 71], ships: 'yes' },
+  decathlon_eg: { domain: 'decathlon.eg', url: 'https://www.decathlon.eg/en/', cats: ["men", "women", "kids"], styles: ["sport"], egp: [250, 4500], usd: [5, 84], ships: 'yes' },
   shein_eg: { domain: 'shein.com', url: 'https://m.shein.com/ar/', cats: ["women", "men", "kids"], styles: ["casual"], egp: [300, 2200], usd: [6, 41], ships: 'yes' },
   lcwaikiki_eg: { domain: 'lcwaikiki.com', url: 'https://www.lcwaikiki.com/eg-ar', cats: ["women", "men", "kids"], styles: ["casual"], egp: [300, 1600], usd: [6, 30], ships: 'check' },
-  farfetch_eg: { domain: 'farfetch.com/eg', url: 'https://www.farfetch.com/eg/', cats: ["men", "women"], styles: ["formal"], egp: [4000, 45000], usd: [74, 832], ships: 'yes' },
-  theoutnet: { domain: 'theoutnet.com', url: 'https://theoutnet.com/en-eg/', cats: ["women", "men"], styles: ["formal"], egp: [2000, 18000], usd: [37, 333], ships: 'check' },
+  farfetch_eg: { domain: 'farfetch.com/eg', url: 'https://www.farfetch.com/eg/', cats: ["men", "women"], styles: ["formal"], egp: [4000, 45000], usd: [74, 835], ships: 'yes' },
+  theoutnet: { domain: 'theoutnet.com', url: 'https://theoutnet.com/en-eg/', cats: ["women", "men"], styles: ["formal"], egp: [2000, 18000], usd: [37, 334], ships: 'check' },
   asos: { domain: 'asos.com', url: 'https://www.asos.com/', cats: ["men", "women"], styles: ["casual"], egp: [800, 5500], usd: [15, 102], ships: 'check' },
   uniqlo: { domain: 'uniqlo.com', url: 'https://www.uniqlo.com/', cats: ["men", "women"], styles: ["casual"], egp: [700, 3500], usd: [13, 65], ships: 'no' },
-  yoox: { domain: 'yoox.com', url: 'https://www.yoox.com/', cats: ["men", "women"], styles: ["formal"], egp: [2500, 25000], usd: [46, 462], ships: 'check' },
-  ssense: { domain: 'ssense.com', url: 'https://www.ssense.com/', cats: ["men", "women"], styles: ["formal"], egp: [6000, 60000], usd: [111, 1109], ships: 'check' },
-  ounass: { domain: 'ounass.ae', url: 'https://www.ounass.ae/', cats: ["men", "women"], styles: ["formal"], egp: [6000, 60000], usd: [111, 1109], ships: 'check' },
-  aivi: { domain: 'aivi.com', url: 'https://www.aivi.com/', cats: ["women"], styles: ["formal"], egp: [3000, 25000], usd: [55, 462], ships: 'check' },
-  nordstrom_rack: { domain: 'nordstromrack.com', url: 'https://www.nordstromrack.com/', cats: ["men", "women", "kids"], styles: ["casual"], egp: [1500, 12000], usd: [28, 222], ships: 'check' },
+  yoox: { domain: 'yoox.com', url: 'https://www.yoox.com/', cats: ["men", "women"], styles: ["formal"], egp: [2500, 25000], usd: [46, 464], ships: 'check' },
+  ssense: { domain: 'ssense.com', url: 'https://www.ssense.com/', cats: ["men", "women"], styles: ["formal"], egp: [6000, 60000], usd: [111, 1114], ships: 'check' },
+  ounass: { domain: 'ounass.ae', url: 'https://www.ounass.ae/', cats: ["men", "women"], styles: ["formal"], egp: [6000, 60000], usd: [111, 1114], ships: 'check' },
+  aivi: { domain: 'aivi.com', url: 'https://www.aivi.com/', cats: ["women"], styles: ["formal"], egp: [3000, 25000], usd: [56, 464], ships: 'check' },
+  nordstrom_rack: { domain: 'nordstromrack.com', url: 'https://www.nordstromrack.com/', cats: ["men", "women", "kids"], styles: ["casual"], egp: [1500, 12000], usd: [28, 223], ships: 'check' },
   vinted: { domain: 'vinted.com', url: 'https://www.vinted.com/', cats: ["men", "women", "kids"], styles: ["casual"], egp: [100, 1500], usd: [2, 28], ships: 'check' },
-  grailed: { domain: 'grailed.com', url: 'https://www.grailed.com/', cats: ["men"], styles: ["casual"], egp: [1500, 20000], usd: [28, 370], ships: 'check' },
+  grailed: { domain: 'grailed.com', url: 'https://www.grailed.com/', cats: ["men"], styles: ["casual"], egp: [1500, 20000], usd: [28, 371], ships: 'check' },
   depop: { domain: 'depop.com', url: 'https://www.depop.com/', cats: ["men", "women"], styles: ["casual"], egp: [500, 6000], usd: [9, 111], ships: 'check' },
   ebay: { domain: 'ebay.com', url: 'https://www.ebay.com/', cats: ["men", "women", "kids"], styles: ["casual"], egp: [300, 8000], usd: [6, 148], ships: 'check' },
 };
