@@ -1,285 +1,285 @@
 {
- "checkedAt": "2026-12-31T16:55:12.320Z",
+ "checkedAt": "2027-01-01T16:55:50.154Z",
  "links": {
   "1688": {
    "ok": true,
    "code": 200,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "amazon_eg": {
    "ok": true,
    "code": 202,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "noon_eg": {
    "ok": false,
    "code": 0,
    "inconclusive": true,
    "error": "This operation was aborted",
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "farfetch_eg": {
    "ok": true,
    "code": 403,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "zara_eg": {
    "ok": true,
    "code": 403,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "jumia_eg": {
    "ok": true,
    "code": 403,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "theoutnet": {
    "ok": true,
    "code": 200,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "asos": {
    "ok": true,
    "code": 403,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "uniqlo": {
    "ok": false,
    "code": 0,
    "inconclusive": true,
    "error": "This operation was aborted",
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "ssense": {
    "ok": true,
    "code": 403,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "yoox": {
    "ok": true,
    "code": 403,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "nordstrom_rack": {
    "ok": true,
    "code": 200,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "aivi": {
    "ok": true,
-   "code": 200,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "code": 403,
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "ounass": {
    "ok": false,
    "code": 0,
    "inconclusive": true,
    "error": "fetch failed",
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "vinted": {
    "ok": true,
    "code": 200,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "grailed": {
    "ok": true,
    "code": 403,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "depop": {
    "ok": true,
    "code": 403,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "ebay": {
    "ok": true,
    "code": 403,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "hm_eg": {
    "ok": true,
    "code": 403,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "massimodutti_eg": {
    "ok": true,
    "code": 403,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "namshi_eg": {
    "ok": false,
    "code": 0,
    "inconclusive": true,
    "error": "This operation was aborted",
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "decathlon_eg": {
    "ok": true,
    "code": 200,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "shein_eg": {
    "ok": true,
    "code": 200,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "lcwaikiki_eg": {
    "ok": true,
    "code": 403,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "alibaba": {
    "ok": true,
    "code": 200,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "madeinchina": {
    "ok": true,
-   "code": 200,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "code": 403,
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "globalsources": {
    "ok": false,
    "code": 405,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "dhgate": {
    "ok": true,
    "code": 403,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "faire": {
    "ok": true,
    "code": 200,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "ankorstore": {
    "ok": true,
    "code": 200,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "creoate": {
    "ok": true,
    "code": 200,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "brandsdistribution": {
    "ok": true,
    "code": 200,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "joor": {
    "ok": true,
    "code": 200,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "fashiongo": {
    "ok": true,
    "code": 200,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "aecegy": {
    "ok": true,
    "code": 200,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "sewport": {
    "ok": true,
    "code": 200,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "makersrow": {
    "ok": true,
    "code": 200,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "bgmea": {
    "ok": true,
    "code": 200,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "ihkib": {
    "ok": true,
    "code": 200,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "aepcindia": {
    "ok": true,
    "code": 200,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "cantonfair": {
    "ok": true,
    "code": 200,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "europages": {
    "ok": true,
    "code": 200,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "fibre2fashion": {
    "ok": true,
    "code": 200,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "printful": {
    "ok": true,
    "code": 200,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "printify": {
    "ok": true,
    "code": 200,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "gelato": {
    "ok": true,
    "code": 403,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "apliiq": {
    "ok": true,
    "code": 429,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "lynks": {
    "ok": true,
    "code": 200,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "shipito": {
    "ok": true,
    "code": 200,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "myus": {
    "ok": false,
    "code": 0,
    "inconclusive": true,
    "error": "This operation was aborted",
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "togar": {
    "ok": true,
-   "code": 429,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "code": 200,
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "goeic": {
    "ok": true,
    "code": 200,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "ida": {
    "ok": true,
    "code": 200,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   },
   "capmas": {
    "ok": true,
    "code": 200,
-   "checkedAt": "2026-12-31T16:55:12.320Z"
+   "checkedAt": "2027-01-01T16:55:50.154Z"
   }
  }
 }
